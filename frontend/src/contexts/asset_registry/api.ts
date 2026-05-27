@@ -190,3 +190,139 @@ export async function deleteAssetType(projectId: string, assetTypeId: string): P
     throw Object.assign(new Error(body.detail ?? 'Failed to delete asset type'), { status: res.status, body })
   }
 }
+
+export interface System {
+  id: string
+  project_id: string
+  parent_system_id: string | null
+  name: string
+  description: string | null
+  created_at: string
+}
+
+export interface SystemMember {
+  id: string
+  project_id: string
+  tag: string
+  name: string | null
+  status: string
+  added_at: string
+}
+
+export async function createSystem(
+  projectId: string,
+  params: { name: string; description?: string | null; parent_system_id?: string | null }
+): Promise<System> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to create system'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function listSystems(
+  projectId: string,
+  options?: { parent_system_id?: string | null; include_descendants?: boolean }
+): Promise<System[]> {
+  const auth = await getAuthHeader()
+  const url = new URL(`${API_BASE}/projects/${projectId}/systems`)
+  if (options?.parent_system_id) {
+    url.searchParams.set('parent_system_id', options.parent_system_id)
+  }
+  if (options?.include_descendants) {
+    url.searchParams.set('include_descendants', 'true')
+  }
+  const res = await fetch(url.toString(), {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to list systems'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function updateSystem(
+  projectId: string,
+  systemId: string,
+  params: { name?: string; description?: string | null; parent_system_id?: string | null }
+): Promise<System> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to update system'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function deleteSystem(projectId: string, systemId: string): Promise<void> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}`, {
+    method: 'DELETE',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to delete system'), { status: res.status, body })
+  }
+}
+
+export async function addAssetToSystem(
+  projectId: string,
+  systemId: string,
+  assetId: string
+): Promise<{ asset_id: string; system_id: string; added_at: string }> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}/members`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify({ asset_id: assetId }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to add asset to system'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function removeAssetFromSystem(
+  projectId: string,
+  systemId: string,
+  assetId: string
+): Promise<void> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}/members/${assetId}`, {
+    method: 'DELETE',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to remove asset from system'), { status: res.status, body })
+  }
+}
+
+export async function listSystemMembers(
+  projectId: string,
+  systemId: string
+): Promise<SystemMember[]> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}/members`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to list system members'), { status: res.status, body })
+  }
+  return res.json()
+}

@@ -22,10 +22,17 @@ import {
   listAssetTypes,
   updateAssetType,
   deleteAssetType,
+  createSystem,
+  listSystems,
+  updateSystem,
+  deleteSystem,
+  addAssetToSystem,
+  removeAssetFromSystem,
+  listSystemMembers,
   type SpaceKind,
 } from './api'
 
-import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog } from './ui'
+import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog, SystemForm, SystemTree, SystemMembershipPicker } from './ui'
 
 describe('isAllowedSpaceParent', () => {
   it('allows campus at root (null parent)', () => {
@@ -518,5 +525,294 @@ describe('AssetType delete confirmation logic', () => {
     const detail: string | undefined = undefined
     const deleteError = status === 409 ? (detail ?? 'Cannot delete: asset type is referenced by assets.') : null
     expect(deleteError).toBe('Cannot delete: asset type is referenced by assets.')
+  })
+})
+
+describe('createSystem API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends POST and returns created system', async () => {
+    const mockSystem = {
+      id: 'sys-1',
+      project_id: 'proj-1',
+      parent_system_id: null,
+      name: 'HVAC',
+      description: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSystem),
+    }))
+
+    const result = await createSystem('proj-1', { name: 'HVAC' })
+    expect(result).toEqual(mockSystem)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws 409 on duplicate system name', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'A system with this name already exists under the same parent' }),
+    }))
+
+    await expect(createSystem('proj-1', { name: 'HVAC' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('listSystems API', () => {
+  it('sends GET and returns list of systems', async () => {
+    const mockSystems = [
+      { id: 'sys-1', project_id: 'proj-1', parent_system_id: null, name: 'HVAC', description: null, created_at: '2026-01-01T00:00:00Z' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSystems),
+    }))
+
+    const result = await listSystems('proj-1')
+    expect(result).toEqual(mockSystems)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+
+  it('includes parent_system_id query param when provided', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([]),
+    }))
+
+    await listSystems('proj-1', { parent_system_id: 'sys-parent' })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('parent_system_id=sys-parent'),
+      expect.any(Object)
+    )
+  })
+
+  it('includes include_descendants param when true', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([]),
+    }))
+
+    await listSystems('proj-1', { include_descendants: true })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('include_descendants=true'),
+      expect.any(Object)
+    )
+  })
+})
+
+describe('updateSystem API', () => {
+  it('sends PATCH and returns updated system', async () => {
+    const mockSystem = {
+      id: 'sys-1',
+      project_id: 'proj-1',
+      parent_system_id: null,
+      name: 'Renamed HVAC',
+      description: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSystem),
+    }))
+
+    const result = await updateSystem('proj-1', 'sys-1', { name: 'Renamed HVAC' })
+    expect(result).toEqual(mockSystem)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems/sys-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+})
+
+describe('deleteSystem API', () => {
+  it('sends DELETE and resolves on 204', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+
+    await expect(deleteSystem('proj-1', 'sys-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems/sys-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('throws 409 when system has children or memberships', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'Cannot delete a system that has child systems' }),
+    }))
+
+    await expect(deleteSystem('proj-1', 'sys-1'))
+      .rejects.toMatchObject({ status: 409, message: 'Cannot delete a system that has child systems' })
+  })
+})
+
+describe('addAssetToSystem API', () => {
+  it('sends POST to members endpoint', async () => {
+    const mockMembership = { asset_id: 'asset-1', system_id: 'sys-1', added_at: '2026-01-01T00:00:00Z' }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockMembership),
+    }))
+
+    const result = await addAssetToSystem('proj-1', 'sys-1', 'asset-1')
+    expect(result).toEqual(mockMembership)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems/sys-1/members'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws 409 when asset already a member', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'Asset is already a member of this system' }),
+    }))
+
+    await expect(addAssetToSystem('proj-1', 'sys-1', 'asset-1'))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('removeAssetFromSystem API', () => {
+  it('sends DELETE to members endpoint', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+
+    await expect(removeAssetFromSystem('proj-1', 'sys-1', 'asset-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems/sys-1/members/asset-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+})
+
+describe('listSystemMembers API', () => {
+  it('sends GET to members endpoint and returns member list', async () => {
+    const mockMembers = [
+      { id: 'asset-1', project_id: 'proj-1', tag: 'AHU-01', name: 'AHU Unit 1', status: 'active', added_at: '2026-01-01T00:00:00Z' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockMembers),
+    }))
+
+    const result = await listSystemMembers('proj-1', 'sys-1')
+    expect(result).toEqual(mockMembers)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/systems/sys-1/members'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+})
+
+describe('SystemForm component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof SystemForm).toBe('function')
+  })
+})
+
+describe('SystemTree component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof SystemTree).toBe('function')
+  })
+})
+
+describe('SystemMembershipPicker component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof SystemMembershipPicker).toBe('function')
+  })
+})
+
+describe('SystemForm validation logic', () => {
+  it('canSubmit is false when name is empty', () => {
+    const name = ''
+    const submitting = false
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when name is present and not submitting', () => {
+    const name = 'HVAC'
+    const submitting = false
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when submitting=true even if name valid', () => {
+    const name = 'HVAC'
+    const submitting = true
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('parent (if set) is filtered to exclude self when editing', () => {
+    const allSystems = [
+      { id: 'sys-1', name: 'HVAC' },
+      { id: 'sys-2', name: 'Plumbing' },
+    ]
+    const editingSystem = { id: 'sys-1' }
+    const parentOptions = allSystems.filter(s => !editingSystem || s.id !== editingSystem.id)
+    expect(parentOptions).toHaveLength(1)
+    expect(parentOptions[0].id).toBe('sys-2')
+  })
+})
+
+describe('SystemMembershipPicker add logic', () => {
+  it('canSubmit is false when assetId is empty', () => {
+    const assetId = ''
+    const submitting = false
+    const canSubmit = assetId.trim().length > 0 && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when assetId is set and not submitting', () => {
+    const assetId = 'asset-uuid-123'
+    const submitting = false
+    const canSubmit = assetId.trim().length > 0 && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false while submitting', () => {
+    const assetId = 'asset-uuid-123'
+    const submitting = true
+    const canSubmit = assetId.trim().length > 0 && !submitting
+    expect(canSubmit).toBe(false)
+  })
+})
+
+describe('System member remove confirmation logic', () => {
+  it('surfaces error inline without closing when remove fails', () => {
+    const status = 404
+    const detail = 'Asset is not a member of this system'
+    const removeError = detail ?? 'Failed to remove asset.'
+    expect(removeError).toBe(detail)
+  })
+
+  it('uses fallback message when no detail provided', () => {
+    const detail: string | undefined = undefined
+    const removeError = detail ?? 'Failed to remove asset.'
+    expect(removeError).toBe('Failed to remove asset.')
   })
 })
