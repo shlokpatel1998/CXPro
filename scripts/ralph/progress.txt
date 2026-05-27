@@ -12,6 +12,7 @@
 - Frontend API modules call the backend via fetch() with Bearer token from supabase.auth.getSession(); base URL from NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 - Frontend tests use vitest + jsdom; no @testing-library/react — test logic/API functions directly with vi.stubGlobal('fetch', ...) mocks
 - vi.mock() inside beforeEach() causes hoisting issues; always place vi.mock() at top level of test file
+- asyncpg conn.transaction() is an async context manager; mock it with @asynccontextmanager async def _transaction(): yield (assigned to conn.transaction)
 - Frontend pages use 'use client', useParams/useRouter, and inline <style jsx> CSS (no Tailwind classes in page components)
 - SpaceKind union and ALLOWED_PARENTS mirror backend tree_validation.py exactly — keep in sync
 
@@ -183,6 +184,21 @@ Started: Tue May 26 22:48:58 CDT 2026
   - existingTags prop passed to PointForm to client-side detect duplicate tags before submit (server still enforces uniqueness)
   - PointList embedded inside AssetDetail component — no separate page needed
   - SIGNAL_TYPES const mirrors backend points.py VALID_SIGNAL_TYPES frozenset exactly
+---
+
+## 2026-05-27 - US-016
+- Created backend/contexts/commissioning_execution/instances.py with public API: generate_instances_for_asset, create_instance, get_instance, list_instances, update_instance_status, delete_instance
+- generate_instances_for_asset is idempotent: queries linked templates via asset_type_template_links JOIN, skips existing (asset_id, template_id) pairs
+- Updated assets.py create_asset to wrap INSERT + generate_instances_for_asset in async with conn.transaction() for atomicity
+- Added Instance routes to commissioning_execution/api.py: POST/GET /test-procedure-instances, GET/PATCH/DELETE /test-procedure-instances/{id}
+- Created test_instances.py with 25 tests (all pass): generate idempotency, multiple templates, create with asset/system XOR validation, get, list filters, status updates, delete, RLS
+- Updated test_assets.py: added async transaction() context manager mock, added conn.fetch.return_value=[] for create_asset tests, added auto-generation test
+- 294 total tests pass (no regressions)
+- **Learnings for future iterations:**
+  - asyncpg conn.transaction() is an async context manager; mock it with @asynccontextmanager async def _transaction(): yield
+  - generate_instances_for_asset uses separate fetchrow for idempotency check before each INSERT (not ON CONFLICT) to avoid PK collision assumptions
+  - XOR validation (asset_id XOR system_id) done in Python before DB, raising 422 (not relying solely on DB CHECK constraint)
+  - update_instance_status validates against VALID_STATUSES frozenset before any DB call
 ---
 
 ## 2026-05-27 - US-015
