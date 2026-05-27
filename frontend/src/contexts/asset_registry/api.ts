@@ -122,3 +122,71 @@ export async function deleteSpace(projectId: string, spaceId: string): Promise<v
     throw Object.assign(new Error(body.detail ?? 'Failed to delete space'), { status: res.status, body })
   }
 }
+
+export interface AssetType {
+  id: string
+  project_id: string
+  name: string
+  description: string | null
+  expected_attributes: Record<string, unknown>
+  created_at: string
+}
+
+export async function createAssetType(
+  projectId: string,
+  params: { name: string; description?: string | null; expected_attributes?: Record<string, unknown> }
+): Promise<AssetType> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/asset-types`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to create asset type'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function listAssetTypes(projectId: string): Promise<AssetType[]> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/asset-types`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to list asset types'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function updateAssetType(
+  projectId: string,
+  assetTypeId: string,
+  params: { name?: string; description?: string | null; expected_attributes?: Record<string, unknown> }
+): Promise<AssetType> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/asset-types/${assetTypeId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to update asset type'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function deleteAssetType(projectId: string, assetTypeId: string): Promise<void> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/asset-types/${assetTypeId}`, {
+    method: 'DELETE',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to delete asset type'), { status: res.status, body })
+  }
+}

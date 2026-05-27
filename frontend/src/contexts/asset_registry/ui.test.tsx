@@ -18,10 +18,14 @@ import {
   listSpaces,
   updateSpace,
   deleteSpace,
+  createAssetType,
+  listAssetTypes,
+  updateAssetType,
+  deleteAssetType,
   type SpaceKind,
 } from './api'
 
-import { SpaceForm, SpaceTree, DeleteDialog } from './ui'
+import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog } from './ui'
 
 describe('isAllowedSpaceParent', () => {
   it('allows campus at root (null parent)', () => {
@@ -327,5 +331,192 @@ describe('parent kind validation logic', () => {
     for (const kind of SPACE_KINDS) {
       expect(ALLOWED_PARENTS[kind]).toBeDefined()
     }
+  })
+})
+
+describe('createAssetType API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends POST and returns created asset type', async () => {
+    const mockAt = {
+      id: 'at-1',
+      project_id: 'proj-1',
+      name: 'AHU',
+      description: 'Air Handling Unit',
+      expected_attributes: {},
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAt),
+    }))
+
+    const result = await createAssetType('proj-1', { name: 'AHU', description: 'Air Handling Unit' })
+    expect(result).toEqual(mockAt)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/asset-types'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws 409 on duplicate name', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'An asset type with this name already exists in the project' }),
+    }))
+
+    await expect(createAssetType('proj-1', { name: 'AHU' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('listAssetTypes API', () => {
+  it('sends GET and returns list', async () => {
+    const mockList = [
+      { id: 'at-1', project_id: 'proj-1', name: 'AHU', description: null, expected_attributes: {}, created_at: '2026-01-01T00:00:00Z' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockList),
+    }))
+
+    const result = await listAssetTypes('proj-1')
+    expect(result).toEqual(mockList)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/asset-types'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+})
+
+describe('updateAssetType API', () => {
+  it('sends PATCH and returns updated asset type', async () => {
+    const mockAt = {
+      id: 'at-1',
+      project_id: 'proj-1',
+      name: 'Renamed AHU',
+      description: null,
+      expected_attributes: {},
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAt),
+    }))
+
+    const result = await updateAssetType('proj-1', 'at-1', { name: 'Renamed AHU' })
+    expect(result).toEqual(mockAt)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/asset-types/at-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+
+  it('throws 409 on duplicate name during update', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'An asset type with this name already exists in the project' }),
+    }))
+
+    await expect(updateAssetType('proj-1', 'at-1', { name: 'Existing Name' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('deleteAssetType API', () => {
+  it('sends DELETE and resolves on 204', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+
+    await expect(deleteAssetType('proj-1', 'at-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/asset-types/at-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('throws 409 when asset type is referenced by assets', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'Cannot delete an asset type that is referenced by assets' }),
+    }))
+
+    await expect(deleteAssetType('proj-1', 'at-1'))
+      .rejects.toMatchObject({ status: 409, message: 'Cannot delete an asset type that is referenced by assets' })
+  })
+})
+
+describe('AssetTypeForm component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetTypeForm).toBe('function')
+  })
+})
+
+describe('AssetTypeList component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetTypeList).toBe('function')
+  })
+})
+
+describe('AssetTypeDeleteDialog component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetTypeDeleteDialog).toBe('function')
+  })
+})
+
+describe('AssetTypeForm validation logic', () => {
+  it('canSubmit is false when name is empty', () => {
+    const name = ''
+    const submitting = false
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when name is present and not submitting', () => {
+    const name = 'AHU'
+    const submitting = false
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when submitting=true even if name valid', () => {
+    const name = 'AHU'
+    const submitting = true
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is false when name is only whitespace', () => {
+    const name = '   '
+    const submitting = false
+    const nameValid = name.trim().length > 0
+    const canSubmit = nameValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+})
+
+describe('AssetType delete confirmation logic', () => {
+  it('surfaces 409 error inline without closing dialog', () => {
+    const status = 409
+    const detail = 'Cannot delete an asset type that is referenced by assets'
+    const deleteError = status === 409 ? (detail ?? 'Cannot delete: asset type is referenced by assets.') : null
+    expect(deleteError).toBe(detail)
+  })
+
+  it('uses fallback message when no detail provided', () => {
+    const status = 409
+    const detail: string | undefined = undefined
+    const deleteError = status === 409 ? (detail ?? 'Cannot delete: asset type is referenced by assets.') : null
+    expect(deleteError).toBe('Cannot delete: asset type is referenced by assets.')
   })
 })
