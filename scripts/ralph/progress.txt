@@ -144,6 +144,22 @@ Started: Tue May 26 22:48:58 CDT 2026
   - Date fields in API request models stored as str (ISO format) and parsed with date.fromisoformat() in route handler
 ---
 
+## 2026-05-27 - US-012
+- Extended frontend/src/contexts/asset_registry/api.ts with Asset client functions: createAsset, listAssets (with status/space_id/system_id/parent_asset_id/asset_type_id filters), getAsset, updateAsset, retireAsset, decommissionAsset, deleteAsset
+- Added Asset, AssetStatus, DeleteAssetError interfaces to api.ts
+- Extended frontend/src/contexts/asset_registry/ui.tsx with AssetForm (tag required, asset type required, parent picker filters to active assets only), AssetDetail (shows asset info with retire/decommission/delete actions), AssetList (status filter, create/edit modal, retire/decommission/delete confirmation dialogs)
+- Tag-reuse confirmation: when creating with a tag matching a retired asset, form shows inline warning and requires second submit to confirm
+- Delete flow: if 409 with next_action=retire, dialog surfaces "Retire instead" button
+- Created frontend/src/app/(app)/project/[id]/assets/page.tsx with auth check and AssetList render
+- Extended ui.test.tsx from 81 to 105 tests (24 new tests, all pass): Asset API functions, AssetForm/AssetList/AssetDetail component exports, form validation, parent picker filtering, tag-reuse detection, delete-vs-retire branching
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - deleteAsset returns void on 204; check res.status === 204 explicitly (not just res.ok) since 204 has no body
+  - The 409 body from delete_asset is nested: {detail: {error, next_action, counts}} — access via e.body?.detail?.next_action
+  - AssetForm loads all assets (not just filtered) via allAssets state for parent picker options
+  - statusFilter state controls both the UI select and the load() logic; allAssets holds the unfiltered set for parent picker
+---
+
 ## 2026-05-27 - US-008
 - Created backend/contexts/asset_registry/systems.py with public API: create_system, get_system, list_systems (parent filter + include_descendants), update_system, delete_system, add_asset_to_system, remove_asset_from_system, list_system_members
 - Added System and membership routes to backend/contexts/asset_registry/api.py under /projects/{project_id}/systems and .../systems/{system_id}/members
