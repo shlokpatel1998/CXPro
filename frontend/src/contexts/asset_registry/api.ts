@@ -487,3 +487,99 @@ export async function deleteAsset(projectId: string, assetId: string): Promise<v
   }
   throw Object.assign(new Error(body.detail ?? 'Failed to delete asset'), { status: res.status, body })
 }
+
+export const SIGNAL_TYPES = ['4-20mA', '0-10V', 'RTD', 'thermocouple', 'discrete', 'modbus'] as const
+export type SignalType = typeof SIGNAL_TYPES[number]
+
+export interface Point {
+  id: string
+  asset_id: string
+  tag: string
+  description: string | null
+  signal_type: SignalType | null
+  range_low: number | null
+  range_high: number | null
+  engineering_units: string | null
+  last_cal_date: string | null
+  cal_due_date: string | null
+  created_at: string
+}
+
+export async function createPoint(
+  projectId: string,
+  assetId: string,
+  params: {
+    tag: string
+    description?: string | null
+    signal_type?: SignalType | null
+    range_low?: number | null
+    range_high?: number | null
+    engineering_units?: string | null
+    last_cal_date?: string | null
+    cal_due_date?: string | null
+  }
+): Promise<Point> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/points`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to create point'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function listPointsForAsset(projectId: string, assetId: string): Promise<Point[]> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/points`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to list points'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function updatePoint(
+  projectId: string,
+  assetId: string,
+  pointId: string,
+  params: {
+    tag?: string
+    description?: string | null
+    signal_type?: SignalType | null
+    range_low?: number | null
+    range_high?: number | null
+    engineering_units?: string | null
+    last_cal_date?: string | null
+    cal_due_date?: string | null
+  }
+): Promise<Point> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/points/${pointId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to update point'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function deletePoint(projectId: string, assetId: string, pointId: string): Promise<void> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/points/${pointId}`, {
+    method: 'DELETE',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to delete point'), { status: res.status, body })
+  }
+}

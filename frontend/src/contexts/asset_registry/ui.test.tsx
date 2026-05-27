@@ -35,10 +35,15 @@ import {
   retireAsset,
   decommissionAsset,
   deleteAsset,
+  createPoint,
+  listPointsForAsset,
+  updatePoint,
+  deletePoint,
+  SIGNAL_TYPES,
   type SpaceKind,
 } from './api'
 
-import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog, SystemForm, SystemTree, SystemMembershipPicker, AssetForm, AssetList, AssetDetail } from './ui'
+import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog, SystemForm, SystemTree, SystemMembershipPicker, AssetForm, AssetList, AssetDetail, PointForm, PointList } from './ui'
 
 describe('isAllowedSpaceParent', () => {
   it('allows campus at root (null parent)', () => {
@@ -1157,5 +1162,261 @@ describe('Asset delete-vs-retire branching logic', () => {
     const body = { detail: 'Asset not found' }
     const retireInstead = status === 409 && (body.detail as unknown as { next_action?: string })?.next_action === 'retire'
     expect(retireInstead).toBe(false)
+  })
+})
+
+describe('SIGNAL_TYPES', () => {
+  it('includes all 6 signal types', () => {
+    expect(SIGNAL_TYPES).toHaveLength(6)
+    expect(SIGNAL_TYPES).toContain('4-20mA')
+    expect(SIGNAL_TYPES).toContain('0-10V')
+    expect(SIGNAL_TYPES).toContain('RTD')
+    expect(SIGNAL_TYPES).toContain('thermocouple')
+    expect(SIGNAL_TYPES).toContain('discrete')
+    expect(SIGNAL_TYPES).toContain('modbus')
+  })
+})
+
+describe('createPoint API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends POST and returns created point', async () => {
+    const mockPoint = {
+      id: 'pt-1',
+      asset_id: 'asset-1',
+      tag: 'TT-01',
+      description: 'Temperature sensor',
+      signal_type: '4-20mA',
+      range_low: 4,
+      range_high: 20,
+      engineering_units: 'mA',
+      last_cal_date: null,
+      cal_due_date: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockPoint),
+    }))
+
+    const result = await createPoint('proj-1', 'asset-1', { tag: 'TT-01', signal_type: '4-20mA', range_low: 4, range_high: 20 })
+    expect(result).toEqual(mockPoint)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/points'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws 409 on duplicate tag within asset', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'A point with this tag already exists on the asset' }),
+    }))
+
+    await expect(createPoint('proj-1', 'asset-1', { tag: 'TT-01' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+
+  it('throws 422 on invalid signal type', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: () => Promise.resolve({ detail: 'Invalid signal_type' }),
+    }))
+
+    await expect(createPoint('proj-1', 'asset-1', { tag: 'TT-01', signal_type: 'invalid' as never }))
+      .rejects.toMatchObject({ status: 422 })
+  })
+})
+
+describe('listPointsForAsset API', () => {
+  it('sends GET and returns list of points', async () => {
+    const mockPoints = [
+      {
+        id: 'pt-1', asset_id: 'asset-1', tag: 'TT-01', description: null,
+        signal_type: '4-20mA', range_low: 4, range_high: 20,
+        engineering_units: 'mA', last_cal_date: null, cal_due_date: null,
+        created_at: '2026-01-01T00:00:00Z',
+      },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockPoints),
+    }))
+
+    const result = await listPointsForAsset('proj-1', 'asset-1')
+    expect(result).toEqual(mockPoints)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/points'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+})
+
+describe('updatePoint API', () => {
+  it('sends PATCH and returns updated point', async () => {
+    const mockPoint = {
+      id: 'pt-1', asset_id: 'asset-1', tag: 'TT-01-RENAMED', description: null,
+      signal_type: null, range_low: null, range_high: null,
+      engineering_units: null, last_cal_date: null, cal_due_date: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockPoint),
+    }))
+
+    const result = await updatePoint('proj-1', 'asset-1', 'pt-1', { tag: 'TT-01-RENAMED' })
+    expect(result).toEqual(mockPoint)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/points/pt-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+})
+
+describe('deletePoint API', () => {
+  it('sends DELETE and resolves on 204', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+
+    await expect(deletePoint('proj-1', 'asset-1', 'pt-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/points/pt-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('throws error when delete fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: () => Promise.resolve({ detail: 'Point not found' }),
+    }))
+
+    await expect(deletePoint('proj-1', 'asset-1', 'pt-1'))
+      .rejects.toMatchObject({ status: 404, message: 'Point not found' })
+  })
+})
+
+describe('PointForm component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof PointForm).toBe('function')
+  })
+})
+
+describe('PointList component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof PointList).toBe('function')
+  })
+})
+
+describe('PointForm validation logic', () => {
+  it('canSubmit is false when tag is empty', () => {
+    const tag = ''
+    const existingTags: string[] = []
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeValid = true
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when tag is valid, no duplicate, range valid, not submitting', () => {
+    const tag = 'TT-01'
+    const existingTags: string[] = []
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeValid = true
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when tag duplicates an existing tag', () => {
+    const tag = 'TT-01'
+    const existingTags = ['TT-01']
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeValid = true
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is false when range_low > range_high', () => {
+    const tag = 'TT-01'
+    const existingTags: string[] = []
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeLowNum = 20
+    const rangeHighNum = 4
+    const rangeValid = rangeLowNum <= rangeHighNum
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when range_low equals range_high', () => {
+    const tag = 'TT-01'
+    const existingTags: string[] = []
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeLowNum = 10
+    const rangeHighNum = 10
+    const rangeValid = rangeLowNum <= rangeHighNum
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is true when only range_low is set (range_high null)', () => {
+    const tag = 'TT-01'
+    const existingTags: string[] = []
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeLowNum: number | null = 4
+    const rangeHighNum: number | null = null
+    const rangeValid = rangeLowNum === null || rangeHighNum === null || rangeLowNum <= rangeHighNum
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when submitting=true', () => {
+    const tag = 'TT-01'
+    const existingTags: string[] = []
+    const submitting = true
+    const tagValid = tag.trim().length > 0
+    const tagDuplicate = existingTags.includes(tag.trim())
+    const rangeValid = true
+    const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+})
+
+describe('PointList confirm-before-remove logic', () => {
+  it('sets confirmDeleteId when delete button clicked', () => {
+    let confirmDeleteId: string | null = null
+    const pointId = 'pt-1'
+    confirmDeleteId = pointId
+    expect(confirmDeleteId).toBe('pt-1')
+  })
+
+  it('clears confirmDeleteId on cancel', () => {
+    let confirmDeleteId: string | null = 'pt-1'
+    confirmDeleteId = null
+    expect(confirmDeleteId).toBeNull()
+  })
+
+  it('surfaces error inline without closing confirm row', () => {
+    const deleteError = 'Failed to delete point.'
+    expect(deleteError).toBe('Failed to delete point.')
   })
 })

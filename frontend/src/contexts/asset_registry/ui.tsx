@@ -9,8 +9,11 @@ import {
   type SystemMember,
   type Asset,
   type AssetStatus,
+  type Point,
+  type SignalType,
   SPACE_KINDS,
   ALLOWED_PARENTS,
+  SIGNAL_TYPES,
   isAllowedSpaceParent,
   createSpace,
   listSpaces,
@@ -33,6 +36,9 @@ import {
   retireAsset,
   decommissionAsset,
   deleteAsset,
+  createPoint,
+  listPointsForAsset,
+  deletePoint,
 } from './api'
 
 interface SpaceFormProps {
@@ -1372,6 +1378,340 @@ export function AssetForm({ projectId, assets, assetTypes, spaces, editingAsset,
   )
 }
 
+interface PointFormProps {
+  projectId: string
+  assetId: string
+  existingTags: string[]
+  editingPoint?: Point | null
+  onSuccess: () => void
+  onCancel: () => void
+}
+
+export function PointForm({ projectId, assetId, existingTags, editingPoint, onSuccess, onCancel }: PointFormProps) {
+  const [tag, setTag] = useState(editingPoint?.tag ?? '')
+  const [description, setDescription] = useState(editingPoint?.description ?? '')
+  const [signalType, setSignalType] = useState<SignalType | ''>(editingPoint?.signal_type ?? '')
+  const [rangeLow, setRangeLow] = useState(editingPoint?.range_low != null ? String(editingPoint.range_low) : '')
+  const [rangeHigh, setRangeHigh] = useState(editingPoint?.range_high != null ? String(editingPoint.range_high) : '')
+  const [engUnits, setEngUnits] = useState(editingPoint?.engineering_units ?? '')
+  const [lastCal, setLastCal] = useState(editingPoint?.last_cal_date ?? '')
+  const [calDue, setCalDue] = useState(editingPoint?.cal_due_date ?? '')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const tagValid = tag.trim().length > 0
+  const tagDuplicate = !editingPoint && existingTags.includes(tag.trim())
+  const rangeLowNum = rangeLow !== '' ? parseFloat(rangeLow) : null
+  const rangeHighNum = rangeHigh !== '' ? parseFloat(rangeHigh) : null
+  const rangeValid = rangeLowNum === null || rangeHighNum === null || rangeLowNum <= rangeHighNum
+  const canSubmit = tagValid && !tagDuplicate && rangeValid && !submitting
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!canSubmit) return
+    setSubmitting(true)
+    setError(null)
+    try {
+      const params = {
+        tag: tag.trim(),
+        description: description.trim() || null,
+        signal_type: (signalType || null) as SignalType | null,
+        range_low: rangeLowNum,
+        range_high: rangeHighNum,
+        engineering_units: engUnits.trim() || null,
+        last_cal_date: lastCal.trim() || null,
+        cal_due_date: calDue.trim() || null,
+      }
+      if (editingPoint) {
+        const { updatePoint } = await import('./api')
+        await updatePoint(projectId, assetId, editingPoint.id, params)
+      } else {
+        await createPoint(projectId, assetId, params)
+      }
+      onSuccess()
+    } catch (err: unknown) {
+      const e = err as { status?: number; body?: { detail?: string } }
+      if (e.status === 400 || e.status === 409 || e.status === 422) {
+        setError(e.body?.detail ?? 'Invalid request')
+      } else {
+        setError('Unexpected error. Please try again.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <style jsx>{`
+        .pf-form { display: flex; flex-direction: column; gap: 12px; }
+        .pf-row { display: flex; gap: 10px; }
+        .pf-row .pf-field { flex: 1; }
+        .pf-field { display: flex; flex-direction: column; gap: 3px; }
+        .pf-label { font-size: 0.7rem; font-weight: 500; color: var(--bp-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+        .pf-input, .pf-select { padding: 6px 10px; background: var(--bp-bg-secondary); border: 1px solid var(--bp-border); border-radius: 4px; color: var(--bp-text-primary); font-size: 0.8rem; width: 100%; box-sizing: border-box; }
+        .pf-input:focus, .pf-select:focus { outline: none; border-color: var(--bp-accent); }
+        .pf-error { font-size: 0.75rem; color: var(--bp-error-text, #ef4444); padding: 6px 10px; background: var(--bp-error-bg, #fee2e2); border-radius: 4px; }
+        .pf-hint-warn { font-size: 0.7rem; color: #d97706; }
+        .pf-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+        .pf-btn-primary { padding: 6px 14px; background: var(--bp-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 500; }
+        .pf-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pf-btn-ghost { padding: 6px 14px; background: transparent; color: var(--bp-text-secondary); border: 1px solid var(--bp-border); border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+      `}</style>
+      <form className="pf-form" onSubmit={handleSubmit}>
+        <div className="pf-row">
+          <div className="pf-field">
+            <label className="pf-label">Tag *</label>
+            <input
+              className="pf-input"
+              type="text"
+              value={tag}
+              onChange={e => setTag(e.target.value)}
+              placeholder="e.g. TT-01"
+              required
+            />
+            {tagDuplicate && <span className="pf-hint-warn">Tag already exists on this asset.</span>}
+          </div>
+          <div className="pf-field">
+            <label className="pf-label">Signal Type</label>
+            <select
+              className="pf-select"
+              value={signalType}
+              onChange={e => setSignalType(e.target.value as SignalType | '')}
+            >
+              <option value="">— None —</option>
+              {SIGNAL_TYPES.map(st => (
+                <option key={st} value={st}>{st}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="pf-field">
+          <label className="pf-label">Description</label>
+          <input
+            className="pf-input"
+            type="text"
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            placeholder="Optional description"
+          />
+        </div>
+        <div className="pf-row">
+          <div className="pf-field">
+            <label className="pf-label">Range Low</label>
+            <input
+              className="pf-input"
+              type="number"
+              value={rangeLow}
+              onChange={e => setRangeLow(e.target.value)}
+              placeholder="Optional"
+            />
+          </div>
+          <div className="pf-field">
+            <label className="pf-label">Range High</label>
+            <input
+              className="pf-input"
+              type="number"
+              value={rangeHigh}
+              onChange={e => setRangeHigh(e.target.value)}
+              placeholder="Optional"
+            />
+            {!rangeValid && <span className="pf-hint-warn">Range low must be ≤ range high.</span>}
+          </div>
+          <div className="pf-field">
+            <label className="pf-label">Eng. Units</label>
+            <input
+              className="pf-input"
+              type="text"
+              value={engUnits}
+              onChange={e => setEngUnits(e.target.value)}
+              placeholder="e.g. °C"
+            />
+          </div>
+        </div>
+        <div className="pf-row">
+          <div className="pf-field">
+            <label className="pf-label">Last Cal Date</label>
+            <input
+              className="pf-input"
+              type="date"
+              value={lastCal}
+              onChange={e => setLastCal(e.target.value)}
+            />
+          </div>
+          <div className="pf-field">
+            <label className="pf-label">Cal Due Date</label>
+            <input
+              className="pf-input"
+              type="date"
+              value={calDue}
+              onChange={e => setCalDue(e.target.value)}
+            />
+          </div>
+        </div>
+        {error && <div className="pf-error" role="alert">{error}</div>}
+        <div className="pf-actions">
+          <button type="button" className="pf-btn-ghost" onClick={onCancel}>Cancel</button>
+          <button type="submit" className="pf-btn-primary" disabled={!canSubmit}>
+            {submitting ? 'Saving…' : editingPoint ? 'Save' : 'Add Point'}
+          </button>
+        </div>
+      </form>
+    </>
+  )
+}
+
+interface PointListProps {
+  projectId: string
+  assetId: string
+}
+
+export function PointList({ projectId, assetId }: PointListProps) {
+  const [points, setPoints] = useState<Point[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [editingPoint, setEditingPoint] = useState<Point | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const data = await listPointsForAsset(projectId, assetId)
+      setPoints(data)
+    } catch {
+      setLoadError('Failed to load points.')
+    } finally {
+      setLoading(false)
+    }
+  }, [projectId, assetId])
+
+  useEffect(() => { load() }, [load])
+
+  function handleFormSuccess() {
+    setShowForm(false)
+    setEditingPoint(null)
+    load()
+  }
+
+  async function handleDeleteConfirm(pointId: string) {
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deletePoint(projectId, assetId, pointId)
+      setConfirmDeleteId(null)
+      load()
+    } catch (err: unknown) {
+      const e = err as { body?: { detail?: string } }
+      setDeleteError(e.body?.detail ?? 'Failed to delete point.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const existingTags = points.map(p => p.tag)
+
+  return (
+    <>
+      <style jsx>{`
+        .pl-section { margin-top: 20px; border-top: 1px solid var(--bp-border); padding-top: 16px; }
+        .pl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .pl-title { font-size: 0.875rem; font-weight: 600; color: var(--bp-text-primary); }
+        .pl-btn-add { padding: 4px 12px; background: var(--bp-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 500; }
+        .pl-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bp-bg-secondary); border-radius: 4px; margin-bottom: 3px; font-size: 0.8rem; }
+        .pl-tag { font-family: monospace; font-weight: 600; color: var(--bp-text-primary); min-width: 80px; }
+        .pl-signal { font-size: 0.7rem; background: var(--bp-bg-tertiary); color: var(--bp-text-secondary); padding: 1px 5px; border-radius: 3px; }
+        .pl-desc { flex: 1; color: var(--bp-text-secondary); }
+        .pl-btn-icon { background: transparent; border: none; cursor: pointer; color: var(--bp-text-secondary); font-size: 0.9rem; padding: 2px 5px; border-radius: 3px; }
+        .pl-btn-icon:hover { background: var(--bp-bg-tertiary); }
+        .pl-btn-danger { color: #ef4444; }
+        .pl-empty { font-size: 0.8rem; color: var(--bp-text-secondary); padding: 8px 0; text-align: center; }
+        .pl-spinner { font-size: 0.8rem; color: var(--bp-text-secondary); text-align: center; padding: 8px 0; }
+        .pl-error { font-size: 0.75rem; color: var(--bp-error-text, #ef4444); margin-bottom: 6px; }
+        .pl-confirm { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #fee2e2; border-radius: 4px; margin-bottom: 3px; font-size: 0.8rem; }
+        .pl-confirm-msg { flex: 1; color: var(--bp-text-primary); }
+        .pl-confirm-yes { padding: 3px 8px; background: #ef4444; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 0.75rem; }
+        .pl-confirm-yes:disabled { opacity: 0.5; }
+        .pl-confirm-no { padding: 3px 8px; background: transparent; border: 1px solid var(--bp-border); border-radius: 3px; cursor: pointer; font-size: 0.75rem; color: var(--bp-text-secondary); }
+        .pl-form-wrap { background: var(--bp-bg-secondary); border-radius: 4px; padding: 12px; margin-bottom: 10px; }
+        .pl-form-title { font-size: 0.8rem; font-weight: 600; color: var(--bp-text-primary); margin-bottom: 8px; }
+      `}</style>
+      <div className="pl-section">
+        <div className="pl-header">
+          <span className="pl-title">Points</span>
+          {!showForm && !editingPoint && (
+            <button className="pl-btn-add" onClick={() => setShowForm(true)}>+ Add Point</button>
+          )}
+        </div>
+
+        {(showForm || editingPoint) && (
+          <div className="pl-form-wrap">
+            <div className="pl-form-title">{editingPoint ? 'Edit Point' : 'Add Point'}</div>
+            <PointForm
+              projectId={projectId}
+              assetId={assetId}
+              existingTags={editingPoint ? existingTags.filter(t => t !== editingPoint.tag) : existingTags}
+              editingPoint={editingPoint}
+              onSuccess={handleFormSuccess}
+              onCancel={() => { setShowForm(false); setEditingPoint(null) }}
+            />
+          </div>
+        )}
+
+        {loadError && <div className="pl-error" role="alert">{loadError}</div>}
+        {deleteError && <div className="pl-error" role="alert">{deleteError}</div>}
+
+        {loading ? (
+          <div className="pl-spinner">Loading points…</div>
+        ) : points.length === 0 && !showForm ? (
+          <div className="pl-empty">No points yet.</div>
+        ) : (
+          points.map(point => (
+            confirmDeleteId === point.id ? (
+              <div key={point.id} className="pl-confirm">
+                <span className="pl-confirm-msg">Delete point &quot;{point.tag}&quot;?</span>
+                <button
+                  className="pl-confirm-yes"
+                  onClick={() => handleDeleteConfirm(point.id)}
+                  disabled={deleting}
+                >
+                  {deleting ? 'Deleting…' : 'Delete'}
+                </button>
+                <button className="pl-confirm-no" onClick={() => setConfirmDeleteId(null)}>
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div key={point.id} className="pl-row">
+                <span className="pl-tag">{point.tag}</span>
+                {point.signal_type && <span className="pl-signal">{point.signal_type}</span>}
+                <span className="pl-desc">{point.description ?? ''}</span>
+                <button
+                  className="pl-btn-icon"
+                  title="Edit"
+                  onClick={() => { setEditingPoint(point); setShowForm(false) }}
+                >
+                  ✎
+                </button>
+                <button
+                  className="pl-btn-icon pl-btn-danger"
+                  title="Delete"
+                  onClick={() => { setConfirmDeleteId(point.id); setDeleteError(null) }}
+                >
+                  ✕
+                </button>
+              </div>
+            )
+          ))
+        )}
+      </div>
+    </>
+  )
+}
+
 interface AssetDetailProps {
   projectId: string
   asset: Asset
@@ -1454,6 +1794,7 @@ export function AssetDetail({ projectId, asset, assetType, space, onClose, onRet
           <button className="ad-btn-delete" onClick={onDelete}>Delete…</button>
           <button className="ad-btn-close" onClick={onClose}>Close</button>
         </div>
+        <PointList projectId={projectId} assetId={asset.id} />
       </div>
     </>
   )
