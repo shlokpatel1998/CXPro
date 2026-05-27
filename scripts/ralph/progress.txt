@@ -5,6 +5,10 @@
 - For child tables without project_id (points, asset_system_memberships), RLS joins via parent table to participations
 - Partial unique index for soft-delete: CREATE UNIQUE INDEX ... WHERE status != 'retired'
 - Existing failing tests (pre-existing): test_invitation_service.py, test_invitation_service_simple.py, test_redeem_pending_invitations.py, tests/test_invites_endpoint.py (need DB integration) — ignore these
+- CRUD modules use asyncpg.Connection; tests mock it with MagicMock + AsyncMock (no live DB needed)
+- FastAPI routers: prefix on router (e.g., /projects/{project_id}), register in main.py via app.include_router()
+- UUID params passed as uuid.UUID() to asyncpg; str() or hasattr(v, "hex") used to serialize back to string in API layer
+- update_space uses sentinel `...` for optional params to distinguish "not provided" from None (for nullable fields)
 
 # Ralph Progress Log
 Started: Tue May 26 22:48:58 CDT 2026
@@ -40,4 +44,17 @@ Started: Tue May 26 22:48:58 CDT 2026
 - **Learnings for future iterations:**
   - Reference keys: test_procedure_instances, deviations, punch_items, documents, asset_system_memberships, points, child_assets
   - Any non-zero (including negative) count returns 'retire_only'; extra keys are ignored
+---
+
+## 2026-05-27 - US-004
+- Created backend/contexts/asset_registry/spaces.py with public API: create_space, get_space, list_spaces, update_space, delete_space
+- Created backend/contexts/asset_registry/api.py with Space routes under /projects/{project_id}/spaces (POST/GET/PATCH/DELETE)
+- Registered asset_registry_router in backend/main.py
+- Created backend/contexts/asset_registry/test_spaces.py with 19 tests (all pass): create top-level, create child, reject malformed parent kind, list, rename, reparent, delete-empty, delete-with-children-409, delete-with-assets-409, RLS empty result
+- 146 total tests pass (no regressions)
+- **Learnings for future iterations:**
+  - update_space uses sentinel `...` as default for nullable optional params to distinguish "not passed" from "explicitly set to None"
+  - asyncpg UniqueViolationError is caught and converted to HTTPException 409 for duplicate name constraint
+  - UUID serialization: asyncpg returns uuid.UUID objects; API layer serializes with str() via hasattr(v, "hex") check
+  - delete_space checks both child spaces count AND asset references (space_id FK) before allowing delete
 ---
