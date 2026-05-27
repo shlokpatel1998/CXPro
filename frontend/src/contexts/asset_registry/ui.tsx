@@ -7,6 +7,8 @@ import {
   type AssetType,
   type System,
   type SystemMember,
+  type Asset,
+  type AssetStatus,
   SPACE_KINDS,
   ALLOWED_PARENTS,
   isAllowedSpaceParent,
@@ -25,6 +27,12 @@ import {
   addAssetToSystem,
   removeAssetFromSystem,
   listSystemMembers,
+  createAsset,
+  listAssets,
+  updateAsset,
+  retireAsset,
+  decommissionAsset,
+  deleteAsset,
 } from './api'
 
 interface SpaceFormProps {
@@ -1158,6 +1166,609 @@ export function SystemTree({ projectId }: SystemTreeProps) {
                 <button className="syt-btn-danger-fill" onClick={handleDeleteConfirm} disabled={deleting}>
                   {deleting ? 'Deleting…' : 'Delete'}
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+interface AssetFormProps {
+  projectId: string
+  assets: Asset[]
+  assetTypes: AssetType[]
+  spaces: Space[]
+  editingAsset?: Asset | null
+  onSuccess: () => void
+  onCancel: () => void
+}
+
+export function AssetForm({ projectId, assets, assetTypes, spaces, editingAsset, onSuccess, onCancel }: AssetFormProps) {
+  const [tag, setTag] = useState(editingAsset?.tag ?? '')
+  const [name, setName] = useState(editingAsset?.name ?? '')
+  const [assetTypeId, setAssetTypeId] = useState(editingAsset?.asset_type_id ?? '')
+  const [parentAssetId, setParentAssetId] = useState(editingAsset?.parent_asset_id ?? '')
+  const [spaceId, setSpaceId] = useState(editingAsset?.space_id ?? '')
+  const [manufacturer, setManufacturer] = useState(editingAsset?.manufacturer ?? '')
+  const [model, setModel] = useState(editingAsset?.model ?? '')
+  const [serial, setSerial] = useState(editingAsset?.serial ?? '')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [tagReuseConfirm, setTagReuseConfirm] = useState(false)
+
+  const tagValid = tag.trim().length > 0
+  const typeValid = assetTypeId.length > 0
+
+  const parentAssetOptions = assets.filter(a => {
+    if (!editingAsset) return a.status === 'active'
+    return a.status === 'active' && a.id !== editingAsset.id
+  })
+
+  const retiredWithSameTag = assets.find(
+    a => a.tag === tag.trim() && a.status === 'retired' && (!editingAsset || a.id !== editingAsset.id)
+  )
+
+  const canSubmit = tagValid && typeValid && !submitting
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!canSubmit) return
+
+    if (!editingAsset && retiredWithSameTag && !tagReuseConfirm) {
+      setTagReuseConfirm(true)
+      return
+    }
+
+    setSubmitting(true)
+    setError(null)
+    setTagReuseConfirm(false)
+    try {
+      const params = {
+        tag: tag.trim(),
+        name: name.trim() || null,
+        asset_type_id: assetTypeId,
+        parent_asset_id: parentAssetId || null,
+        space_id: spaceId || null,
+        manufacturer: manufacturer.trim() || null,
+        model: model.trim() || null,
+        serial: serial.trim() || null,
+      }
+      if (editingAsset) {
+        await updateAsset(projectId, editingAsset.id, params)
+      } else {
+        await createAsset(projectId, params)
+      }
+      onSuccess()
+    } catch (err: unknown) {
+      const e = err as { status?: number; body?: { detail?: string } }
+      if (e.status === 400 || e.status === 409) {
+        setError(e.body?.detail ?? 'Invalid request')
+      } else {
+        setError('Unexpected error. Please try again.')
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <style jsx>{`
+        .af-form { display: flex; flex-direction: column; gap: 16px; }
+        .af-row { display: flex; gap: 12px; }
+        .af-row .af-field { flex: 1; }
+        .af-field { display: flex; flex-direction: column; gap: 4px; }
+        .af-label { font-size: 0.75rem; font-weight: 500; color: var(--bp-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+        .af-input, .af-select { padding: 8px 12px; background: var(--bp-bg-secondary); border: 1px solid var(--bp-border); border-radius: 4px; color: var(--bp-text-primary); font-size: 0.875rem; width: 100%; box-sizing: border-box; }
+        .af-input:focus, .af-select:focus { outline: none; border-color: var(--bp-accent); }
+        .af-error { font-size: 0.75rem; color: var(--bp-error-text, #ef4444); padding: 8px 12px; background: var(--bp-error-bg, #fee2e2); border-radius: 4px; }
+        .af-warn { font-size: 0.75rem; color: #d97706; padding: 8px 12px; background: #fef3c7; border-radius: 4px; }
+        .af-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+        .af-btn-primary { padding: 8px 16px; background: var(--bp-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+        .af-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .af-btn-ghost { padding: 8px 16px; background: transparent; color: var(--bp-text-secondary); border: 1px solid var(--bp-border); border-radius: 4px; cursor: pointer; font-size: 0.875rem; }
+        .af-btn-warn { padding: 8px 16px; background: #d97706; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+      `}</style>
+      <form className="af-form" onSubmit={handleSubmit}>
+        <div className="af-row">
+          <div className="af-field">
+            <label className="af-label">Tag *</label>
+            <input
+              className="af-input"
+              type="text"
+              value={tag}
+              onChange={e => { setTag(e.target.value); setTagReuseConfirm(false) }}
+              placeholder="e.g. AHU-01"
+              required
+            />
+          </div>
+          <div className="af-field">
+            <label className="af-label">Name</label>
+            <input
+              className="af-input"
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="Optional display name"
+            />
+          </div>
+        </div>
+        <div className="af-field">
+          <label className="af-label">Asset Type *</label>
+          <select
+            className="af-select"
+            value={assetTypeId}
+            onChange={e => setAssetTypeId(e.target.value)}
+            required
+          >
+            <option value="">— Select type —</option>
+            {assetTypes.map(at => (
+              <option key={at.id} value={at.id}>{at.name}</option>
+            ))}
+          </select>
+        </div>
+        <div className="af-field">
+          <label className="af-label">Parent Asset</label>
+          <select
+            className="af-select"
+            value={parentAssetId}
+            onChange={e => setParentAssetId(e.target.value)}
+          >
+            <option value="">— None (top-level) —</option>
+            {parentAssetOptions.map(a => (
+              <option key={a.id} value={a.id}>{a.tag}{a.name ? ` — ${a.name}` : ''}</option>
+            ))}
+          </select>
+        </div>
+        <div className="af-field">
+          <label className="af-label">Space</label>
+          <select
+            className="af-select"
+            value={spaceId}
+            onChange={e => setSpaceId(e.target.value)}
+          >
+            <option value="">— No space —</option>
+            {spaces.map(s => (
+              <option key={s.id} value={s.id}>{s.name} ({s.kind})</option>
+            ))}
+          </select>
+        </div>
+        <div className="af-row">
+          <div className="af-field">
+            <label className="af-label">Manufacturer</label>
+            <input className="af-input" type="text" value={manufacturer} onChange={e => setManufacturer(e.target.value)} placeholder="Optional" />
+          </div>
+          <div className="af-field">
+            <label className="af-label">Model</label>
+            <input className="af-input" type="text" value={model} onChange={e => setModel(e.target.value)} placeholder="Optional" />
+          </div>
+          <div className="af-field">
+            <label className="af-label">Serial</label>
+            <input className="af-input" type="text" value={serial} onChange={e => setSerial(e.target.value)} placeholder="Optional" />
+          </div>
+        </div>
+        {retiredWithSameTag && tagReuseConfirm && (
+          <div className="af-warn" role="alert">
+            A retired asset with tag &quot;{tag.trim()}&quot; already exists. Confirm to reuse this tag.
+          </div>
+        )}
+        {error && <div className="af-error" role="alert">{error}</div>}
+        <div className="af-actions">
+          <button type="button" className="af-btn-ghost" onClick={onCancel}>Cancel</button>
+          {retiredWithSameTag && tagReuseConfirm ? (
+            <button type="submit" className="af-btn-warn" disabled={!canSubmit}>
+              {submitting ? 'Saving…' : 'Confirm & Create'}
+            </button>
+          ) : (
+            <button type="submit" className="af-btn-primary" disabled={!canSubmit}>
+              {submitting ? 'Saving…' : editingAsset ? 'Save' : 'Create'}
+            </button>
+          )}
+        </div>
+      </form>
+    </>
+  )
+}
+
+interface AssetDetailProps {
+  projectId: string
+  asset: Asset
+  assetType: AssetType | undefined
+  space: Space | undefined
+  onClose: () => void
+  onRetire: () => void
+  onDecommission: () => void
+  onDelete: () => void
+  onEdit: () => void
+}
+
+export function AssetDetail({ projectId, asset, assetType, space, onClose, onRetire, onDecommission, onDelete, onEdit }: AssetDetailProps) {
+  return (
+    <>
+      <style jsx>{`
+        .ad-wrap { padding: 0; }
+        .ad-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+        .ad-tag { font-size: 1.25rem; font-weight: 700; color: var(--bp-text-primary); font-family: monospace; }
+        .ad-status { font-size: 0.7rem; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; font-weight: 600; }
+        .ad-status-active { background: #d1fae5; color: #065f46; }
+        .ad-status-retired { background: #fef3c7; color: #92400e; }
+        .ad-status-decommissioned { background: #fee2e2; color: #991b1b; }
+        .ad-name { font-size: 0.875rem; color: var(--bp-text-secondary); margin-bottom: 12px; }
+        .ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-bottom: 16px; }
+        .ad-kv { display: flex; flex-direction: column; gap: 2px; }
+        .ad-key { font-size: 0.7rem; text-transform: uppercase; color: var(--bp-text-secondary); letter-spacing: 0.05em; }
+        .ad-val { font-size: 0.875rem; color: var(--bp-text-primary); }
+        .ad-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ad-btn-edit { padding: 6px 14px; background: var(--bp-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        .ad-btn-retire { padding: 6px 14px; background: #d97706; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        .ad-btn-decommission { padding: 6px 14px; background: #7c3aed; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        .ad-btn-delete { padding: 6px 14px; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        .ad-btn-close { padding: 6px 14px; background: transparent; color: var(--bp-text-secondary); border: 1px solid var(--bp-border); border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-left: auto; }
+      `}</style>
+      <div className="ad-wrap">
+        <div className="ad-header">
+          <span className="ad-tag">{asset.tag}</span>
+          <span className={`ad-status ad-status-${asset.status}`}>{asset.status}</span>
+        </div>
+        {asset.name && <div className="ad-name">{asset.name}</div>}
+        <div className="ad-grid">
+          <div className="ad-kv">
+            <span className="ad-key">Asset Type</span>
+            <span className="ad-val">{assetType?.name ?? asset.asset_type_id}</span>
+          </div>
+          <div className="ad-kv">
+            <span className="ad-key">Space</span>
+            <span className="ad-val">{space ? `${space.name} (${space.kind})` : '—'}</span>
+          </div>
+          {asset.manufacturer && (
+            <div className="ad-kv">
+              <span className="ad-key">Manufacturer</span>
+              <span className="ad-val">{asset.manufacturer}</span>
+            </div>
+          )}
+          {asset.model && (
+            <div className="ad-kv">
+              <span className="ad-key">Model</span>
+              <span className="ad-val">{asset.model}</span>
+            </div>
+          )}
+          {asset.serial && (
+            <div className="ad-kv">
+              <span className="ad-key">Serial</span>
+              <span className="ad-val">{asset.serial}</span>
+            </div>
+          )}
+        </div>
+        <div className="ad-actions">
+          {asset.status === 'active' && (
+            <button className="ad-btn-edit" onClick={onEdit}>Edit</button>
+          )}
+          {asset.status === 'active' && (
+            <button className="ad-btn-retire" onClick={onRetire}>Retire…</button>
+          )}
+          {asset.status !== 'decommissioned' && (
+            <button className="ad-btn-decommission" onClick={onDecommission}>Decommission…</button>
+          )}
+          <button className="ad-btn-delete" onClick={onDelete}>Delete…</button>
+          <button className="ad-btn-close" onClick={onClose}>Close</button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+interface AssetListProps {
+  projectId: string
+}
+
+export function AssetList({ projectId }: AssetListProps) {
+  const [assets, setAssets] = useState<Asset[]>([])
+  const [assetTypes, setAssetTypes] = useState<AssetType[]>([])
+  const [spaces, setSpaces] = useState<Space[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [statusFilter, setStatusFilter] = useState<AssetStatus | ''>('active')
+  const [showForm, setShowForm] = useState(false)
+  const [editingAsset, setEditingAsset] = useState<Asset | null>(null)
+  const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null)
+  const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [showRetireConfirm, setShowRetireConfirm] = useState<Asset | null>(null)
+  const [retiring, setRetiring] = useState(false)
+  const [showDecommissionConfirm, setShowDecommissionConfirm] = useState<Asset | null>(null)
+  const [decommissioning, setDecommissioning] = useState(false)
+  const [retireInstead, setRetireInstead] = useState(false)
+  const [allAssets, setAllAssets] = useState<Asset[]>([])
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const [atData, spData, allData] = await Promise.all([
+        listAssetTypes(projectId),
+        listSpaces(projectId),
+        listAssets(projectId),
+      ])
+      setAssetTypes(atData)
+      setSpaces(spData)
+      setAllAssets(allData)
+      const filtered = statusFilter
+        ? allData.filter(a => a.status === statusFilter)
+        : allData
+      setAssets(filtered)
+    } catch {
+      setLoadError('Failed to load assets.')
+    } finally {
+      setLoading(false)
+    }
+  }, [projectId, statusFilter])
+
+  useEffect(() => { load() }, [load])
+
+  function handleFormSuccess() {
+    setShowForm(false)
+    setEditingAsset(null)
+    load()
+  }
+
+  function handleFormCancel() {
+    setShowForm(false)
+    setEditingAsset(null)
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deletingAsset) return
+    setDeleting(true)
+    setDeleteError(null)
+    setRetireInstead(false)
+    try {
+      await deleteAsset(projectId, deletingAsset.id)
+      setDeletingAsset(null)
+      setSelectedAsset(null)
+      load()
+    } catch (err: unknown) {
+      const e = err as { status?: number; body?: { detail?: { next_action?: string } } }
+      if (e.status === 409 && e.body?.detail?.next_action === 'retire') {
+        setRetireInstead(true)
+        setDeleteError('This asset has references and cannot be hard-deleted. You can retire it instead.')
+      } else {
+        setDeleteError('Unexpected error. Please try again.')
+      }
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  async function handleRetireInstead() {
+    if (!deletingAsset) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await retireAsset(projectId, deletingAsset.id)
+      setDeletingAsset(null)
+      setSelectedAsset(null)
+      load()
+    } catch (err: unknown) {
+      const e = err as { body?: { detail?: string } }
+      setDeleteError(e.body?.detail ?? 'Failed to retire asset.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  async function handleRetireConfirm() {
+    if (!showRetireConfirm) return
+    setRetiring(true)
+    try {
+      await retireAsset(projectId, showRetireConfirm.id)
+      setShowRetireConfirm(null)
+      setSelectedAsset(null)
+      load()
+    } catch {
+      // ignore — asset may already be retired
+    } finally {
+      setRetiring(false)
+    }
+  }
+
+  async function handleDecommissionConfirm() {
+    if (!showDecommissionConfirm) return
+    setDecommissioning(true)
+    try {
+      await decommissionAsset(projectId, showDecommissionConfirm.id)
+      setShowDecommissionConfirm(null)
+      setSelectedAsset(null)
+      load()
+    } catch {
+      // ignore
+    } finally {
+      setDecommissioning(false)
+    }
+  }
+
+  const filteredAssets = statusFilter
+    ? assets.filter(a => a.status === statusFilter)
+    : assets
+
+  return (
+    <>
+      <style jsx>{`
+        .al-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+        .al-title { font-size: 1.125rem; font-weight: 600; color: var(--bp-text-primary); }
+        .al-controls { display: flex; gap: 8px; align-items: center; }
+        .al-filter-select { padding: 6px 10px; background: var(--bp-bg-secondary); border: 1px solid var(--bp-border); border-radius: 4px; color: var(--bp-text-primary); font-size: 0.8rem; }
+        .al-btn-primary { padding: 8px 16px; background: var(--bp-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+        .al-row { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 4px; background: var(--bp-bg-secondary); margin-bottom: 4px; cursor: pointer; }
+        .al-row:hover { background: var(--bp-bg-tertiary); }
+        .al-tag { font-family: monospace; font-size: 0.875rem; font-weight: 600; color: var(--bp-text-primary); min-width: 100px; }
+        .al-name { flex: 1; font-size: 0.875rem; color: var(--bp-text-secondary); }
+        .al-type { font-size: 0.75rem; color: var(--bp-text-secondary); min-width: 80px; }
+        .al-status { font-size: 0.65rem; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; font-weight: 600; }
+        .al-status-active { background: #d1fae5; color: #065f46; }
+        .al-status-retired { background: #fef3c7; color: #92400e; }
+        .al-status-decommissioned { background: #fee2e2; color: #991b1b; }
+        .al-empty { text-align: center; padding: 48px; color: var(--bp-text-secondary); font-size: 0.875rem; }
+        .al-error { color: var(--bp-error-text, #ef4444); font-size: 0.875rem; margin-bottom: 8px; }
+        .al-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+        .al-modal { background: var(--bp-bg-primary, #fff); border-radius: 8px; padding: 24px; max-width: 560px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .al-modal-title { font-size: 1rem; font-weight: 600; color: var(--bp-text-primary); margin-bottom: 16px; }
+        .al-spinner { text-align: center; padding: 48px; color: var(--bp-text-secondary); }
+        .al-delete-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; }
+        .al-delete-box { background: var(--bp-bg-primary, #fff); border-radius: 8px; padding: 24px; max-width: 420px; width: 90%; }
+        .al-delete-title { font-size: 1rem; font-weight: 600; color: var(--bp-text-primary); margin-bottom: 8px; }
+        .al-delete-body { font-size: 0.875rem; color: var(--bp-text-secondary); margin-bottom: 16px; }
+        .al-delete-warn { font-size: 0.8rem; color: #92400e; background: #fef3c7; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+        .al-delete-error { font-size: 0.75rem; color: var(--bp-error-text, #ef4444); padding: 8px 12px; background: var(--bp-error-bg, #fee2e2); border-radius: 4px; margin-bottom: 12px; }
+        .al-delete-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+        .al-btn-danger { padding: 8px 16px; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+        .al-btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+        .al-btn-warn { padding: 8px 16px; background: #d97706; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+        .al-btn-warn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .al-btn-ghost { padding: 8px 16px; background: transparent; color: var(--bp-text-secondary); border: 1px solid var(--bp-border); border-radius: 4px; cursor: pointer; font-size: 0.875rem; }
+        .al-confirm-body { font-size: 0.875rem; color: var(--bp-text-secondary); margin-bottom: 16px; }
+        .al-confirm-warn { font-size: 0.8rem; color: #7c3aed; background: #ede9fe; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+      `}</style>
+
+      <div>
+        <div className="al-header">
+          <span className="al-title">Assets</span>
+          <div className="al-controls">
+            <select
+              className="al-filter-select"
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value as AssetStatus | '')}
+            >
+              <option value="active">Active</option>
+              <option value="retired">Retired</option>
+              <option value="decommissioned">Decommissioned</option>
+              <option value="">All</option>
+            </select>
+            <button className="al-btn-primary" onClick={() => { setShowForm(true); setEditingAsset(null) }}>
+              + Add Asset
+            </button>
+          </div>
+        </div>
+
+        {loadError && <div className="al-error" role="alert">{loadError}</div>}
+
+        {loading ? (
+          <div className="al-spinner">Loading…</div>
+        ) : filteredAssets.length === 0 && !showForm ? (
+          <div className="al-empty">No assets{statusFilter ? ` with status "${statusFilter}"` : ''} yet.</div>
+        ) : (
+          <div>
+            {filteredAssets.map(asset => {
+              const at = assetTypes.find(t => t.id === asset.asset_type_id)
+              return (
+                <div key={asset.id} className="al-row" onClick={() => setSelectedAsset(asset)}>
+                  <span className="al-tag">{asset.tag}</span>
+                  <span className="al-name">{asset.name ?? ''}</span>
+                  <span className="al-type">{at?.name ?? ''}</span>
+                  <span className={`al-status al-status-${asset.status}`}>{asset.status}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {(showForm || editingAsset) && (
+          <div className="al-modal-overlay">
+            <div className="al-modal">
+              <div className="al-modal-title">{editingAsset ? 'Edit Asset' : 'Add Asset'}</div>
+              <AssetForm
+                projectId={projectId}
+                assets={allAssets}
+                assetTypes={assetTypes}
+                spaces={spaces}
+                editingAsset={editingAsset}
+                onSuccess={handleFormSuccess}
+                onCancel={handleFormCancel}
+              />
+            </div>
+          </div>
+        )}
+
+        {selectedAsset && !showForm && !editingAsset && !deletingAsset && !showRetireConfirm && !showDecommissionConfirm && (
+          <div className="al-modal-overlay">
+            <div className="al-modal">
+              <div className="al-modal-title">Asset Detail</div>
+              <AssetDetail
+                projectId={projectId}
+                asset={selectedAsset}
+                assetType={assetTypes.find(t => t.id === selectedAsset.asset_type_id)}
+                space={spaces.find(s => s.id === selectedAsset.space_id)}
+                onClose={() => setSelectedAsset(null)}
+                onEdit={() => { setEditingAsset(selectedAsset); setSelectedAsset(null) }}
+                onRetire={() => { setShowRetireConfirm(selectedAsset); setSelectedAsset(null) }}
+                onDecommission={() => { setShowDecommissionConfirm(selectedAsset); setSelectedAsset(null) }}
+                onDelete={() => { setDeletingAsset(selectedAsset); setSelectedAsset(null); setDeleteError(null); setRetireInstead(false) }}
+              />
+            </div>
+          </div>
+        )}
+
+        {showRetireConfirm && (
+          <div className="al-delete-overlay" role="dialog" aria-modal="true" aria-label="Confirm retire asset">
+            <div className="al-delete-box">
+              <div className="al-delete-title">Retire &quot;{showRetireConfirm.tag}&quot;?</div>
+              <div className="al-confirm-warn">
+                Retiring preserves the audit trail. The asset will remain in the database with status &quot;retired&quot;.
+              </div>
+              <div className="al-confirm-body">
+                This action cannot be undone.
+              </div>
+              <div className="al-delete-actions">
+                <button className="al-btn-ghost" onClick={() => setShowRetireConfirm(null)} disabled={retiring}>Cancel</button>
+                <button className="al-btn-warn" onClick={handleRetireConfirm} disabled={retiring}>
+                  {retiring ? 'Retiring…' : 'Retire'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDecommissionConfirm && (
+          <div className="al-delete-overlay" role="dialog" aria-modal="true" aria-label="Confirm decommission asset">
+            <div className="al-delete-box">
+              <div className="al-delete-title">Decommission &quot;{showDecommissionConfirm.tag}&quot;?</div>
+              <div className="al-confirm-warn" style={{ color: '#6d28d9', background: '#ede9fe' }}>
+                Decommissioning preserves the audit trail. The asset will remain with status &quot;decommissioned&quot;.
+              </div>
+              <div className="al-confirm-body">
+                This action cannot be undone.
+              </div>
+              <div className="al-delete-actions">
+                <button className="al-btn-ghost" onClick={() => setShowDecommissionConfirm(null)} disabled={decommissioning}>Cancel</button>
+                <button className="al-btn-danger" style={{ background: '#7c3aed' }} onClick={handleDecommissionConfirm} disabled={decommissioning}>
+                  {decommissioning ? 'Decommissioning…' : 'Decommission'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {deletingAsset && (
+          <div className="al-delete-overlay" role="dialog" aria-modal="true" aria-label="Confirm delete asset">
+            <div className="al-delete-box">
+              <div className="al-delete-title">Delete &quot;{deletingAsset.tag}&quot;?</div>
+              <div className="al-delete-body">
+                Attempting hard delete. If the asset has references, you will be offered a retire option instead.
+              </div>
+              {deleteError && <div className="al-delete-error" role="alert">{deleteError}</div>}
+              <div className="al-delete-actions">
+                <button className="al-btn-ghost" onClick={() => { setDeletingAsset(null); setDeleteError(null); setRetireInstead(false) }} disabled={deleting}>Cancel</button>
+                {retireInstead ? (
+                  <button className="al-btn-warn" onClick={handleRetireInstead} disabled={deleting}>
+                    {deleting ? 'Retiring…' : 'Retire instead'}
+                  </button>
+                ) : (
+                  <button className="al-btn-danger" onClick={handleDeleteConfirm} disabled={deleting}>
+                    {deleting ? 'Deleting…' : 'Delete'}
+                  </button>
+                )}
               </div>
             </div>
           </div>

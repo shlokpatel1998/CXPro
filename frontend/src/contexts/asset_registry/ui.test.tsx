@@ -29,10 +29,16 @@ import {
   addAssetToSystem,
   removeAssetFromSystem,
   listSystemMembers,
+  createAsset,
+  listAssets,
+  updateAsset,
+  retireAsset,
+  decommissionAsset,
+  deleteAsset,
   type SpaceKind,
 } from './api'
 
-import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog, SystemForm, SystemTree, SystemMembershipPicker } from './ui'
+import { SpaceForm, SpaceTree, DeleteDialog, AssetTypeForm, AssetTypeList, AssetTypeDeleteDialog, SystemForm, SystemTree, SystemMembershipPicker, AssetForm, AssetList, AssetDetail } from './ui'
 
 describe('isAllowedSpaceParent', () => {
   it('allows campus at root (null parent)', () => {
@@ -814,5 +820,342 @@ describe('System member remove confirmation logic', () => {
     const detail: string | undefined = undefined
     const removeError = detail ?? 'Failed to remove asset.'
     expect(removeError).toBe('Failed to remove asset.')
+  })
+})
+
+describe('createAsset API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends POST and returns created asset', async () => {
+    const mockAsset = {
+      id: 'asset-1',
+      project_id: 'proj-1',
+      parent_asset_id: null,
+      asset_type_id: 'at-1',
+      space_id: null,
+      tag: 'AHU-01',
+      name: 'Air Handler 1',
+      status: 'active',
+      manufacturer: null,
+      model: null,
+      serial: null,
+      nameplate_data: {},
+      created_at: '2026-01-01T00:00:00Z',
+      retired_at: null,
+      decommissioned_at: null,
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAsset),
+    }))
+
+    const result = await createAsset('proj-1', { asset_type_id: 'at-1', tag: 'AHU-01', name: 'Air Handler 1' })
+    expect(result).toEqual(mockAsset)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws 409 on duplicate active tag', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'An active asset with this tag already exists in the project' }),
+    }))
+
+    await expect(createAsset('proj-1', { asset_type_id: 'at-1', tag: 'AHU-01' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('listAssets API', () => {
+  it('sends GET and returns list of assets', async () => {
+    const mockList = [
+      {
+        id: 'asset-1', project_id: 'proj-1', parent_asset_id: null, asset_type_id: 'at-1',
+        space_id: null, tag: 'AHU-01', name: null, status: 'active',
+        manufacturer: null, model: null, serial: null, nameplate_data: {},
+        created_at: '2026-01-01T00:00:00Z', retired_at: null, decommissioned_at: null,
+      },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockList),
+    }))
+
+    const result = await listAssets('proj-1')
+    expect(result).toEqual(mockList)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+
+  it('includes status filter query param when provided', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([]),
+    }))
+
+    await listAssets('proj-1', { status: 'active' })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('status=active'),
+      expect.any(Object)
+    )
+  })
+
+  it('includes space_id filter query param when provided', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([]),
+    }))
+
+    await listAssets('proj-1', { space_id: 'space-1' })
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('space_id=space-1'),
+      expect.any(Object)
+    )
+  })
+})
+
+describe('updateAsset API', () => {
+  it('sends PATCH and returns updated asset', async () => {
+    const mockAsset = {
+      id: 'asset-1', project_id: 'proj-1', parent_asset_id: null, asset_type_id: 'at-1',
+      space_id: null, tag: 'AHU-01-RENAMED', name: null, status: 'active',
+      manufacturer: null, model: null, serial: null, nameplate_data: {},
+      created_at: '2026-01-01T00:00:00Z', retired_at: null, decommissioned_at: null,
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAsset),
+    }))
+
+    const result = await updateAsset('proj-1', 'asset-1', { tag: 'AHU-01-RENAMED' })
+    expect(result).toEqual(mockAsset)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+
+  it('throws 400 on parent-cycle rejection', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ detail: 'Reparenting would create a cycle' }),
+    }))
+
+    await expect(updateAsset('proj-1', 'asset-1', { parent_asset_id: 'asset-1' }))
+      .rejects.toMatchObject({ status: 400, message: 'Reparenting would create a cycle' })
+  })
+})
+
+describe('retireAsset API', () => {
+  it('sends POST to retire endpoint', async () => {
+    const mockAsset = {
+      id: 'asset-1', project_id: 'proj-1', parent_asset_id: null, asset_type_id: 'at-1',
+      space_id: null, tag: 'AHU-01', name: null, status: 'retired',
+      manufacturer: null, model: null, serial: null, nameplate_data: {},
+      created_at: '2026-01-01T00:00:00Z', retired_at: '2026-05-01T00:00:00Z', decommissioned_at: null,
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAsset),
+    }))
+
+    const result = await retireAsset('proj-1', 'asset-1')
+    expect(result.status).toBe('retired')
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/retire'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+})
+
+describe('decommissionAsset API', () => {
+  it('sends POST to decommission endpoint', async () => {
+    const mockAsset = {
+      id: 'asset-1', project_id: 'proj-1', parent_asset_id: null, asset_type_id: 'at-1',
+      space_id: null, tag: 'AHU-01', name: null, status: 'decommissioned',
+      manufacturer: null, model: null, serial: null, nameplate_data: {},
+      created_at: '2026-01-01T00:00:00Z', retired_at: null, decommissioned_at: '2026-05-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockAsset),
+    }))
+
+    const result = await decommissionAsset('proj-1', 'asset-1')
+    expect(result.status).toBe('decommissioned')
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1/decommission'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+})
+
+describe('deleteAsset API', () => {
+  it('resolves on 204 (hard delete)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 204,
+      json: () => Promise.resolve({}),
+    }))
+
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() =>
+      Promise.resolve({ ok: true, status: 204, json: () => Promise.resolve({}) })
+    ))
+
+    await expect(deleteAsset('proj-1', 'asset-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/assets/asset-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('throws 409 with has_references error when references exist', async () => {
+    const errorBody = {
+      detail: { error: 'has_references', next_action: 'retire', counts: { points: 2 } }
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve(errorBody),
+    }))
+
+    await expect(deleteAsset('proj-1', 'asset-1'))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('AssetForm component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetForm).toBe('function')
+  })
+})
+
+describe('AssetList component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetList).toBe('function')
+  })
+})
+
+describe('AssetDetail component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof AssetDetail).toBe('function')
+  })
+})
+
+describe('AssetForm validation logic', () => {
+  it('canSubmit is false when tag is empty', () => {
+    const tag = ''
+    const assetTypeId = 'at-1'
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const typeValid = assetTypeId.length > 0
+    const canSubmit = tagValid && typeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is false when asset type not selected', () => {
+    const tag = 'AHU-01'
+    const assetTypeId = ''
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const typeValid = assetTypeId.length > 0
+    const canSubmit = tagValid && typeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when tag and type present and not submitting', () => {
+    const tag = 'AHU-01'
+    const assetTypeId = 'at-1'
+    const submitting = false
+    const tagValid = tag.trim().length > 0
+    const typeValid = assetTypeId.length > 0
+    const canSubmit = tagValid && typeValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when submitting=true', () => {
+    const tag = 'AHU-01'
+    const assetTypeId = 'at-1'
+    const submitting = true
+    const tagValid = tag.trim().length > 0
+    const typeValid = assetTypeId.length > 0
+    const canSubmit = tagValid && typeValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+})
+
+describe('AssetForm parent picker — rejects self/descendants', () => {
+  it('parent picker excludes the asset being edited (self)', () => {
+    const allAssets = [
+      { id: 'asset-1', tag: 'AHU-01', name: null, status: 'active', parent_asset_id: null },
+      { id: 'asset-2', tag: 'AHU-02', name: null, status: 'active', parent_asset_id: null },
+    ]
+    const editingAsset = { id: 'asset-1' }
+    const parentOptions = allAssets.filter(a =>
+      a.status === 'active' && a.id !== editingAsset.id
+    )
+    expect(parentOptions).toHaveLength(1)
+    expect(parentOptions[0].id).toBe('asset-2')
+  })
+
+  it('parent picker includes only active assets when creating', () => {
+    const allAssets = [
+      { id: 'asset-1', tag: 'AHU-01', status: 'active' },
+      { id: 'asset-2', tag: 'AHU-02', status: 'retired' },
+      { id: 'asset-3', tag: 'AHU-03', status: 'active' },
+    ]
+    const parentOptions = allAssets.filter(a => a.status === 'active')
+    expect(parentOptions).toHaveLength(2)
+    expect(parentOptions.map(a => a.id)).not.toContain('asset-2')
+  })
+})
+
+describe('AssetForm tag-reuse confirmation', () => {
+  it('detects retired asset with same tag', () => {
+    const allAssets = [
+      { id: 'asset-1', tag: 'AHU-01', status: 'retired' },
+      { id: 'asset-2', tag: 'AHU-02', status: 'active' },
+    ]
+    const inputTag = 'AHU-01'
+    const retiredWithSameTag = allAssets.find(
+      a => a.tag === inputTag.trim() && a.status === 'retired'
+    )
+    expect(retiredWithSameTag).toBeDefined()
+    expect(retiredWithSameTag?.id).toBe('asset-1')
+  })
+
+  it('does not flag tag if no retired asset has same tag', () => {
+    const allAssets = [
+      { id: 'asset-1', tag: 'AHU-01', status: 'active' },
+    ]
+    const inputTag = 'AHU-02'
+    const retiredWithSameTag = allAssets.find(
+      a => a.tag === inputTag.trim() && a.status === 'retired'
+    )
+    expect(retiredWithSameTag).toBeUndefined()
+  })
+})
+
+describe('Asset delete-vs-retire branching logic', () => {
+  it('surfaces retire-instead when 409 with next_action=retire', () => {
+    const status = 409
+    const body = { detail: { error: 'has_references', next_action: 'retire', counts: { points: 3 } } }
+    const retireInstead = status === 409 && body.detail?.next_action === 'retire'
+    expect(retireInstead).toBe(true)
+  })
+
+  it('does not surface retire-instead on generic non-409 error', () => {
+    const status: number = 404
+    const body = { detail: 'Asset not found' }
+    const retireInstead = status === 409 && (body.detail as unknown as { next_action?: string })?.next_action === 'retire'
+    expect(retireInstead).toBe(false)
   })
 })

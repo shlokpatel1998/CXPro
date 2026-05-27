@@ -326,3 +326,164 @@ export async function listSystemMembers(
   }
   return res.json()
 }
+
+export const ASSET_STATUSES = ['active', 'retired', 'decommissioned'] as const
+export type AssetStatus = typeof ASSET_STATUSES[number]
+
+export interface Asset {
+  id: string
+  project_id: string
+  parent_asset_id: string | null
+  asset_type_id: string
+  space_id: string | null
+  tag: string
+  name: string | null
+  status: AssetStatus
+  manufacturer: string | null
+  model: string | null
+  serial: string | null
+  nameplate_data: Record<string, unknown>
+  created_at: string
+  retired_at: string | null
+  decommissioned_at: string | null
+}
+
+export interface DeleteAssetError {
+  error: 'has_references'
+  next_action: 'retire'
+  counts: Record<string, number>
+}
+
+export async function createAsset(
+  projectId: string,
+  params: {
+    asset_type_id: string
+    tag: string
+    name?: string | null
+    parent_asset_id?: string | null
+    space_id?: string | null
+    manufacturer?: string | null
+    model?: string | null
+    serial?: string | null
+    nameplate_data?: Record<string, unknown>
+  }
+): Promise<Asset> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to create asset'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function listAssets(
+  projectId: string,
+  filters?: {
+    status?: AssetStatus
+    space_id?: string
+    system_id?: string
+    parent_asset_id?: string
+    asset_type_id?: string
+  }
+): Promise<Asset[]> {
+  const auth = await getAuthHeader()
+  const url = new URL(`${API_BASE}/projects/${projectId}/assets`)
+  if (filters?.status) url.searchParams.set('status', filters.status)
+  if (filters?.space_id) url.searchParams.set('space_id', filters.space_id)
+  if (filters?.system_id) url.searchParams.set('system_id', filters.system_id)
+  if (filters?.parent_asset_id) url.searchParams.set('parent_asset_id', filters.parent_asset_id)
+  if (filters?.asset_type_id) url.searchParams.set('asset_type_id', filters.asset_type_id)
+  const res = await fetch(url.toString(), {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to list assets'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function getAsset(projectId: string, assetId: string): Promise<Asset> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to get asset'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function updateAsset(
+  projectId: string,
+  assetId: string,
+  params: {
+    tag?: string
+    name?: string | null
+    parent_asset_id?: string | null
+    space_id?: string | null
+    asset_type_id?: string
+    manufacturer?: string | null
+    model?: string | null
+    serial?: string | null
+    nameplate_data?: Record<string, unknown>
+  }
+): Promise<Asset> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: auth },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to update asset'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function retireAsset(projectId: string, assetId: string): Promise<Asset> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/retire`, {
+    method: 'POST',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to retire asset'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function decommissionAsset(projectId: string, assetId: string): Promise<Asset> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}/decommission`, {
+    method: 'POST',
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to decommission asset'), { status: res.status, body })
+  }
+  return res.json()
+}
+
+export async function deleteAsset(projectId: string, assetId: string): Promise<void | DeleteAssetError> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/assets/${assetId}`, {
+    method: 'DELETE',
+    headers: { Authorization: auth },
+  })
+  if (res.status === 204) return
+  const body = await res.json().catch(() => ({}))
+  if (res.status === 409) {
+    throw Object.assign(new Error('has_references'), { status: 409, body })
+  }
+  throw Object.assign(new Error(body.detail ?? 'Failed to delete asset'), { status: res.status, body })
+}
