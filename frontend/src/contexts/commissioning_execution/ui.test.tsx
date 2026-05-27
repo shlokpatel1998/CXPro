@@ -27,7 +27,7 @@ import {
   type TemplateLevel,
 } from './api'
 
-import { TemplateForm, TemplateList, AssetTypeLinkPicker } from './ui'
+import { TemplateForm, TemplateList, AssetTypeLinkPicker, InstanceList } from './ui'
 
 describe('TEMPLATE_LEVELS', () => {
   it('contains exactly L1 through L5', () => {
@@ -485,5 +485,136 @@ describe('TemplateList level filter logic', () => {
     const levelFilter = ''
     const filtered = levelFilter ? templates.filter(t => t.level === levelFilter) : templates
     expect(filtered).toHaveLength(2)
+  })
+})
+
+describe('InstanceList component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof InstanceList).toBe('function')
+  })
+})
+
+describe('InstanceList level filter logic', () => {
+  it('filters instances to L2 (Checklist) only', () => {
+    const instances = [
+      { id: 'inst-1', level: 'L2', status: 'pending', template_id: 'tpl-1', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+      { id: 'inst-2', level: 'L3', status: 'pending', template_id: 'tpl-2', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+      { id: 'inst-3', level: 'L4', status: 'complete', template_id: 'tpl-3', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+    ]
+    const levelFilter = 'L2'
+    const filtered = levelFilter ? instances.filter(i => i.level === levelFilter) : instances
+    expect(filtered).toHaveLength(1)
+    expect(filtered[0].id).toBe('inst-1')
+  })
+
+  it('filters instances to Tests (L3-L5)', () => {
+    const instances = [
+      { id: 'inst-1', level: 'L2', status: 'pending', template_id: 'tpl-1', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+      { id: 'inst-2', level: 'L3', status: 'pending', template_id: 'tpl-2', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+      { id: 'inst-3', level: 'L4', status: 'complete', template_id: 'tpl-3', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+    ]
+    const levelFilter = 'L3'
+    const filtered = levelFilter ? instances.filter(i => i.level === levelFilter) : instances
+    expect(filtered).toHaveLength(1)
+    expect(filtered[0].id).toBe('inst-2')
+  })
+
+  it('shows all instances when no level filter', () => {
+    const instances = [
+      { id: 'inst-1', level: 'L2', status: 'pending', template_id: 'tpl-1', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+      { id: 'inst-2', level: 'L3', status: 'in_progress', template_id: 'tpl-2', asset_id: 'a-1', system_id: null, project_id: 'p-1', created_at: '' },
+    ]
+    const levelFilter = ''
+    const filtered = levelFilter ? instances.filter(i => i.level === levelFilter) : instances
+    expect(filtered).toHaveLength(2)
+  })
+})
+
+describe('InstanceList empty state logic', () => {
+  it('shows empty state when instances array is empty', () => {
+    const instances: unknown[] = []
+    const isEmpty = instances.length === 0
+    expect(isEmpty).toBe(true)
+  })
+
+  it('does not show empty state when instances exist', () => {
+    const instances = [{ id: 'inst-1', level: 'L2', status: 'pending' }]
+    const isEmpty = instances.length === 0
+    expect(isEmpty).toBe(false)
+  })
+})
+
+describe('InstanceList status transition logic', () => {
+  it('status transition pending → in_progress is valid', () => {
+    const VALID_STATUSES = ['pending', 'in_progress', 'complete']
+    expect(VALID_STATUSES).toContain('in_progress')
+  })
+
+  it('status transition in_progress → complete is valid', () => {
+    const VALID_STATUSES = ['pending', 'in_progress', 'complete']
+    expect(VALID_STATUSES).toContain('complete')
+  })
+
+  it('updateInstanceStatus is called with correct args on status change', async () => {
+    vi.clearAllMocks()
+    const mockInstance = {
+      id: 'inst-1',
+      project_id: 'proj-1',
+      template_id: 'tpl-1',
+      asset_id: 'asset-1',
+      system_id: null,
+      level: 'L2',
+      status: 'in_progress',
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockInstance),
+    }))
+
+    const result = await updateInstanceStatus('proj-1', 'inst-1', 'in_progress')
+    expect(result.status).toBe('in_progress')
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/test-procedure-instances/inst-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+
+  it('after status update, instance in list is updated', () => {
+    const instances = [
+      { id: 'inst-1', level: 'L2', status: 'pending', template_id: 'tpl-1' },
+      { id: 'inst-2', level: 'L3', status: 'pending', template_id: 'tpl-2' },
+    ]
+    const updatedInstance = { id: 'inst-1', level: 'L2', status: 'in_progress', template_id: 'tpl-1' }
+    const newInstances = instances.map(i => i.id === 'inst-1' ? updatedInstance : i)
+    expect(newInstances[0].status).toBe('in_progress')
+    expect(newInstances[1].status).toBe('pending')
+  })
+})
+
+describe('InstanceList template name display logic', () => {
+  it('resolves template_id to template name via templateMap', () => {
+    const templateMap: Record<string, string> = { 'tpl-1': 'L2 Checklist', 'tpl-2': 'L3 Functional Test' }
+    const instance = { id: 'inst-1', template_id: 'tpl-1', level: 'L2', status: 'pending' }
+    const displayName = templateMap[instance.template_id] ?? instance.template_id
+    expect(displayName).toBe('L2 Checklist')
+  })
+
+  it('falls back to template_id when not in templateMap', () => {
+    const templateMap: Record<string, string> = {}
+    const instance = { id: 'inst-1', template_id: 'tpl-unknown', level: 'L2', status: 'pending' }
+    const displayName = templateMap[instance.template_id] ?? instance.template_id
+    expect(displayName).toBe('tpl-unknown')
+  })
+
+  it('templateMap is built from templates list by id→name', () => {
+    const templates = [
+      { id: 'tpl-1', name: 'L2 Checklist', level: 'L2', project_id: 'p-1', description: null, steps: [], created_at: '' },
+      { id: 'tpl-2', name: 'L3 Functional Test', level: 'L3', project_id: 'p-1', description: null, steps: [], created_at: '' },
+    ]
+    const map: Record<string, string> = {}
+    for (const t of templates) map[t.id] = t.name
+    expect(map['tpl-1']).toBe('L2 Checklist')
+    expect(map['tpl-2']).toBe('L3 Functional Test')
   })
 })

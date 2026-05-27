@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   type Template,
   type TemplateLevel,
+  type Instance,
   TEMPLATE_LEVELS,
   createTemplate,
   listTemplates,
@@ -11,6 +12,8 @@ import {
   deleteTemplate,
   linkTemplateToAssetType,
   unlinkTemplateFromAssetType,
+  listInstances,
+  updateInstanceStatus,
 } from './api'
 import { type AssetType, listAssetTypes } from '@/contexts/asset_registry/api'
 
@@ -501,6 +504,140 @@ export function TemplateList({ projectId }: TemplateListProps) {
           deleteError={deleteError}
         />
       )}
+    </>
+  )
+}
+
+const INSTANCE_STATUSES = ['pending', 'in_progress', 'complete'] as const
+type InstanceStatus = typeof INSTANCE_STATUSES[number]
+
+const LEVEL_FILTER_OPTIONS = [
+  { value: '', label: 'All' },
+  { value: 'L2', label: 'Checklist (L2)' },
+  { value: 'L3', label: 'Tests (L3)' },
+  { value: 'L4', label: 'Tests (L4)' },
+  { value: 'L5', label: 'Tests (L5)' },
+] as const
+
+interface InstanceListProps {
+  projectId: string
+  assetId: string
+}
+
+export function InstanceList({ projectId, assetId }: InstanceListProps) {
+  const [instances, setInstances] = useState<Instance[]>([])
+  const [templateMap, setTemplateMap] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [levelFilter, setLevelFilter] = useState<string>('')
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const filters: { asset_id: string; level?: string } = { asset_id: assetId }
+      if (levelFilter) filters.level = levelFilter
+      const [data, templates] = await Promise.all([
+        listInstances(projectId, filters),
+        listTemplates(projectId),
+      ])
+      setInstances(data)
+      const map: Record<string, string> = {}
+      for (const t of templates) map[t.id] = t.name
+      setTemplateMap(map)
+    } catch {
+      setLoadError('Failed to load test procedure instances.')
+    } finally {
+      setLoading(false)
+    }
+  }, [projectId, assetId, levelFilter])
+
+  useEffect(() => { load() }, [load])
+
+  async function handleStatusChange(instanceId: string, newStatus: string) {
+    setUpdatingId(instanceId)
+    try {
+      const updated = await updateInstanceStatus(projectId, instanceId, newStatus)
+      setInstances(prev => prev.map(i => i.id === instanceId ? updated : i))
+    } catch {
+      // silently ignore; row stays at previous status
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  return (
+    <>
+      <style jsx>{`
+        .il-section { margin-top: 24px; }
+        .il-title { font-size: 0.75rem; font-weight: 500; color: var(--bp-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+        .il-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .il-label { font-size: 0.75rem; color: var(--bp-text-secondary); }
+        .il-select { padding: 4px 8px; background: var(--bp-bg-secondary); border: 1px solid var(--bp-border); border-radius: 4px; color: var(--bp-text-primary); font-size: 0.8rem; }
+        .il-loading { font-size: 0.875rem; color: var(--bp-text-secondary); }
+        .il-error { font-size: 0.875rem; color: var(--bp-error-text, #ef4444); }
+        .il-empty { font-size: 0.875rem; color: var(--bp-text-secondary); }
+        .il-table { width: 100%; border-collapse: collapse; }
+        .il-th { font-size: 0.7rem; font-weight: 500; color: var(--bp-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bp-border); }
+        .il-td { font-size: 0.8rem; color: var(--bp-text-primary); padding: 8px 10px; border-bottom: 1px solid var(--bp-border); }
+        .il-badge { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 0.7rem; font-weight: 500; background: var(--bp-bg-secondary); color: var(--bp-text-secondary); }
+        .il-status-select { padding: 3px 6px; background: var(--bp-bg-secondary); border: 1px solid var(--bp-border); border-radius: 4px; color: var(--bp-text-primary); font-size: 0.8rem; }
+        .il-status-select:disabled { opacity: 0.5; }
+      `}</style>
+      <div className="il-section">
+        <div className="il-title">Test Procedure Instances</div>
+        <div className="il-toolbar">
+          <span className="il-label">Level:</span>
+          <select
+            className="il-select"
+            value={levelFilter}
+            onChange={e => setLevelFilter(e.target.value)}
+            aria-label="Filter by level"
+          >
+            {LEVEL_FILTER_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        {loading && <div className="il-loading">Loading instances…</div>}
+        {loadError && <div className="il-error" role="alert">{loadError}</div>}
+        {!loading && !loadError && instances.length === 0 && (
+          <div className="il-empty">No test procedure instances found.</div>
+        )}
+        {!loading && instances.length > 0 && (
+          <table className="il-table">
+            <thead>
+              <tr>
+                <th className="il-th">Template</th>
+                <th className="il-th">Level</th>
+                <th className="il-th">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {instances.map(inst => (
+                <tr key={inst.id}>
+                  <td className="il-td">{templateMap[inst.template_id] ?? inst.template_id}</td>
+                  <td className="il-td"><span className="il-badge">{inst.level}</span></td>
+                  <td className="il-td">
+                    <select
+                      className="il-status-select"
+                      value={inst.status}
+                      disabled={updatingId === inst.id}
+                      onChange={e => handleStatusChange(inst.id, e.target.value)}
+                      aria-label={`Status for instance ${inst.id}`}
+                    >
+                      {INSTANCE_STATUSES.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </>
   )
 }

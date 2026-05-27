@@ -40,6 +40,7 @@ import {
   listPointsForAsset,
   deletePoint,
 } from './api'
+import { InstanceList } from '@/contexts/commissioning_execution/ui'
 
 interface SpaceFormProps {
   projectId: string
@@ -1795,6 +1796,7 @@ export function AssetDetail({ projectId, asset, assetType, space, onClose, onRet
           <button className="ad-btn-close" onClick={onClose}>Close</button>
         </div>
         <PointList projectId={projectId} assetId={asset.id} />
+        <InstanceList projectId={projectId} assetId={asset.id} />
       </div>
     </>
   )
