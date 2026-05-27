@@ -101,6 +101,18 @@ Started: Tue May 26 22:48:58 CDT 2026
   - Route page follows SpacesPage pattern exactly: auth check → ready state → page layout with back button
 ---
 
+## 2026-05-27 - US-009
+- Extended frontend/src/contexts/asset_registry/api.ts with System and membership client functions: createSystem, listSystems (with parent_system_id + include_descendants query params), updateSystem, deleteSystem, addAssetToSystem, removeAssetFromSystem, listSystemMembers
+- Extended frontend/src/contexts/asset_registry/ui.tsx with SystemForm (name required, parent picker excludes self when editing), SystemMembershipPicker (tag prefix filter + asset UUID input), SystemMemberList (confirm-before-remove), and SystemTree (recursive tree with expandable member panel per system)
+- Created frontend/src/app/(app)/project/[id]/systems/page.tsx — Systems management route following SpacesPage/AssetTypesPage pattern
+- Extended frontend/src/contexts/asset_registry/ui.test.tsx from 57 to 81 tests (all pass): System API functions, component exports, form validation, membership add/remove, confirm-before-remove logic
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - SystemMemberList is intentionally not exported (internal to SystemTree) — only SystemForm, SystemTree, SystemMembershipPicker are exported
+  - memberRefreshKey integer state used to force SystemMemberList remount after add/remove (avoids needing callback ref coordination)
+  - tagPrefix field in SystemMembershipPicker is UI-only — filtering happens in the API layer (not yet implemented client-side since assets module is not yet built)
+---
+
 ## 2026-05-27 - US-008
 - Created backend/contexts/asset_registry/systems.py with public API: create_system, get_system, list_systems (parent filter + include_descendants), update_system, delete_system, add_asset_to_system, remove_asset_from_system, list_system_members
 - Added System and membership routes to backend/contexts/asset_registry/api.py under /projects/{project_id}/systems and .../systems/{system_id}/members
