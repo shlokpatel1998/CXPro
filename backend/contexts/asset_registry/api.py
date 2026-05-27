@@ -16,6 +16,7 @@ from db import get_db_connection
 from contexts.asset_registry import spaces as spaces_mod
 from contexts.asset_registry import asset_types as asset_types_mod
 from contexts.asset_registry import systems as systems_mod
+from contexts.asset_registry import assets as assets_mod
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -64,6 +65,30 @@ class UpdateSystemRequest(BaseModel):
 
 class AddMemberRequest(BaseModel):
     asset_id: str
+
+
+class CreateAssetRequest(BaseModel):
+    asset_type_id: str
+    tag: str
+    name: str | None = None
+    parent_asset_id: str | None = None
+    space_id: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
+    serial: str | None = None
+    nameplate_data: dict[str, Any] | None = None
+
+
+class UpdateAssetRequest(BaseModel):
+    tag: str | None = None
+    name: str | None = None
+    parent_asset_id: str | None = None
+    space_id: str | None = None
+    asset_type_id: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
+    serial: str | None = None
+    nameplate_data: dict[str, Any] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -416,5 +441,165 @@ async def list_system_members(
             conn, system_id=system_id, project_id=project_id
         )
         return [{k: str(v) if hasattr(v, "hex") else v for k, v in r.items()} for r in rows]
+    finally:
+        await conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Asset routes
+# ---------------------------------------------------------------------------
+
+
+def _serialize(row: dict[str, Any]) -> dict[str, Any]:
+    return {k: str(v) if hasattr(v, "hex") else v for k, v in row.items()}
+
+
+@router.post("/assets", status_code=201)
+async def create_asset(
+    project_id: str,
+    body: CreateAssetRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await assets_mod.create_asset(
+            conn,
+            project_id=project_id,
+            asset_type_id=body.asset_type_id,
+            tag=body.tag,
+            name=body.name,
+            parent_asset_id=body.parent_asset_id,
+            space_id=body.space_id,
+            manufacturer=body.manufacturer,
+            model=body.model,
+            serial=body.serial,
+            nameplate_data=body.nameplate_data,
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/assets/{asset_id}")
+async def get_asset(
+    project_id: str,
+    asset_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await assets_mod.get_asset(conn, asset_id=asset_id, project_id=project_id)
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/assets")
+async def list_assets(
+    project_id: str,
+    status: str | None = Query(default=None),
+    space_id: str | None = Query(default=None),
+    system_id: str | None = Query(default=None),
+    parent_asset_id: str | None = Query(default=None),
+    asset_type_id: str | None = Query(default=None),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> list[dict[str, Any]]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        rows = await assets_mod.list_assets(
+            conn,
+            project_id=project_id,
+            status=status,
+            space_id=space_id,
+            system_id=system_id,
+            parent_asset_id=parent_asset_id,
+            asset_type_id=asset_type_id,
+        )
+        return [_serialize(r) for r in rows]
+    finally:
+        await conn.close()
+
+
+@router.patch("/assets/{asset_id}")
+async def update_asset(
+    project_id: str,
+    asset_id: str,
+    body: UpdateAssetRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        kwargs: dict[str, Any] = {"asset_id": asset_id, "project_id": project_id}
+        if body.tag is not None:
+            kwargs["tag"] = body.tag
+        if body.name is not None:
+            kwargs["name"] = body.name
+        if body.parent_asset_id is not None:
+            kwargs["parent_asset_id"] = body.parent_asset_id
+        if body.space_id is not None:
+            kwargs["space_id"] = body.space_id
+        if body.asset_type_id is not None:
+            kwargs["asset_type_id"] = body.asset_type_id
+        if body.manufacturer is not None:
+            kwargs["manufacturer"] = body.manufacturer
+        if body.model is not None:
+            kwargs["model"] = body.model
+        if body.serial is not None:
+            kwargs["serial"] = body.serial
+        if body.nameplate_data is not None:
+            kwargs["nameplate_data"] = body.nameplate_data
+        result = await assets_mod.update_asset(conn, **kwargs)
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.post("/assets/{asset_id}/retire", status_code=200)
+async def retire_asset(
+    project_id: str,
+    asset_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await assets_mod.retire_asset(conn, asset_id=asset_id, project_id=project_id)
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.post("/assets/{asset_id}/decommission", status_code=200)
+async def decommission_asset(
+    project_id: str,
+    asset_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await assets_mod.decommission_asset(
+            conn, asset_id=asset_id, project_id=project_id
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.delete("/assets/{asset_id}", status_code=204)
+async def delete_asset(
+    project_id: str,
+    asset_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    response: Response = None,
+) -> None:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        await assets_mod.delete_asset(conn, asset_id=asset_id, project_id=project_id)
     finally:
         await conn.close()
