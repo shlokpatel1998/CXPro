@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from auth import security, get_current_user
 from db import get_db_connection
 from contexts.asset_registry import spaces as spaces_mod
+from contexts.asset_registry import asset_types as asset_types_mod
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -34,6 +35,18 @@ class UpdateSpaceRequest(BaseModel):
     name: str | None = None
     parent_space_id: str | None = None
     ordinal: int | None = None
+
+
+class CreateAssetTypeRequest(BaseModel):
+    name: str
+    description: str | None = None
+    expected_attributes: dict[str, Any] | None = None
+
+
+class UpdateAssetTypeRequest(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    expected_attributes: dict[str, Any] | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -131,5 +144,102 @@ async def delete_space(
     conn = await get_db_connection()
     try:
         await spaces_mod.delete_space(conn, space_id=space_id, project_id=project_id)
+    finally:
+        await conn.close()
+
+
+# ---------------------------------------------------------------------------
+# AssetType routes
+# ---------------------------------------------------------------------------
+
+
+@router.post("/asset-types", status_code=201)
+async def create_asset_type(
+    project_id: str,
+    body: CreateAssetTypeRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await asset_types_mod.create_asset_type(
+            conn,
+            project_id=project_id,
+            name=body.name,
+            description=body.description,
+            expected_attributes=body.expected_attributes,
+        )
+        return {k: str(v) if hasattr(v, "hex") else v for k, v in result.items()}
+    finally:
+        await conn.close()
+
+
+@router.get("/asset-types/{asset_type_id}")
+async def get_asset_type(
+    project_id: str,
+    asset_type_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await asset_types_mod.get_asset_type(
+            conn, asset_type_id=asset_type_id, project_id=project_id
+        )
+        return {k: str(v) if hasattr(v, "hex") else v for k, v in result.items()}
+    finally:
+        await conn.close()
+
+
+@router.get("/asset-types")
+async def list_asset_types(
+    project_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> list[dict[str, Any]]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        rows = await asset_types_mod.list_asset_types(conn, project_id=project_id)
+        return [{k: str(v) if hasattr(v, "hex") else v for k, v in r.items()} for r in rows]
+    finally:
+        await conn.close()
+
+
+@router.patch("/asset-types/{asset_type_id}")
+async def update_asset_type(
+    project_id: str,
+    asset_type_id: str,
+    body: UpdateAssetTypeRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        kwargs: dict[str, Any] = {"asset_type_id": asset_type_id, "project_id": project_id}
+        if body.name is not None:
+            kwargs["name"] = body.name
+        if body.description is not None:
+            kwargs["description"] = body.description
+        if body.expected_attributes is not None:
+            kwargs["expected_attributes"] = body.expected_attributes
+        result = await asset_types_mod.update_asset_type(conn, **kwargs)
+        return {k: str(v) if hasattr(v, "hex") else v for k, v in result.items()}
+    finally:
+        await conn.close()
+
+
+@router.delete("/asset-types/{asset_type_id}", status_code=204)
+async def delete_asset_type(
+    project_id: str,
+    asset_type_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    response: Response = None,
+) -> None:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        await asset_types_mod.delete_asset_type(
+            conn, asset_type_id=asset_type_id, project_id=project_id
+        )
     finally:
         await conn.close()
