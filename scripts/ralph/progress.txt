@@ -113,6 +113,37 @@ Started: Tue May 26 22:48:58 CDT 2026
   - tagPrefix field in SystemMembershipPicker is UI-only — filtering happens in the API layer (not yet implemented client-side since assets module is not yet built)
 ---
 
+## 2026-05-27 - US-010
+- Created backend/contexts/asset_registry/assets.py with public API: create_asset, get_asset, list_assets, update_asset, retire_asset, decommission_asset, delete_asset
+- list_assets supports filters: status, space_id, system_id, parent_asset_id, asset_type_id (system_id uses JOIN)
+- delete_asset calls asset_lifecycle.decide_delete_mode; returns "hard_delete" on 204 or raises 409 with {error, next_action, counts}
+- Added Asset routes to backend/contexts/asset_registry/api.py: POST/GET/PATCH/DELETE /projects/{project_id}/assets, POST .../retire, POST .../decommission
+- Created backend/contexts/asset_registry/test_assets.py with 29 tests (all pass)
+- 222 total tests pass (no regressions)
+- **Learnings for future iterations:**
+  - delete_asset queries test_procedure_instances which doesn't exist until US-014; mocked in tests (will work in production after US-014 lands)
+  - cycle detection uses WITH RECURSIVE ancestors query on parent_asset_id; asset_id in ancestors set means cycle
+  - update_asset uses sentinel `...` for nullable optionals (name, parent_asset_id, space_id, manufacturer, model, serial)
+  - nameplate_data is stored as JSONB; needs json.dumps() before passing to asyncpg
+  - partial unique index (WHERE status != 'retired') enforces tag uniqueness only for active/decommissioned assets
+---
+
+## 2026-05-27 - US-011
+- Created backend/contexts/asset_registry/points.py with public API: create_point, get_point, list_points_for_asset, update_point, delete_point
+- Point validation: signal_type enum (4-20mA, 0-10V, RTD, thermocouple, discrete, modbus) raises 422; range_low > range_high raises 422
+- Tag uniqueness per asset enforced via asyncpg.UniqueViolationError → 409
+- All functions verify parent Asset exists (and is in project) via SELECT before operating — RLS enforced
+- Added Point routes to api.py nested under /projects/{project_id}/assets/{asset_id}/points (POST/GET/PATCH/DELETE + GET list)
+- Created test_points.py with 20 tests (all pass): create, duplicate-tag-409, invalid-signal-type-422, range-validation-422, range-equal-ok, list, update, delete, parent-asset-cascade (documented as 404 when asset missing), RLS-via-parent-404
+- 244 tests pass total (no regressions; 3 pre-existing failures excluded)
+- **Learnings for future iterations:**
+  - Points module checks asset existence before every operation (project_id scoping for RLS); unauthorized users get 404 (asset not visible)
+  - signal_type validated as frozenset at module level; invalid values raise 422 before any DB call
+  - update_point uses sentinel `...` for nullable optional params (description, range_low, range_high, engineering_units, cal dates)
+  - ON DELETE CASCADE from assets to points is schema-level — no explicit logic needed in delete_asset
+  - Date fields in API request models stored as str (ISO format) and parsed with date.fromisoformat() in route handler
+---
+
 ## 2026-05-27 - US-008
 - Created backend/contexts/asset_registry/systems.py with public API: create_system, get_system, list_systems (parent filter + include_descendants), update_system, delete_system, add_asset_to_system, remove_asset_from_system, list_system_members
 - Added System and membership routes to backend/contexts/asset_registry/api.py under /projects/{project_id}/systems and .../systems/{system_id}/members
