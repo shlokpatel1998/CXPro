@@ -1,4 +1,6 @@
 ## Codebase Patterns
+- commissioning_execution frontend context lives at frontend/src/contexts/commissioning_execution/ (api.ts, ui.tsx, ui.test.tsx)
+- AssetTypeLinkPicker determines linked asset types by querying listTemplates(projectId, {asset_type_id}) for each asset type — no dedicated "list links" endpoint
 - Migrations live in /migrations/ (root level), numbered with prefix e.g. 018_asset_registry.sql
 - Apply scripts live in backend/ as apply_<name>_migration.py, load dotenv from '../.env.local', use psycopg2
 - RLS pattern: participations-based — SELECT/INSERT/UPDATE/DELETE check EXISTS (SELECT 1 FROM participations WHERE project_id = <table>.project_id AND user_id = auth.uid())
@@ -213,6 +215,19 @@ Started: Tue May 26 22:48:58 CDT 2026
   - update_template uses sentinel `...` for description and steps to distinguish "not passed" from "explicitly set to None"
   - unlink_template_from_asset_type checks execute() return value "DELETE 0" to detect missing link (→ 404)
   - link_template_to_asset_type verifies both template AND asset_type exist in the same project before inserting
+---
+
+## 2026-05-27 - US-017
+- Created frontend/src/contexts/commissioning_execution/api.ts with Template client functions: createTemplate, listTemplates (level + asset_type_id filters), updateTemplate, deleteTemplate, linkTemplateToAssetType, unlinkTemplateFromAssetType; plus Instance functions: listInstances, updateInstanceStatus
+- Created frontend/src/contexts/commissioning_execution/ui.tsx with TemplateForm (name required, level L1-L5 picker, steps editable as a list), AssetTypeLinkPicker (multi-select per project AssetTypes, queries per-asset-type to determine current links), TemplateList (filter by level, create/edit dialog, delete confirmation with 409 inline error)
+- Created frontend/src/app/(app)/project/[id]/test-procedure-templates/page.tsx following AssetTypesPage pattern
+- Created frontend/src/contexts/commissioning_execution/ui.test.tsx with 35 vitest tests (all pass): TEMPLATE_LEVELS, API functions (create/list/update/delete/link/unlink/listInstances/updateInstanceStatus), component exports, form validation, delete confirmation, link picker toggle, level filter
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - commissioning_execution frontend context mirrors asset_registry pattern exactly
+  - AssetTypeLinkPicker uses per-asset-type listTemplates filter to build linkedIds set on load (no dedicated backend endpoint)
+  - TemplateForm steps are stored as string[] in state; filtered (blank removed) on submit
+  - deleteTemplate 409 surfaces inline in confirm dialog with 'template is in use by N instances' message
 ---
 
 ## 2026-05-27 - US-014
