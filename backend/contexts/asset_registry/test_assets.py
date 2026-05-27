@@ -8,6 +8,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 from typing import Any
+from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -79,6 +80,12 @@ def _mock_conn() -> MagicMock:
     conn.fetch = AsyncMock()
     conn.fetchval = AsyncMock()
     conn.execute = AsyncMock()
+
+    @asynccontextmanager
+    async def _transaction():
+        yield
+
+    conn.transaction = _transaction
     return conn
 
 
@@ -97,6 +104,7 @@ async def test_create_asset_top_level() -> None:
         {"id": uuid.UUID(asset_type_id)},
         row,
     ]
+    conn.fetch.return_value = []
 
     result = await create_asset(conn, project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001")
     assert result["tag"] == "PUMP-001"
@@ -113,6 +121,7 @@ async def test_create_asset_with_parent() -> None:
     at_row = {"id": uuid.UUID(asset_type_id)}
     child_row = _asset_row(project_id=project_id, asset_type_id=asset_type_id, parent_asset_id=parent_id, tag="PUMP-002")
     conn.fetchrow.side_effect = [parent_row, at_row, child_row]
+    conn.fetch.return_value = []
 
     result = await create_asset(
         conn, project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-002", parent_asset_id=parent_id
@@ -154,6 +163,7 @@ async def test_create_asset_duplicate_tag_raises_409() -> None:
     conn = _mock_conn()
     at_row = {"id": uuid.UUID(asset_type_id)}
     conn.fetchrow.side_effect = [at_row, asyncpg.UniqueViolationError("duplicate key")]
+    conn.fetch.return_value = []
 
     with pytest.raises(HTTPException) as exc_info:
         await create_asset(conn, project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001")
@@ -501,6 +511,7 @@ async def test_create_asset_tag_reuse_after_retire_allowed() -> None:
     at_row = {"id": uuid.UUID(asset_type_id)}
     new_row = _asset_row(project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001")
     conn.fetchrow.side_effect = [at_row, new_row]
+    conn.fetch.return_value = []
 
     result = await create_asset(
         conn, project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001"
@@ -521,3 +532,42 @@ async def test_rls_unauthorized_user_gets_no_rows() -> None:
 
     result = await list_assets(conn, project_id=project_id)
     assert result == []
+
+
+# ---------------------------------------------------------------------------
+# Auto-generation of TestProcedureInstances on Asset create
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_create_asset_auto_generates_instances_for_linked_templates() -> None:
+    """When an AssetType has linked templates, create_asset auto-generates instances."""
+    project_id = _make_uuid()
+    asset_type_id = _make_uuid()
+    template_id = _make_uuid()
+    conn = _mock_conn()
+    at_row = {"id": uuid.UUID(asset_type_id)}
+    asset_row = _asset_row(project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001")
+    instance_row = {
+        "id": uuid.uuid4(),
+        "project_id": uuid.UUID(project_id),
+        "template_id": uuid.UUID(template_id),
+        "asset_id": asset_row["id"],
+        "system_id": None,
+        "level": "L2",
+        "status": "pending",
+        "created_at": asset_row["created_at"],
+    }
+    conn.fetchrow.side_effect = [
+        at_row,
+        asset_row,
+        None,
+        instance_row,
+    ]
+    conn.fetch.return_value = [{"id": uuid.UUID(template_id), "level": "L2"}]
+
+    result = await create_asset(
+        conn, project_id=project_id, asset_type_id=asset_type_id, tag="PUMP-001"
+    )
+    assert result["tag"] == "PUMP-001"
+    conn.fetch.assert_awaited_once()

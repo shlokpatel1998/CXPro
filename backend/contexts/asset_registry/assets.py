@@ -14,6 +14,7 @@ import asyncpg
 from fastapi import HTTPException
 
 from contexts.asset_registry.asset_lifecycle import decide_delete_mode
+from contexts.commissioning_execution import instances as instances_mod
 
 _ASSET_COLUMNS = (
     "id, project_id, parent_asset_id, asset_type_id, space_id, tag, name, status, "
@@ -89,31 +90,40 @@ async def create_asset(
 
     import json
 
-    try:
-        row = await conn.fetchrow(
-            f"""
-            INSERT INTO assets (
-                id, project_id, parent_asset_id, asset_type_id, space_id,
-                tag, name, manufacturer, model, serial, nameplate_data
+    async with conn.transaction():
+        try:
+            row = await conn.fetchrow(
+                f"""
+                INSERT INTO assets (
+                    id, project_id, parent_asset_id, asset_type_id, space_id,
+                    tag, name, manufacturer, model, serial, nameplate_data
+                )
+                VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                RETURNING {_ASSET_COLUMNS}
+                """,
+                uuid.UUID(project_id),
+                uuid.UUID(parent_asset_id) if parent_asset_id else None,
+                uuid.UUID(asset_type_id),
+                uuid.UUID(space_id) if space_id else None,
+                tag,
+                name,
+                manufacturer,
+                model,
+                serial,
+                json.dumps(nameplate_data or {}),
             )
-            VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-            RETURNING {_ASSET_COLUMNS}
-            """,
-            uuid.UUID(project_id),
-            uuid.UUID(parent_asset_id) if parent_asset_id else None,
-            uuid.UUID(asset_type_id),
-            uuid.UUID(space_id) if space_id else None,
-            tag,
-            name,
-            manufacturer,
-            model,
-            serial,
-            json.dumps(nameplate_data or {}),
-        )
-    except asyncpg.UniqueViolationError:
-        raise HTTPException(
-            status_code=409,
-            detail="An active asset with this tag already exists in the project",
+        except asyncpg.UniqueViolationError:
+            raise HTTPException(
+                status_code=409,
+                detail="An active asset with this tag already exists in the project",
+            )
+
+        asset_id = str(row["id"])
+        await instances_mod.generate_instances_for_asset(
+            conn,
+            asset_id=asset_id,
+            asset_type_id=asset_type_id,
+            project_id=project_id,
         )
 
     return dict(row)

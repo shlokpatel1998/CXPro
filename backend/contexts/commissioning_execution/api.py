@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from auth import security, get_current_user
 from db import get_db_connection
 from contexts.commissioning_execution import templates as templates_mod
+from contexts.commissioning_execution import instances as instances_mod
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -39,6 +40,17 @@ class UpdateTemplateRequest(BaseModel):
 
 class LinkAssetTypeRequest(BaseModel):
     asset_type_id: str
+
+
+class CreateInstanceRequest(BaseModel):
+    template_id: str
+    asset_id: str | None = None
+    system_id: str | None = None
+    level: str | None = None
+
+
+class UpdateInstanceStatusRequest(BaseModel):
+    status: str
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +214,113 @@ async def unlink_template_from_asset_type(
             template_id=template_id,
             asset_type_id=asset_type_id,
             project_id=project_id,
+        )
+    finally:
+        await conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Instance routes
+# ---------------------------------------------------------------------------
+
+
+@router.post("/test-procedure-instances", status_code=201)
+async def create_instance(
+    project_id: str,
+    body: CreateInstanceRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await instances_mod.create_instance(
+            conn,
+            project_id=project_id,
+            template_id=body.template_id,
+            asset_id=body.asset_id,
+            system_id=body.system_id,
+            level=body.level,
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/test-procedure-instances/{instance_id}")
+async def get_instance(
+    project_id: str,
+    instance_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await instances_mod.get_instance(
+            conn, instance_id=instance_id, project_id=project_id
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/test-procedure-instances")
+async def list_instances(
+    project_id: str,
+    asset_id: str | None = Query(default=None),
+    system_id: str | None = Query(default=None),
+    level: str | None = Query(default=None),
+    status: str | None = Query(default=None),
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> list[dict[str, Any]]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        rows = await instances_mod.list_instances(
+            conn,
+            project_id=project_id,
+            asset_id=asset_id,
+            system_id=system_id,
+            level=level,
+            status=status,
+        )
+        return [_serialize(r) for r in rows]
+    finally:
+        await conn.close()
+
+
+@router.patch("/test-procedure-instances/{instance_id}")
+async def update_instance_status(
+    project_id: str,
+    instance_id: str,
+    body: UpdateInstanceStatusRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await instances_mod.update_instance_status(
+            conn,
+            instance_id=instance_id,
+            project_id=project_id,
+            status=body.status,
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.delete("/test-procedure-instances/{instance_id}", status_code=204)
+async def delete_instance(
+    project_id: str,
+    instance_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    response: Response = None,
+) -> None:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        await instances_mod.delete_instance(
+            conn, instance_id=instance_id, project_id=project_id
         )
     finally:
         await conn.close()
