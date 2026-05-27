@@ -230,6 +230,19 @@ Started: Tue May 26 22:48:58 CDT 2026
   - deleteTemplate 409 surfaces inline in confirm dialog with 'template is in use by N instances' message
 ---
 
+## 2026-05-27 - US-018
+- Extended frontend/src/contexts/commissioning_execution/api.ts already had Instance client functions (listInstances, updateInstanceStatus) from US-017
+- Extended frontend/src/contexts/commissioning_execution/ui.tsx InstanceList component: added template name resolution by fetching listTemplates(projectId) alongside listInstances; built templateMap (id→name); display templateMap[template_id] ?? template_id in the Template column
+- Embedded InstanceList in AssetDetail (asset_registry/ui.tsx) with level filter (All | Checklist (L2) | Tests (L3–L5)); status transitions via inline dropdown per row
+- Extended frontend/src/contexts/commissioning_execution/ui.test.tsx from 35 to 48 tests (all pass): added InstanceList component export, level filter, empty state, status transition, and template name display logic tests
+- TypeScript typecheck passes (tsc --noEmit clean)
+- 173 total frontend tests pass (no regressions)
+- **Learnings for future iterations:**
+  - InstanceList co-fetches listTemplates(projectId) alongside listInstances to build a templateMap for display — avoids a dedicated backend join endpoint
+  - templateMap[template_id] ?? template_id fallback ensures graceful display even if template was deleted
+  - LEVEL_FILTER_OPTIONS const uses 'L3', 'L4', 'L5' as separate options; the acceptance criteria "L3–L5" maps to individual level filters passed to the backend
+---
+
 ## 2026-05-27 - US-014
 - Created migrations/019_commissioning_execution.sql with tables: test_procedure_templates, asset_type_template_links, test_procedure_instances
 - Created backend/apply_commissioning_migration.py following the existing apply_*_migration.py pattern
