@@ -171,3 +171,16 @@ Started: Tue May 26 22:48:58 CDT 2026
   - update_system uses sentinel `...` for description and parent_system_id to distinguish "not passed" from "explicitly set to None"
   - add_asset_to_system verifies both system and asset exist in the same project before inserting membership
 ---
+
+## 2026-05-27 - US-013
+- Extended frontend/src/contexts/asset_registry/api.ts with Point client functions: createPoint, listPointsForAsset, updatePoint, deletePoint; added SIGNAL_TYPES constant, SignalType type, Point interface
+- Extended frontend/src/contexts/asset_registry/ui.tsx with PointForm (tag required, unique within asset, signal_type enum picker, range_low <= range_high validation, cal date fields) and PointList (embedded inside AssetDetail; add/edit/delete with confirm-before-remove dialog)
+- PointList auto-refreshes list after add/edit/delete without page reload
+- Extended ui.test.tsx from 105 to 125 tests (20 new tests, all pass): SIGNAL_TYPES coverage, Point API functions, PointForm/PointList component exports, form validation (tag empty, duplicate, range invalid, range-equal-ok, range-one-side-null), confirm-before-remove logic
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - PointForm uses dynamic import for updatePoint (avoids circular import issue with inline import './api')
+  - existingTags prop passed to PointForm to client-side detect duplicate tags before submit (server still enforces uniqueness)
+  - PointList embedded inside AssetDetail component — no separate page needed
+  - SIGNAL_TYPES const mirrors backend points.py VALID_SIGNAL_TYPES frozenset exactly
+---
