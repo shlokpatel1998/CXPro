@@ -100,3 +100,15 @@ Started: Tue May 26 22:48:58 CDT 2026
   - AssetTypeForm uses empty string default for description state; trims to null on submit (matches backend's optional description field)
   - Route page follows SpacesPage pattern exactly: auth check → ready state → page layout with back button
 ---
+
+## 2026-05-27 - US-008
+- Created backend/contexts/asset_registry/systems.py with public API: create_system, get_system, list_systems (parent filter + include_descendants), update_system, delete_system, add_asset_to_system, remove_asset_from_system, list_system_members
+- Added System and membership routes to backend/contexts/asset_registry/api.py under /projects/{project_id}/systems and .../systems/{system_id}/members
+- Created backend/contexts/asset_registry/test_systems.py with 31 tests (all pass): create top-level + nested, parent not found, list by parent, list descendants recursive, update/rename/reparent, delete-empty, delete-with-children-409, delete-with-members-409, add/remove member, list members, RLS empty result
+- 193 total tests pass (no regressions)
+- **Learnings for future iterations:**
+  - WITH RECURSIVE query for descendants uses UNION ALL with self-join on parent_system_id; two variants — one with parent filter, one from top (parent_system_id IS NULL)
+  - delete_system checks both child systems (parent_system_id FK) AND membership rows before allowing delete
+  - update_system uses sentinel `...` for description and parent_system_id to distinguish "not passed" from "explicitly set to None"
+  - add_asset_to_system verifies both system and asset exist in the same project before inserting membership
+---
