@@ -88,3 +88,15 @@ Started: Tue May 26 22:48:58 CDT 2026
   - update_asset_type uses sentinel `...` for description and expected_attributes to distinguish "not passed" from "explicitly set to None"
   - The second fetchrow in update_asset_type is the UPDATE RETURNING — side_effect list needs [existing_row, updated_row] or [existing_row, exception]
 ---
+
+## 2026-05-27 - US-007
+- Extended frontend/src/contexts/asset_registry/api.ts with AssetType client functions: createAssetType, listAssetTypes, updateAssetType, deleteAssetType
+- Extended frontend/src/contexts/asset_registry/ui.tsx with AssetTypeForm, AssetTypeDeleteDialog, AssetTypeList components
+- Created frontend/src/app/(app)/project/[id]/asset-types/page.tsx — AssetType management route
+- Extended frontend/src/contexts/asset_registry/ui.test.tsx with 16 new tests (57 total, all pass): API calls, form validation, delete confirmation, in-flight disable
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - AssetTypeDeleteDialog surfacing 409 inline (without closing dialog) follows the same pattern as Space's DeleteDialog
+  - AssetTypeForm uses empty string default for description state; trims to null on submit (matches backend's optional description field)
+  - Route page follows SpacesPage pattern exactly: auth check → ready state → page layout with back button
+---
