@@ -184,3 +184,18 @@ Started: Tue May 26 22:48:58 CDT 2026
   - PointList embedded inside AssetDetail component — no separate page needed
   - SIGNAL_TYPES const mirrors backend points.py VALID_SIGNAL_TYPES frozenset exactly
 ---
+
+## 2026-05-27 - US-014
+- Created migrations/019_commissioning_execution.sql with tables: test_procedure_templates, asset_type_template_links, test_procedure_instances
+- Created backend/apply_commissioning_migration.py following the existing apply_*_migration.py pattern
+- test_procedure_templates: project_id, name, level CHECK IN ('L1'..'L5'), description NULL, steps JSONB DEFAULT '[]', created_at; UNIQUE (project_id, name)
+- asset_type_template_links: (asset_type_id, test_procedure_template_id) PK; both CASCADE on delete; RLS joins via test_procedure_templates to participations
+- test_procedure_instances: project_id, template_id FK RESTRICT, asset_id NULL, system_id NULL, level, status DEFAULT 'pending', created_at; XOR CHECK ((asset_id IS NOT NULL) != (system_id IS NOT NULL))
+- All three tables have RLS enabled with participations-based policies
+- 209 asset_registry tests still pass (no regressions)
+- **Learnings for future iterations:**
+  - test_procedure_instances has XOR CHECK: exactly one of asset_id or system_id must be set (not both, not neither)
+  - asset_type_template_links RLS joins via test_procedure_templates (not asset_types) because template owns the project_id
+  - template_id in test_procedure_instances uses ON DELETE RESTRICT (not CASCADE) — instances must be deleted before template
+  - asset_id in test_procedure_instances uses ON DELETE CASCADE — deleting an Asset cascades to its instances
+---
