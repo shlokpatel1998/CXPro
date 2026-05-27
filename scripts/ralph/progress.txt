@@ -22,3 +22,22 @@ Started: Tue May 26 22:48:58 CDT 2026
   - assets.asset_type_id is NOT NULL — every asset must have a type
   - points ON DELETE CASCADE from assets — verified in schema
 ---
+
+## 2026-05-27 - US-002
+- Created backend/contexts/asset_registry/__init__.py
+- Created backend/contexts/asset_registry/tree_validation.py with is_allowed_space_parent(parent_kind, child_kind) -> bool
+- Created backend/contexts/asset_registry/test_tree_validation.py with 74 table-driven tests (all pass)
+- No DB/IO imports — pure function only
+- **Learnings for future iterations:**
+  - Space kinds and their allowed parents are encoded as a dict[str, set[str|None]] — None means top-of-tree
+  - Unknown child kinds return False (not an error)
+---
+
+## 2026-05-27 - US-003
+- Created backend/contexts/asset_registry/asset_lifecycle.py with decide_delete_mode(reference_counts) -> Literal['hard_delete','retire_only']
+- Created backend/contexts/asset_registry/test_asset_lifecycle.py with 20 tests (all pass)
+- No DB/IO imports — pure function only
+- **Learnings for future iterations:**
+  - Reference keys: test_procedure_instances, deviations, punch_items, documents, asset_system_memberships, points, child_assets
+  - Any non-zero (including negative) count returns 'retire_only'; extra keys are ignored
+---
