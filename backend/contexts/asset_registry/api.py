@@ -17,6 +17,7 @@ from contexts.asset_registry import spaces as spaces_mod
 from contexts.asset_registry import asset_types as asset_types_mod
 from contexts.asset_registry import systems as systems_mod
 from contexts.asset_registry import assets as assets_mod
+from contexts.asset_registry import points as points_mod
 
 router = APIRouter(prefix="/projects/{project_id}")
 
@@ -89,6 +90,28 @@ class UpdateAssetRequest(BaseModel):
     model: str | None = None
     serial: str | None = None
     nameplate_data: dict[str, Any] | None = None
+
+
+class CreatePointRequest(BaseModel):
+    tag: str
+    description: str | None = None
+    signal_type: str | None = None
+    range_low: float | None = None
+    range_high: float | None = None
+    engineering_units: str | None = None
+    last_cal_date: str | None = None
+    cal_due_date: str | None = None
+
+
+class UpdatePointRequest(BaseModel):
+    tag: str | None = None
+    description: str | None = None
+    signal_type: str | None = None
+    range_low: float | None = None
+    range_high: float | None = None
+    engineering_units: str | None = None
+    last_cal_date: str | None = None
+    cal_due_date: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -601,5 +624,136 @@ async def delete_asset(
     conn = await get_db_connection()
     try:
         await assets_mod.delete_asset(conn, asset_id=asset_id, project_id=project_id)
+    finally:
+        await conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Point routes
+# ---------------------------------------------------------------------------
+
+
+def _parse_date(value: str | None):
+    if value is None:
+        return None
+    from datetime import date as _date
+    return _date.fromisoformat(value)
+
+
+@router.post("/assets/{asset_id}/points", status_code=201)
+async def create_point(
+    project_id: str,
+    asset_id: str,
+    body: CreatePointRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await points_mod.create_point(
+            conn,
+            asset_id=asset_id,
+            project_id=project_id,
+            tag=body.tag,
+            description=body.description,
+            signal_type=body.signal_type,
+            range_low=body.range_low,
+            range_high=body.range_high,
+            engineering_units=body.engineering_units,
+            last_cal_date=_parse_date(body.last_cal_date),
+            cal_due_date=_parse_date(body.cal_due_date),
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/assets/{asset_id}/points/{point_id}")
+async def get_point(
+    project_id: str,
+    asset_id: str,
+    point_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        result = await points_mod.get_point(
+            conn, point_id=point_id, asset_id=asset_id, project_id=project_id
+        )
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.get("/assets/{asset_id}/points")
+async def list_points(
+    project_id: str,
+    asset_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> list[dict[str, Any]]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        rows = await points_mod.list_points_for_asset(
+            conn, asset_id=asset_id, project_id=project_id
+        )
+        return [_serialize(r) for r in rows]
+    finally:
+        await conn.close()
+
+
+@router.patch("/assets/{asset_id}/points/{point_id}")
+async def update_point(
+    project_id: str,
+    asset_id: str,
+    point_id: str,
+    body: UpdatePointRequest,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+) -> dict[str, Any]:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        kwargs: dict[str, Any] = {
+            "point_id": point_id,
+            "asset_id": asset_id,
+            "project_id": project_id,
+        }
+        if body.tag is not None:
+            kwargs["tag"] = body.tag
+        if body.description is not None:
+            kwargs["description"] = body.description
+        if body.signal_type is not None:
+            kwargs["signal_type"] = body.signal_type
+        if body.range_low is not None:
+            kwargs["range_low"] = body.range_low
+        if body.range_high is not None:
+            kwargs["range_high"] = body.range_high
+        if body.engineering_units is not None:
+            kwargs["engineering_units"] = body.engineering_units
+        if body.last_cal_date is not None:
+            kwargs["last_cal_date"] = _parse_date(body.last_cal_date)
+        if body.cal_due_date is not None:
+            kwargs["cal_due_date"] = _parse_date(body.cal_due_date)
+        result = await points_mod.update_point(conn, **kwargs)
+        return _serialize(result)
+    finally:
+        await conn.close()
+
+
+@router.delete("/assets/{asset_id}/points/{point_id}", status_code=204)
+async def delete_point(
+    project_id: str,
+    asset_id: str,
+    point_id: str,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    response: Response = None,
+) -> None:
+    await get_current_user(credentials)
+    conn = await get_db_connection()
+    try:
+        await points_mod.delete_point(
+            conn, point_id=point_id, asset_id=asset_id, project_id=project_id
+        )
     finally:
         await conn.close()
