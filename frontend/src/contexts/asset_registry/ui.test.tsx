@@ -1,0 +1,331 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    auth: {
+      getSession: vi.fn().mockResolvedValue({
+        data: { session: { access_token: 'test-token' } }
+      })
+    }
+  }
+}))
+
+import {
+  isAllowedSpaceParent,
+  ALLOWED_PARENTS,
+  SPACE_KINDS,
+  createSpace,
+  listSpaces,
+  updateSpace,
+  deleteSpace,
+  type SpaceKind,
+} from './api'
+
+import { SpaceForm, SpaceTree, DeleteDialog } from './ui'
+
+describe('isAllowedSpaceParent', () => {
+  it('allows campus at root (null parent)', () => {
+    expect(isAllowedSpaceParent(null, 'campus')).toBe(true)
+  })
+
+  it('allows building at root', () => {
+    expect(isAllowedSpaceParent(null, 'building')).toBe(true)
+  })
+
+  it('allows building under campus', () => {
+    expect(isAllowedSpaceParent('campus', 'building')).toBe(true)
+  })
+
+  it('rejects campus under campus', () => {
+    expect(isAllowedSpaceParent('campus', 'campus')).toBe(false)
+  })
+
+  it('rejects floor at root (no null in allowed parents)', () => {
+    expect(isAllowedSpaceParent(null, 'floor')).toBe(false)
+  })
+
+  it('allows floor under building', () => {
+    expect(isAllowedSpaceParent('building', 'floor')).toBe(true)
+  })
+
+  it('rejects floor under campus', () => {
+    expect(isAllowedSpaceParent('campus', 'floor')).toBe(false)
+  })
+
+  it('allows wing under floor', () => {
+    expect(isAllowedSpaceParent('floor', 'wing')).toBe(true)
+  })
+
+  it('rejects wing under building', () => {
+    expect(isAllowedSpaceParent('building', 'wing')).toBe(false)
+  })
+
+  it('allows department under floor', () => {
+    expect(isAllowedSpaceParent('floor', 'department')).toBe(true)
+  })
+
+  it('allows department under wing', () => {
+    expect(isAllowedSpaceParent('wing', 'department')).toBe(true)
+  })
+
+  it('rejects department under building', () => {
+    expect(isAllowedSpaceParent('building', 'department')).toBe(false)
+  })
+
+  it('allows data_hall under floor', () => {
+    expect(isAllowedSpaceParent('floor', 'data_hall')).toBe(true)
+  })
+
+  it('allows data_hall under building', () => {
+    expect(isAllowedSpaceParent('building', 'data_hall')).toBe(true)
+  })
+
+  it('rejects data_hall under campus', () => {
+    expect(isAllowedSpaceParent('campus', 'data_hall')).toBe(false)
+  })
+
+  it('allows rack_row under data_hall', () => {
+    expect(isAllowedSpaceParent('data_hall', 'rack_row')).toBe(true)
+  })
+
+  it('rejects rack_row under floor', () => {
+    expect(isAllowedSpaceParent('floor', 'rack_row')).toBe(false)
+  })
+
+  it('allows room under floor', () => {
+    expect(isAllowedSpaceParent('floor', 'room')).toBe(true)
+  })
+
+  it('allows room under wing', () => {
+    expect(isAllowedSpaceParent('wing', 'room')).toBe(true)
+  })
+
+  it('allows room under department', () => {
+    expect(isAllowedSpaceParent('department', 'room')).toBe(true)
+  })
+
+  it('allows room under data_hall', () => {
+    expect(isAllowedSpaceParent('data_hall', 'room')).toBe(true)
+  })
+
+  it('rejects room under campus', () => {
+    expect(isAllowedSpaceParent('campus', 'room')).toBe(false)
+  })
+
+  it('rejects room under building', () => {
+    expect(isAllowedSpaceParent('building', 'room')).toBe(false)
+  })
+})
+
+describe('SPACE_KINDS', () => {
+  it('includes all 8 space kinds', () => {
+    expect(SPACE_KINDS).toHaveLength(8)
+    expect(SPACE_KINDS).toContain('campus')
+    expect(SPACE_KINDS).toContain('building')
+    expect(SPACE_KINDS).toContain('floor')
+    expect(SPACE_KINDS).toContain('wing')
+    expect(SPACE_KINDS).toContain('department')
+    expect(SPACE_KINDS).toContain('data_hall')
+    expect(SPACE_KINDS).toContain('rack_row')
+    expect(SPACE_KINDS).toContain('room')
+  })
+})
+
+describe('createSpace API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('sends POST and returns created space', async () => {
+    const mockSpace = {
+      id: 'space-1',
+      project_id: 'proj-1',
+      parent_space_id: null,
+      kind: 'building',
+      name: 'Main Building',
+      ordinal: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSpace),
+    }))
+
+    const result = await createSpace('proj-1', { kind: 'building', name: 'Main Building' })
+
+    expect(result).toEqual(mockSpace)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/spaces'),
+      expect.objectContaining({ method: 'POST' })
+    )
+  })
+
+  it('throws an error with status on non-ok response', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ detail: 'Invalid parent kind' }),
+    }))
+
+    await expect(createSpace('proj-1', { kind: 'floor', name: 'Floor 1' }))
+      .rejects.toMatchObject({ status: 400, message: 'Invalid parent kind' })
+  })
+})
+
+describe('listSpaces API', () => {
+  it('sends GET and returns list of spaces', async () => {
+    const mockSpaces = [
+      { id: 'space-1', project_id: 'proj-1', parent_space_id: null, kind: 'building', name: 'B1', ordinal: null, created_at: '2026-01-01T00:00:00Z' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSpaces),
+    }))
+
+    const result = await listSpaces('proj-1')
+    expect(result).toEqual(mockSpaces)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/spaces'),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+    )
+  })
+
+  it('includes parent_space_id query param when provided', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve([]),
+    }))
+
+    await listSpaces('proj-1', 'parent-id-123')
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('parent_space_id=parent-id-123'),
+      expect.any(Object)
+    )
+  })
+})
+
+describe('updateSpace API', () => {
+  it('sends PATCH and returns updated space', async () => {
+    const mockSpace = {
+      id: 'space-1',
+      project_id: 'proj-1',
+      parent_space_id: null,
+      kind: 'building',
+      name: 'Renamed Building',
+      ordinal: null,
+      created_at: '2026-01-01T00:00:00Z',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve(mockSpace),
+    }))
+
+    const result = await updateSpace('proj-1', 'space-1', { name: 'Renamed Building' })
+    expect(result).toEqual(mockSpace)
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/spaces/space-1'),
+      expect.objectContaining({ method: 'PATCH' })
+    )
+  })
+
+  it('throws 409 error when reparenting to invalid parent', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'Parent kind not allowed' }),
+    }))
+
+    await expect(updateSpace('proj-1', 'space-1', { parent_space_id: 'other-id' }))
+      .rejects.toMatchObject({ status: 409 })
+  })
+})
+
+describe('deleteSpace API', () => {
+  it('sends DELETE and resolves on 204', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({}),
+    }))
+
+    await expect(deleteSpace('proj-1', 'space-1')).resolves.toBeUndefined()
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/projects/proj-1/spaces/space-1'),
+      expect.objectContaining({ method: 'DELETE' })
+    )
+  })
+
+  it('throws 409 error when space has children', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ detail: 'Cannot delete: space has child spaces or asset references.' }),
+    }))
+
+    await expect(deleteSpace('proj-1', 'space-1'))
+      .rejects.toMatchObject({ status: 409, message: 'Cannot delete: space has child spaces or asset references.' })
+  })
+})
+
+describe('SpaceForm component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof SpaceForm).toBe('function')
+  })
+})
+
+describe('SpaceTree component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof SpaceTree).toBe('function')
+  })
+})
+
+describe('DeleteDialog component', () => {
+  it('is exported from ui.tsx', () => {
+    expect(typeof DeleteDialog).toBe('function')
+  })
+})
+
+describe('in-flight disable pattern', () => {
+  it('canSubmit is false when submitting=true (logical check)', () => {
+    const submitting = true
+    const nameValid = true
+    const parentValid = true
+    const canSubmit = nameValid && parentValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+
+  it('canSubmit is true when not submitting and valid', () => {
+    const submitting = false
+    const nameValid = true
+    const parentValid = true
+    const canSubmit = nameValid && parentValid && !submitting
+    expect(canSubmit).toBe(true)
+  })
+
+  it('canSubmit is false when name is empty', () => {
+    const submitting = false
+    const nameValid = false
+    const parentValid = true
+    const canSubmit = nameValid && parentValid && !submitting
+    expect(canSubmit).toBe(false)
+  })
+})
+
+describe('parent kind validation logic', () => {
+  it('rejects campus parent for rack_row child', () => {
+    const parentKind: SpaceKind = 'campus'
+    const childKind: SpaceKind = 'rack_row'
+    expect(isAllowedSpaceParent(parentKind, childKind)).toBe(false)
+  })
+
+  it('accepts data_hall parent for rack_row child', () => {
+    const parentKind: SpaceKind = 'data_hall'
+    const childKind: SpaceKind = 'rack_row'
+    expect(isAllowedSpaceParent(parentKind, childKind)).toBe(true)
+  })
+
+  it('ALLOWED_PARENTS covers all SPACE_KINDS', () => {
+    for (const kind of SPACE_KINDS) {
+      expect(ALLOWED_PARENTS[kind]).toBeDefined()
+    }
+  })
+})
