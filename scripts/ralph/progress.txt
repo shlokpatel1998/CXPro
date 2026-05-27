@@ -9,6 +9,11 @@
 - FastAPI routers: prefix on router (e.g., /projects/{project_id}), register in main.py via app.include_router()
 - UUID params passed as uuid.UUID() to asyncpg; str() or hasattr(v, "hex") used to serialize back to string in API layer
 - update_space uses sentinel `...` for optional params to distinguish "not provided" from None (for nullable fields)
+- Frontend API modules call the backend via fetch() with Bearer token from supabase.auth.getSession(); base URL from NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+- Frontend tests use vitest + jsdom; no @testing-library/react — test logic/API functions directly with vi.stubGlobal('fetch', ...) mocks
+- vi.mock() inside beforeEach() causes hoisting issues; always place vi.mock() at top level of test file
+- Frontend pages use 'use client', useParams/useRouter, and inline <style jsx> CSS (no Tailwind classes in page components)
+- SpaceKind union and ALLOWED_PARENTS mirror backend tree_validation.py exactly — keep in sync
 
 # Ralph Progress Log
 Started: Tue May 26 22:48:58 CDT 2026
@@ -57,4 +62,18 @@ Started: Tue May 26 22:48:58 CDT 2026
   - asyncpg UniqueViolationError is caught and converted to HTTPException 409 for duplicate name constraint
   - UUID serialization: asyncpg returns uuid.UUID objects; API layer serializes with str() via hasattr(v, "hex") check
   - delete_space checks both child spaces count AND asset references (space_id FK) before allowing delete
+---
+
+## 2026-05-27 - US-005
+- Created frontend/src/contexts/asset_registry/api.ts with Space client functions: createSpace, listSpaces, getSpace, updateSpace, deleteSpace
+- Created frontend/src/contexts/asset_registry/ui.tsx with SpaceTree, SpaceForm, DeleteDialog components
+- Created frontend/src/app/(app)/project/[id]/spaces/page.tsx — Space tree management route
+- Created frontend/src/contexts/asset_registry/ui.test.tsx with 41 vitest tests (all pass): isAllowedSpaceParent matrix, API call/error handling, component exports, in-flight disable logic
+- TypeScript typecheck passes (tsc --noEmit clean)
+- **Learnings for future iterations:**
+  - Frontend contexts/asset_registry/ mirrors backend layout
+  - fetch() calls need vi.stubGlobal('fetch', vi.fn()...) in tests; do NOT call vi.resetAllMocks() (breaks module mocks)
+  - SpaceForm shows inline server errors (400/409 detail message); submit button disabled while in-flight
+  - DeleteDialog shows 409 error inline (with children or asset refs message) without closing the dialog
+  - ALLOWED_PARENTS record in api.ts must stay in sync with backend tree_validation.py
 ---
