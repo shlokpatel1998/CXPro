@@ -1,3 +1,16 @@
+## 2026-05-31 - US-005
+- Created `frontend/src/contexts/navigation/breadcrumbLabel.tsx` exporting `BreadcrumbLabelProvider` and `useBreadcrumbLabel` hook
+- Updated `frontend/src/app/(app)/layout.tsx`: split into `AppLayout` (provides context) and `AppLayoutInner` (consumes it)
+- `AppLayoutInner` fetches project name via supabase when on `/project/[id]/*`, passes it to `buildBreadcrumbs` along with `entityLabel` from context
+- Topbar renders dynamic crumbs: non-terminal crumbs are `<Link>`s, terminal crumb is plain `<span>`
+- Falls back to static "Project" span until project name loads
+- Typecheck passes
+- **Learnings for future iterations:**
+  - React context provider and consumer must be in separate components — can't `useContext` in the same component that renders the `<Provider>`
+  - Split pattern: outer `AppLayout` wraps children in provider, inner `AppLayoutInner` consumes via hook
+  - `useBreadcrumbLabel` is exported from `@/contexts/navigation/breadcrumbLabel` — detail pages call `setEntityLabel` in a `useEffect`
+---
+
 ## 2026-05-31 - US-004
 - Updated `frontend/src/app/(app)/layout.tsx` to replace Equipment sidebar link with 6 project nav entries
 - Entries: Spaces, Asset Types, Systems, Assets, Test Procedure Templates, Members
@@ -20,6 +33,8 @@
 - Frontend pure modules (no React/Next/fetch) live in `frontend/src/contexts/navigation/`
 - Vitest tests: table-driven with `describe/it/expect`, no mocks needed for pure functions
 - typecheck command is `npm run type-check` (not `typecheck`)
+- React context split pattern: outer component provides `<Provider>`, inner component uses `useContext` — can't do both in one component
+- BreadcrumbLabel context: `useBreadcrumbLabel()` from `@/contexts/navigation/breadcrumbLabel` — detail pages call `setEntityLabel` in a useEffect to inject crumb label into topbar
 
 # Ralph Progress Log
 Started: Sun May 31 17:07:45 CDT 2026
