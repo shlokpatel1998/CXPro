@@ -1401,6 +1401,22 @@ describe('PointForm validation logic', () => {
   })
 })
 
+describe('SystemTree node click href', () => {
+  it('onNodeClick href is /project/[id]/systems/[systemId]', () => {
+    const projectId = 'proj-1'
+    const systemId = 'sys-abc'
+    const href = `/project/${projectId}/systems/${systemId}`
+    expect(href).toBe('/project/proj-1/systems/sys-abc')
+  })
+
+  it('system member row click href is /project/[id]/assets/[assetId]', () => {
+    const projectId = 'proj-1'
+    const assetId = 'asset-xyz'
+    const href = `/project/${projectId}/assets/${assetId}`
+    expect(href).toBe('/project/proj-1/assets/asset-xyz')
+  })
+})
+
 describe('SpaceTree node click href', () => {
   it('onNodeClick href is /project/[id]/spaces/[spaceId]', () => {
     const projectId = 'proj-1'

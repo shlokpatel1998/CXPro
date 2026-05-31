@@ -248,6 +248,18 @@ export async function listSystems(
   return res.json()
 }
 
+export async function getSystem(projectId: string, systemId: string): Promise<System> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/systems/${systemId}`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to get system'), { status: res.status, body })
+  }
+  return res.json()
+}
+
 export async function updateSystem(
   projectId: string,
   systemId: string,

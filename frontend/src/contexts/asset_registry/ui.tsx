@@ -966,9 +966,10 @@ function SystemMemberList({ projectId, systemId, onMembersChanged }: SystemMembe
 
 interface SystemTreeProps {
   projectId: string
+  onNodeClick?: (system: System) => void
 }
 
-export function SystemTree({ projectId }: SystemTreeProps) {
+export function SystemTree({ projectId, onNodeClick }: SystemTreeProps) {
   const [systems, setSystems] = useState<System[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -1048,7 +1049,7 @@ export function SystemTree({ projectId }: SystemTreeProps) {
     return (
       <div key={system.id} style={{ marginLeft: depth * 20 }}>
         <div className="syt-row">
-          <span className="syt-name">{system.name}</span>
+          <span className="syt-name" style={onNodeClick ? { cursor: 'pointer', color: 'var(--bp-accent)' } : undefined} onClick={onNodeClick ? () => onNodeClick(system) : undefined}>{system.name}</span>
           {system.description && <span className="syt-desc">{system.description}</span>}
           <div className="syt-actions">
             <button
