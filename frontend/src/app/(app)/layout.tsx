@@ -4,14 +4,27 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserMenu } from "@/contexts/identity/ui";
+import { buildBreadcrumbs } from "@/contexts/navigation/breadcrumbs";
+import { BreadcrumbLabelProvider, useBreadcrumbLabel } from "@/contexts/navigation/breadcrumbLabel";
+import { supabase } from "@/lib/supabase";
 
 export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  return (
+    <BreadcrumbLabelProvider>
+      <AppLayoutInner>{children}</AppLayoutInner>
+    </BreadcrumbLabelProvider>
+  );
+}
+
+function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [projectName, setProjectName] = useState<string | null>(null);
+  const { entityLabel } = useBreadcrumbLabel();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
@@ -31,6 +44,25 @@ export default function AppLayout({
 
   const isProjectRoute = pathname.startsWith("/project/");
   const projectId = isProjectRoute ? pathname.split("/")[2] : null;
+
+  useEffect(() => {
+    if (!projectId) {
+      setProjectName(null);
+      return;
+    }
+    supabase
+      .from("projects")
+      .select("name")
+      .eq("id", projectId)
+      .maybeSingle()
+      .then(({ data }) => {
+        setProjectName(data?.name ?? null);
+      });
+  }, [projectId]);
+
+  const breadcrumbs = isProjectRoute && projectName
+    ? buildBreadcrumbs(pathname, projectName, entityLabel ?? undefined)
+    : null;
 
   return (
     <div className="bp-app">
@@ -175,7 +207,18 @@ export default function AppLayout({
             <nav className="bp-breadcrumb">
               {pathname === "/inbox" && <span>Inbox</span>}
               {pathname === "/projects" && <span>All projects</span>}
-              {isProjectRoute && <span>Project</span>}
+              {breadcrumbs
+                ? breadcrumbs.map((crumb, i) => (
+                    <span key={i} className="bp-breadcrumb-item">
+                      {i > 0 && <span className="bp-breadcrumb-sep">›</span>}
+                      {crumb.href ? (
+                        <Link href={crumb.href}>{crumb.label}</Link>
+                      ) : (
+                        <span>{crumb.label}</span>
+                      )}
+                    </span>
+                  ))
+                : isProjectRoute && <span>Project</span>}
             </nav>
           </div>
           
