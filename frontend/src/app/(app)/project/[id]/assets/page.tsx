@@ -42,7 +42,7 @@ export default function AssetsPage() {
           ← Back to Project
         </button>
         <h1 className="asp-h1">Assets</h1>
-        <AssetList projectId={projectId} />
+        <AssetList projectId={projectId} onRowClick={(asset) => router.push(`/project/${projectId}/assets/${asset.id}`)} />
       </div>
     </>
   )

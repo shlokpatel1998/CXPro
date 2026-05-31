@@ -1804,9 +1804,10 @@ export function AssetDetail({ projectId, asset, assetType, space, onClose, onRet
 
 interface AssetListProps {
   projectId: string
+  onRowClick?: (asset: Asset) => void
 }
 
-export function AssetList({ projectId }: AssetListProps) {
+export function AssetList({ projectId, onRowClick }: AssetListProps) {
   const [assets, setAssets] = useState<Asset[]>([])
   const [assetTypes, setAssetTypes] = useState<AssetType[]>([])
   const [spaces, setSpaces] = useState<Space[]>([])
@@ -2006,7 +2007,7 @@ export function AssetList({ projectId }: AssetListProps) {
             {filteredAssets.map(asset => {
               const at = assetTypes.find(t => t.id === asset.asset_type_id)
               return (
-                <div key={asset.id} className="al-row" onClick={() => setSelectedAsset(asset)}>
+                <div key={asset.id} className="al-row" onClick={() => onRowClick ? onRowClick(asset) : setSelectedAsset(asset)}>
                   <span className="al-tag">{asset.tag}</span>
                   <span className="al-name">{asset.name ?? ''}</span>
                   <span className="al-type">{at?.name ?? ''}</span>

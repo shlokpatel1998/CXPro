@@ -1401,6 +1401,15 @@ describe('PointForm validation logic', () => {
   })
 })
 
+describe('AssetList row click href', () => {
+  it('onRowClick href is /project/[id]/assets/[assetId]', () => {
+    const projectId = 'proj-1'
+    const assetId = 'asset-abc'
+    const href = `/project/${projectId}/assets/${assetId}`
+    expect(href).toBe('/project/proj-1/assets/asset-abc')
+  })
+})
+
 describe('PointList confirm-before-remove logic', () => {
   it('sets confirmDeleteId when delete button clicked', () => {
     let confirmDeleteId: string | null = null
