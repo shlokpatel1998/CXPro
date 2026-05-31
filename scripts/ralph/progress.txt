@@ -2,9 +2,25 @@
 - Backend filter params: add as optional keyword arg with `str | None = None`, append to conditions list with parameterized `$N` placeholder, increment idx
 - Tests use `_mock_conn()` returning MagicMock with AsyncMock fetch/fetchrow; no live DB needed
 - All backend instance tests are in `backend/contexts/commissioning_execution/test_instances.py`
+- Frontend pure modules (no React/Next/fetch) live in `frontend/src/contexts/navigation/`
+- Vitest tests: table-driven with `describe/it/expect`, no mocks needed for pure functions
+- typecheck command is `npm run type-check` (not `typecheck`)
 
 # Ralph Progress Log
 Started: Sun May 31 17:07:45 CDT 2026
+---
+
+## 2026-05-31 - US-002
+- Created `frontend/src/contexts/navigation/breadcrumbs.ts` exporting `buildBreadcrumbs(pathname, projectName, entityLabel?)`
+- Function recognizes `/project/[id]`, all 6 section list routes, and their `[entityId]` children
+- Last crumb always has `href: null`; earlier crumbs have `href` one level up
+- No React, Next, or fetch imports — pure TypeScript
+- Created `frontend/src/contexts/navigation/breadcrumbs.test.ts` with 16 vitest table-driven tests covering all routes, entity label presence/absence, and edge cases
+- All 16 tests pass; typecheck passes
+- **Learnings for future iterations:**
+  - Pure modules with no framework dependencies live in `frontend/src/contexts/navigation/`
+  - Vitest tests for pure functions need no mocks — just import and assert
+  - `npm run type-check` is the typecheck command
 ---
 
 ## 2026-05-31 - US-001
