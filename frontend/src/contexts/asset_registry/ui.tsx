@@ -213,9 +213,10 @@ export function DeleteDialog({ space, onConfirm, onCancel, deleting, deleteError
 
 interface SpaceTreeProps {
   projectId: string
+  onNodeClick?: (space: Space) => void
 }
 
-export function SpaceTree({ projectId }: SpaceTreeProps) {
+export function SpaceTree({ projectId, onNodeClick }: SpaceTreeProps) {
   const [spaces, setSpaces] = useState<Space[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -285,7 +286,7 @@ export function SpaceTree({ projectId }: SpaceTreeProps) {
       <div key={space.id} style={{ marginLeft: depth * 20 }}>
         <div className="st-row">
           <span className="st-kind-badge">{space.kind}</span>
-          <span className="st-name">{space.name}</span>
+          <span className="st-name" style={onNodeClick ? { cursor: 'pointer', color: 'var(--bp-accent)' } : undefined} onClick={onNodeClick ? () => onNodeClick(space) : undefined}>{space.name}</span>
           <div className="st-actions">
             <button
               className="st-btn-icon"

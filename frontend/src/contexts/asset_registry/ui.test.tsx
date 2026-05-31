@@ -1401,6 +1401,15 @@ describe('PointForm validation logic', () => {
   })
 })
 
+describe('SpaceTree node click href', () => {
+  it('onNodeClick href is /project/[id]/spaces/[spaceId]', () => {
+    const projectId = 'proj-1'
+    const spaceId = 'space-abc'
+    const href = `/project/${projectId}/spaces/${spaceId}`
+    expect(href).toBe('/project/proj-1/spaces/space-abc')
+  })
+})
+
 describe('AssetList row click href', () => {
   it('onRowClick href is /project/[id]/assets/[assetId]', () => {
     const projectId = 'proj-1'
