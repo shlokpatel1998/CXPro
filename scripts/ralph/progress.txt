@@ -1,3 +1,16 @@
+## 2026-05-31 - US-004
+- Updated `frontend/src/app/(app)/layout.tsx` to replace Equipment sidebar link with 6 project nav entries
+- Entries: Spaces, Asset Types, Systems, Assets, Test Procedure Templates, Members
+- Each entry uses `pathname.startsWith(href)` for active highlighting (prefix match, not exact)
+- Wrapped in a `<>` fragment inside the existing `isProjectRoute && projectId` condition
+- Top-level Inbox and Projects links remain unchanged
+- Equipment link removed entirely
+- Typecheck passes; no tests required for this story
+- **Learnings for future iterations:**
+  - Sidebar items use template literals with backtick-interpolated projectId for both href and active check
+  - Active check must be `startsWith` (not `===`) to highlight parent when on a child route (e.g., `/assets/[id]` highlights Assets)
+---
+
 ## Codebase Patterns
 - useUrlFilters hook: avoid useCallback (React internals won't work in direct vitest calls); use plain nested functions that close over router/searchParams
 - Next.js router mock in vitest: `vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mockFn }), useSearchParams: () => new URLSearchParams(str) }))`
