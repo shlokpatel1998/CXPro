@@ -1,4 +1,6 @@
 ## Codebase Patterns
+- useUrlFilters hook: avoid useCallback (React internals won't work in direct vitest calls); use plain nested functions that close over router/searchParams
+- Next.js router mock in vitest: `vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mockFn }), useSearchParams: () => new URLSearchParams(str) }))`
 - Backend filter params: add as optional keyword arg with `str | None = None`, append to conditions list with parameterized `$N` placeholder, increment idx
 - Tests use `_mock_conn()` returning MagicMock with AsyncMock fetch/fetchrow; no live DB needed
 - All backend instance tests are in `backend/contexts/commissioning_execution/test_instances.py`
@@ -8,6 +10,17 @@
 
 # Ralph Progress Log
 Started: Sun May 31 17:07:45 CDT 2026
+---
+
+## 2026-05-31 - US-003
+- Created `frontend/src/contexts/asset_registry/useUrlFilters.ts` exporting `useUrlFilters()` returning `{ filters, setFilter, clearFilter, clearAll }`
+- Supports filter keys: status, space, system, type, parent
+- setFilter writes via Next router.replace with merged params; clearFilter removes single key; clearAll removes all five; unknown params preserved
+- Created `frontend/src/contexts/asset_registry/useUrlFilters.test.ts` with 13 vitest tests covering empty state, round-trip each key, mutations, and unknown param preservation
+- All 13 tests pass; typecheck passes
+- **Learnings for future iterations:**
+  - Do NOT use useCallback inside hooks tested directly in vitest — React fiber context is absent; use plain nested functions instead
+  - Mock `next/navigation` via `vi.mock` with module-level mutable variables for `mockReplace` and `mockSearchParamsString`
 ---
 
 ## 2026-05-31 - US-002
