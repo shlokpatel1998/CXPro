@@ -518,9 +518,10 @@ export function AssetTypeDeleteDialog({ assetType, onConfirm, onCancel, deleting
 
 interface AssetTypeListProps {
   projectId: string
+  onRowClick?: (assetType: AssetType) => void
 }
 
-export function AssetTypeList({ projectId }: AssetTypeListProps) {
+export function AssetTypeList({ projectId, onRowClick }: AssetTypeListProps) {
   const [assetTypes, setAssetTypes] = useState<AssetType[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -614,7 +615,7 @@ export function AssetTypeList({ projectId }: AssetTypeListProps) {
         ) : (
           <div>
             {assetTypes.map(at => (
-              <div key={at.id} className="atl-row">
+              <div key={at.id} className="atl-row" style={onRowClick ? { cursor: 'pointer' } : undefined} onClick={onRowClick ? () => onRowClick(at) : undefined}>
                 <span className="atl-name">{at.name}</span>
                 <span className="atl-desc">{at.description ?? ''}</span>
                 <div className="atl-actions">

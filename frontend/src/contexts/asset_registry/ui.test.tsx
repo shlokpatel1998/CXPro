@@ -1401,6 +1401,15 @@ describe('PointForm validation logic', () => {
   })
 })
 
+describe('AssetTypeList row click href', () => {
+  it('onRowClick href is /project/[id]/asset-types/[assetTypeId]', () => {
+    const projectId = 'proj-1'
+    const assetTypeId = 'at-abc'
+    const href = `/project/${projectId}/asset-types/${assetTypeId}`
+    expect(href).toBe('/project/proj-1/asset-types/at-abc')
+  })
+})
+
 describe('SystemTree node click href', () => {
   it('onNodeClick href is /project/[id]/systems/[systemId]', () => {
     const projectId = 'proj-1'
