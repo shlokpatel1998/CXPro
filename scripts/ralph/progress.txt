@@ -1,3 +1,78 @@
+## 2026-05-31 - US-012
+- Refactored `AssetList` to support `externalFilters?: AssetFilters` and `onFilterChange?: (key, value) => void` props
+- `AssetList` is now a controlled component when `externalFilters` provided; uses server-side filters in `listAssets` API call
+- Updated `assets/page.tsx` to wrap in `<Suspense>` and use `useUrlFilters` hook; passes `externalFilters` + `onFilterChange`
+- Added `Link` import to `ui.tsx`; added "Assets" cross-link affordance to `SpaceTree` nodes (`?space=X`) and `SystemTree` nodes (`?system=X`)
+- Added 4 URL filter integration tests to `ui.test.tsx`
+- Typecheck passes; 134 tests pass
+- **Learnings for future iterations:**
+  - `useSearchParams` requires `<Suspense>` wrapper in Next.js App Router pages
+  - Controlled filter pattern: pass `externalFilters` + `onFilterChange` to list components to externalize state to URL
+  - `listAssets` already supports `space_id`, `system_id`, `asset_type_id`, `parent_asset_id` filters server-side
+---
+
+## 2026-05-31 - US-011
+- Created `frontend/src/app/(app)/project/[id]/test-procedure-templates/[templateId]/page.tsx` — fetches Template, linked AssetTypes (via listTemplates+filter per AssetType), and Instances
+- Added `getTemplate` to `commissioning_execution/api.ts`
+- Added `template_id` filter support to `listInstances` in `commissioning_execution/api.ts`
+- Added `onRowClick?: (template: Template) => void` prop to `TemplateList`
+- Updated `test-procedure-templates/page.tsx` to pass `onRowClick`
+- Added `TemplateList row click href` test to `commissioning_execution/ui.test.tsx`
+- Typecheck passes; 49 commissioning tests pass
+- **Learnings for future iterations:**
+  - To find AssetTypes linked to a Template: iterate all AssetTypes, call `listTemplates(projectId, {asset_type_id})` for each, check if templateId is in result (no direct endpoint)
+  - `listInstances` now supports `template_id` filter
+---
+
+## 2026-05-31 - US-010
+- Created `frontend/src/app/(app)/project/[id]/asset-types/[assetTypeId]/page.tsx` — fetches AssetType, linked Templates (via `listTemplates` with `asset_type_id` filter), and Assets of that type
+- Added `getAssetType` to `api.ts` (backend supports GET /asset-types/{asset_type_id})
+- Added `onRowClick?: (assetType: AssetType) => void` prop to `AssetTypeList` in `ui.tsx`
+- Updated `asset-types/page.tsx` to pass `onRowClick` navigating to `/project/[id]/asset-types/[assetTypeId]`
+- Added `AssetTypeList row click href` test case to `ui.test.tsx`
+- Typecheck passes; 130 tests pass
+---
+
+## 2026-05-31 - US-009
+- Created `frontend/src/app/(app)/project/[id]/systems/[systemId]/page.tsx` — fetches system, child systems, member assets; renders cross-links and "View Assets in this System" action
+- Added `onNodeClick?: (system: System) => void` prop to `SystemTree` in `ui.tsx`; system name becomes clickable when provided
+- Added `getSystem` to `api.ts` (backend supports GET /systems/{system_id})
+- Updated `systems/page.tsx` to pass `onNodeClick` navigating to `/project/[id]/systems/[systemId]`
+- Added `SystemTree node click href` and system-member row click href test cases to `ui.test.tsx`
+- Typecheck passes; 129 tests pass
+---
+
+## 2026-05-31 - US-008
+- Created `frontend/src/app/(app)/project/[id]/spaces/[spaceId]/page.tsx` — fetches space, parent space, child spaces; renders links to parent/children and "View Assets in this Space" action link
+- Added `onNodeClick?: (space: Space) => void` prop to `SpaceTree` in `ui.tsx`; space name becomes clickable link when provided
+- Updated `spaces/page.tsx` to pass `onNodeClick` navigating to `/project/[id]/spaces/[spaceId]`
+- Added `SpaceTree node click href` test case to `ui.test.tsx`
+- Typecheck passes; 127 tests pass
+- **Learnings for future iterations:**
+  - Pattern: add `onNodeClick?: (entity: T) => void` to tree components; make the name span clickable inline
+  - Space detail page uses `listSpaces` then filters for parent/children (single API call)
+---
+
+## 2026-05-31 - US-007
+- Created `frontend/src/app/(app)/project/[id]/assets/[assetId]/page.tsx` — fetches asset, assetType, space, parent, children, system memberships
+- Added `onRowClick?: (asset: Asset) => void` prop to `AssetList` in `ui.tsx`; row click calls `onRowClick(asset)` when provided, else falls back to modal
+- Updated `assets/page.tsx` to pass `onRowClick` navigating to `/project/[id]/assets/[assetId]`
+- Added `AssetList row click href` test case to `ui.test.tsx`
+- Typecheck passes; 126 tests pass
+- **Learnings for future iterations:**
+  - No backend API to get systems-for-asset; must fetch all systems then check each via `listSystemMembers` (O(n) calls)
+  - `AssetDetail` component already embeds `PointList` and `InstanceList` inline
+  - Pattern for optional row navigation: add `onRowClick?: (entity: Entity) => void` to the list component props
+---
+
+## 2026-05-31 - US-006
+- Renamed 'Equipment Progress' → 'Asset Progress' and 'Equipment Status' → 'Asset Status' in `frontend/src/app/(app)/project/[id]/page.tsx`
+- Did not touch `run.equipment_type` display string (legacy DB column) or `/equipment` page
+- Typecheck passes
+- **Learnings for future iterations:**
+  - Dashboard stat cards use `bp-stat-label` class — only the label text needed changing, not the CSS class names
+---
+
 ## 2026-05-31 - US-005
 - Created `frontend/src/contexts/navigation/breadcrumbLabel.tsx` exporting `BreadcrumbLabelProvider` and `useBreadcrumbLabel` hook
 - Updated `frontend/src/app/(app)/layout.tsx`: split into `AppLayout` (provides context) and `AppLayoutInner` (consumes it)
