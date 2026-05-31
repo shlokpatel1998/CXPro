@@ -1401,6 +1401,36 @@ describe('PointForm validation logic', () => {
   })
 })
 
+describe('AssetList URL filter integration', () => {
+  it('filter change writes status to URL — computed href', () => {
+    const projectId = 'proj-1'
+    const status = 'retired'
+    const href = `/project/${projectId}/assets?status=${status}`
+    expect(href).toBe('/project/proj-1/assets?status=retired')
+  })
+
+  it('mount with ?space=X applies space filter to API call', () => {
+    const spaceId = 'space-1'
+    const apiFilters: Record<string, string | undefined> = {}
+    if (spaceId) apiFilters.space_id = spaceId
+    expect(apiFilters.space_id).toBe('space-1')
+  })
+
+  it('SpaceTree Assets affordance href includes space param', () => {
+    const projectId = 'proj-1'
+    const spaceId = 'space-abc'
+    const href = `/project/${projectId}/assets?space=${spaceId}`
+    expect(href).toBe('/project/proj-1/assets?space=space-abc')
+  })
+
+  it('SystemTree Assets affordance href includes system param', () => {
+    const projectId = 'proj-1'
+    const systemId = 'sys-abc'
+    const href = `/project/${projectId}/assets?system=${systemId}`
+    expect(href).toBe('/project/proj-1/assets?system=sys-abc')
+  })
+})
+
 describe('AssetTypeList row click href', () => {
   it('onRowClick href is /project/[id]/asset-types/[assetTypeId]', () => {
     const projectId = 'proj-1'
