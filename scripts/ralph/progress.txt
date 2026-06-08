@@ -217,6 +217,19 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - WBtn onClick prop is valid; use variant="outline" tone="primary" size="sm" for secondary actions
 ---
 
+## 2026-06-08 - US-016
+- Extended AssetType detail page (asset-types/[assetTypeId]/page.tsx) with derived Phase column in "Live assets" section
+- Added `listInstances(projectId)` call in parallel with getAssetType + listAssets; grouped by asset_id in a Map
+- Added PHASE_LABEL map (pre-install/L2/L3/L4/L5 → human labels) and derivePhase() call per asset row
+- Live assets table now shows: Tag (flex:1), Status pill, derived Phase (right-aligned, 90px min-width)
+- Count header, clickable rows (navigate to asset detail), WEmpty "No live assets yet" — all already present from US-015 work
+- Files changed: asset-types/[assetTypeId]/page.tsx
+- TypeScript typecheck: PASS
+- **Learnings for future iterations:**
+  - Live assets section was partially implemented in US-015; US-016 added the missing Phase column
+  - Pattern: listInstances(projectId) → group by asset_id Map → derivePhase(map.get(assetId) ?? []) per row
+---
+
 ## 2026-06-08 - US-014
 - Created useAssetTypeTemplateBundle.ts in commissioning_execution/ with: fetchBundledTemplates, performLink, performUnlink pure async functions + useAssetTypeTemplateBundle() React hook
 - Hook signature: (projectId, assetTypeId) returning { templates, link(templateId), unlink(templateId), loading, error }
