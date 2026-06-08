@@ -1,3 +1,19 @@
+## 2026-06-08 - US-017
+- Created L2InstanceRuntime.tsx in commissioning_execution/ with: performRecordResponse, performSign, deriveProgress pure functions + useL2InstanceRuntime() React hook
+- Hook signature: (projectId, instanceId) returning { items, progress, recordResponse(itemId, response), sign(signerId), isLocked, instance, loading, error }
+- recordResponse(): optimistically updates local item state, calls updateInstanceStatus to persist (pending/in_progress/complete); rolls back on error; throws LockError if locked
+- sign(): records Signature { signerId, signedAt }, flips isLocked to true, calls updateInstanceStatus('complete'); rolls back isLocked on error; idempotent if already locked
+- progress: derived value { complete, fail, na, remaining, total } via deriveProgress() pure function
+- Added getInstance() to api.ts (was missing)
+- Added 12 unit tests covering: deriveProgress zero/pass/fail/na, recordResponse persists/rolls-back/locks/completes/multi-response, performSign records/idempotent/rolls-back
+- Files changed: L2InstanceRuntime.tsx (new), L2InstanceRuntime.test.ts (new), api.ts (added getInstance)
+- TypeScript typecheck: PASS; Tests: 12 new passed (225 total, 4 pre-existing dashboard failures)
+- **Learnings for future iterations:**
+  - No backend item-response or signature endpoints exist; runtime uses updateInstanceStatus for status sync, item responses stored in local React state
+  - Template steps are unknown[] on Instance — runtime builds items from steps array at init; US-018 will need to load the template to get step labels
+  - LockError extends Error with name='LockError' — callers can instanceof-check to show inline error message
+---
+
 ## Codebase Patterns
 - Asset.nameplate_data is a JSONB blob; design/submittals/install dates stored as design_at/submittals_at/install_at keys there
 - derivePhases() wraps the existing derivePhase() — keep both exports to not break call sites
