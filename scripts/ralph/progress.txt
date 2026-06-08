@@ -1,195 +1,22 @@
+## Codebase Patterns
+- Asset.nameplate_data is a JSONB blob; design/submittals/install dates stored as design_at/submittals_at/install_at keys there
+- derivePhases() wraps the existing derivePhase() — keep both exports to not break call sites
+- TestProcedureInstance levels: L1=Factory Witness, L2=Pre-functional (Checklist), L3=Start-Up, L4=FPT, L5=IST
+- Run typecheck with `npm run type-check`, tests with `npm test -- --run`
+
 # Ralph Progress Log
-Started: Sun May 31 21:38:17 CDT 2026
+Started: Sun Jun  7 20:12:50 CDT 2026
 ---
 
-## US-001 — Kit foundation — replace fk-* with wk-* primitives + Geist fonts
-Status: COMPLETE
-Commit: feat: US-001 - Kit foundation — replace fk-* with wk-* primitives + Geist fonts
-
-- Rewrote frontend/src/lib/frontend-kit/styles.css with --ui-* CSS variables (light defaults, dark theme, accent overrides)
-- Rewrote frontend/src/lib/frontend-kit/index.tsx with all wk-* components: WBox, WFrame, WH, WT, WLabel, WPill, WBtn, WSectionLabel, WLines, WNote, WLiveDot, WAI, WBrandMark, WBrandHeading, WBar, WConsole, WStamp
-- Updated frontend/src/app/layout.tsx to load Geist + Geist_Mono via next/font/google
-- Updated frontend/src/app/globals.css to wire --font-geist-sans/-mono CSS variables
-- Added backward-compat prop support so existing asset pages continued to compile
-- TypeScript typecheck: PASS; Tests: PASS (4 pre-existing failures unrelated to kit)
-
-## US-002 — Theme + accent provider (light/dark, azure/cobalt/copper/emerald) backed by localStorage
-Status: COMPLETE
-Commit: feat: US-002 - Theme + accent provider (light/dark, azure/cobalt/copper/emerald) backed by localStorage
-
-- Created frontend/src/lib/theme/ThemeProvider.tsx with ThemeContext, useTheme hook, ThemeProvider component
-- Persists theme/accent to localStorage keys cxp.theme and cxp.accent; defaults light/azure
-- Sets data-theme and data-accent on documentElement on mount and on change
-- Added inline pre-hydration script in layout.tsx <head> to avoid flash of wrong theme
-- styles.css already had [data-theme="dark"] and [data-accent="*"] blocks from US-001
-- Wrapped app/layout.tsx body with ThemeProvider
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-003 — App shell — left rail + top bar + user menu
-Status: COMPLETE
-Commit: feat: US-003 - App shell — left rail + top bar + user menu
-
-- Rewrote frontend/src/app/(app)/layout.tsx with new wk-* styled shell (inline styles with --ui-* tokens)
-- Left rail: Assets, Checklists, Asset Types, Spaces, Systems as active nav items; Issues, Drawings, Reports as ghost/disabled items
-- Active rail item highlighted with --ui-primary-soft background + left border indicator
-- Top bar: shows project name + entityLabel breadcrumb; top-right user-menu dropdown
-- User menu: Organization, Projects, Team (when in project), Theme toggle (light/dark via useTheme), Accent picker (4 swatches), Sign out
-- Integrated useTheme hook from US-002 ThemeProvider; removed old inline theme state management
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-004 — Design-preview mock fixtures for backendless Asset Detail tabs
-Status: COMPLETE
-Commit: feat: US-004 - Design-preview mock fixtures for backendless Asset Detail tabs
-
-- Created frontend/src/contexts/asset_registry/_design_preview/issues.json (5 mock issues)
-- Created files.json (6 mock files), rfis.json (4 mock RFIs), history.json (12 audit log entries)
-- Created index.ts barrel with typed interfaces (PreviewIssue, PreviewFile, PreviewRFI, PreviewHistoryEntry) and loader functions
-- Top-of-file comment: DESIGN PREVIEW — mocked; delete when backend ships
-- TypeScript typecheck: PASS
-
-## US-005 — Asset Register page — eq-register variant on wk-* kit
-Status: COMPLETE
-Commit: feat: US-005 - Asset Register page — eq-register variant on wk-* kit
-
-- Rewrote frontend/src/app/(app)/project/[id]/assets/page.tsx from equipment-register.jsx using wk-* primitives
-- Left sidebar: type-faceted filter with asset type groups, active/All state highlighting
-- Lifecycle filter chips: Active/Retired/Decommissioned backed by useUrlFilters URL state
-- Table rows link to /project/[id]/assets/[assetId], hover highlight
-- Removed AI command-bar per PRD directive
-- Kept useUrlFilters, CreateAssetModal, derivePhase, all backend API wiring
-- Created assets/page.test.ts with 5 tests covering buildSpacePath and API call contracts
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures + 5 new passing)
-
-## US-006 — Asset Detail shell — 9-tab left rail at /project/[id]/assets/[assetId]
-Status: COMPLETE
-Commit: feat: US-006 - Asset Detail shell — 9-tab left rail
-
-- Deleted old page.tsx, page.test.ts, edit.test.ts; rewrote page.tsx from asset-detail.jsx (nav=rail)
-- Left section rail: 9 tabs in order (Overview/Devices/Checklists/Tests/Issues/Files/RFIs/History/Linked)
-- Active tab tracked in URL hash (#overview, etc.)
-- Header strip: WStamp row, WH title, lifecycle pill, 4-cell KPI strip (cx%, sub-assets, instances, phase)
-- Edit button (WBtn) + overflow menu (Retire/Decommission/Delete) preserved
-- Issues/Files/RFIs/History tabs show [design preview] badge
-- Each tab body: WBox placeholder "{Label} · coming in next slice"
-- Added style prop to WSkeletonProps in frontend-kit/index.tsx
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-007 — Asset Detail Overview tab (real API, no AI summary card)
-Status: COMPLETE
-Commit: feat: US-007 - Asset Detail Overview tab (real API, no AI summary card)
-
-- Created contexts/asset_registry/AssetOverview.tsx component with full layout from asset-panels-a.jsx
-- PhaseTracker (existing component), nameplate & spec card, schedule & milestones, responsible parties, submittals, turnover readiness
-- AI summary WBox removed entirely (not rendered)
-- Added milestones.json, parties.json, submittals.json design-preview fixtures
-- Updated _design_preview/index.ts barrel with PreviewMilestone, PreviewParty, PreviewSubmittal types + loaders
-- Updated page.tsx to load listSpaces, pass spaceMap; render AssetOverview for #overview tab
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-008 — Asset Detail Devices tab (real API, parent/child tree)
-Status: COMPLETE
-Commit: feat: US-008 - Asset Detail Devices tab (real API, parent/child tree)
-
-- Created contexts/asset_registry/AssetDevices.tsx
-- Fetches GET /assets?parent_asset_id=:assetId, resolves type names from listAssetTypes
-- Each child row links to /project/[id]/assets/[child.id]
-- Empty state: "No sub-assets registered"
-- No AI affordances
-- Wired into page.tsx for #devices tab
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-009 — Asset Detail Checklists tab (real API, L2 instances)
-Status: COMPLETE
-Commit: feat: US-009 + US-010 - Asset Detail Checklists and Tests tabs (real API)
-
-- Created contexts/asset_registry/AssetChecklists.tsx
-- Fetches listInstances(projectId, { asset_id }) filtered to level === 'L2'
-- Resolves template names from listTemplates; shows status pill, created date
-- Empty state: "No checklists assigned"
-- No AI affordances
-- Wired into page.tsx for #checklists tab
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-010 — Asset Detail Tests tab (real API, L3/L4/L5 instances)
-Status: COMPLETE
-Commit: feat: US-009 + US-010 - Asset Detail Checklists and Tests tabs (real API)
-
-- Created contexts/asset_registry/AssetTests.tsx
-- Fetches listInstances(projectId, { asset_id }) filtered to levels [L3, L4, L5]
-- Resolves template names from listTemplates; shows WStamp level, status pill, created date
-- Empty state: "No tests scheduled"
-- No AI affordances
-- Wired into page.tsx for #tests tab
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-011 — Asset Detail Issues + Files tabs (design preview, mock data)
-Status: COMPLETE
-Commit: feat: US-011 - Asset Detail Issues + Files tabs (design preview, mock data)
-
-- Created contexts/asset_registry/AssetIssues.tsx — loads _design_preview/issues.json; grid with ID, title, severity pill, status pill, opened date, owner avatar
-- Created contexts/asset_registry/AssetFiles.tsx — loads _design_preview/files.json; grid with name, kind pill, size, uploaded date
-- Both components show sticky [design preview] badge at top
-- No AI affordances
-- Wired into page.tsx for #issues and #files tabs
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-012 — Asset Detail RFIs + History tabs (design preview, mock data)
-Status: COMPLETE
-Commit: feat: US-012 - Asset Detail RFIs + History tabs (design preview, mock data)
-
-- Created contexts/asset_registry/AssetRFIs.tsx — loads _design_preview/rfis.json; grid with number, subject, status pill, opened, due
-- Created contexts/asset_registry/AssetHistory.tsx — loads _design_preview/history.json; timeline rows with actor avatar, action, target, timestamp
-- Both components show sticky [design preview] badge at top
-- No AI affordances
-- Wired into page.tsx for #rfis and #history tabs
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-013 — Asset Detail Linked tab (real API, systems membership)
-Status: COMPLETE
-Commit: feat: US-013 - Asset Detail Linked tab (real API, systems membership)
-
-- Created contexts/asset_registry/AssetLinked.tsx
-- Extended listSystems() in api.ts to accept asset_id filter option
-- Fetches GET /systems?asset_id=:assetId; each row links to /project/[id]/systems/[system.id]
-- Empty state: "Not a member of any system"
-- No drawings subsection (no backend)
-- Wired into page.tsx for #linked tab
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-## US-014 — Checklist Template library page (cl-templates variant)
-Status: COMPLETE
-Commit: feat: US-014 - Checklist Template library page (cl-templates variant, wk-* kit)
-
-- Rewrote frontend/src/app/(app)/project/[id]/test-procedure-templates/page.tsx
-- Level filter chips (All/L1-L5) call listTemplates with level filter
-- Table rows: WStamp level, name, step count, description; click → template detail
-- Empty state per active filter
-- No AI affordances
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing failures)
-
-
-## US-016 — Setup pages reskin — Spaces list + detail
-Status: COMPLETE
-Commit: feat: US-016 + US-017 - Setup pages reskin — Spaces + Systems list + detail
-
-- Rewrote spaces/page.tsx using wk-* (WBox, WFrame, WH, WT, WBtn, WPill, WSectionLabel, WSkeleton, WEmpty)
-- Tree-building with depth-based ordinal-sorted indentation preserved
-- Add space form with parent selection, inline CRUD, CSS variable inline styles
-- Rewrote spaces/[spaceId]/page.tsx with parent/child space display
-
-## US-017 — Setup pages reskin — Systems list + detail
-Status: COMPLETE
-Commit: feat: US-016 + US-017 - Setup pages reskin — Spaces + Systems list + detail
-
-- Rewrote systems/page.tsx using wk-* primitives with tree indentation
-- Add system form with parent selection
-- Rewrote systems/[systemId]/page.tsx with child systems + member assets lists
-
-## US-018 — Cleanup — purge old fk-* references, dead files, smoke-verify whole app
-Status: COMPLETE
-Commit: feat: US-018 - Cleanup — purge old asset UI, complete test coverage, smoke verify
-
-- Confirmed zero fk-* references in frontend/src/**/*.{ts,tsx,css} (rg returns no matches)
-- Deleted frontend/src/app/(app)/project/[id]/equipment/page.tsx (redundant with rebuilt assets page)
-- Updated /frontend-kit-preview page with theme/accent toggles (light/dark + 4 swatch accent picker wired to useTheme)
-- TypeScript typecheck: PASS; Tests: PASS (same 4 pre-existing dashboard.test.ts failures unrelated to this PRD)
+## 2026-06-08 - US-001
+- Implemented derivePhases(asset, instances) in derivePhase.ts returning 6-phase lifecycle array
+- Pre-install phases (Design/Submittals/Install) derive from nameplate_data.design_at/submittals_at/install_at
+- Post-install phases (Pre-functional/Functional/Operations) derived from L2/L3/L4-L5 instance statuses
+- Added 6 new unit tests covering: no instances, mid-L2, L3 active, fully L5-complete, unknown metadata fallbacks, metadata dates surfacing
+- Existing derivePhase export unchanged; all 10 existing tests still pass
+- Files changed: derivePhase.ts, derivePhase.test.ts
+- TypeScript typecheck: PASS; Tests: 16 passed (16)
+- **Learnings for future iterations:**
+  - Asset has no dedicated phase-date columns; use nameplate_data JSONB for custom metadata
+  - npm run type-check (not typecheck) is the correct script name
+---
