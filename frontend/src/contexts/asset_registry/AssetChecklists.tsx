@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useCallback, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   listInstances,
   listTemplates,
@@ -9,13 +10,11 @@ import {
 } from '@/contexts/commissioning_execution/api'
 import {
   WT,
-  WH,
   WPill,
   WSectionLabel,
   WSkeleton,
   WEmpty,
   WBox,
-  WAvatar,
 } from '@/lib/frontend-kit'
 
 const STATUS_TONE: Record<string, 'ok' | 'warn' | 'ink' | 'primary'> = {
@@ -24,23 +23,40 @@ const STATUS_TONE: Record<string, 'ok' | 'warn' | 'ink' | 'primary'> = {
   pending: 'ink',
 }
 
+const STATUS_LABEL: Record<string, string> = {
+  complete: 'Complete',
+  in_progress: 'In progress',
+  pending: 'Pending',
+}
+
+function relativeTime(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime()
+  const minutes = Math.floor(diff / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  const days = Math.floor(hours / 24)
+  return `${days}d ago`
+}
+
 interface Props {
   projectId: string
   assetId: string
 }
 
 export function AssetChecklists({ projectId, assetId }: Props) {
+  const router = useRouter()
   const [instances, setInstances] = useState<Instance[]>([])
   const [templateMap, setTemplateMap] = useState(new Map<string, Template>())
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
-    const [allInstances, templates] = await Promise.all([
-      listInstances(projectId, { asset_id: assetId }),
-      listTemplates(projectId),
+    const [l2Instances, templates] = await Promise.all([
+      listInstances(projectId, { asset_id: assetId, level: 'L2' }),
+      listTemplates(projectId, { level: 'L2' }),
     ])
-    const l2 = allInstances.filter(i => i.level === 'L2')
-    setInstances(l2)
+    setInstances(l2Instances)
     setTemplateMap(new Map(templates.map(t => [t.id, t])))
     setLoading(false)
   }, [projectId, assetId])
@@ -51,58 +67,72 @@ export function AssetChecklists({ projectId, assetId }: Props) {
     <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 18, background: 'var(--ui-bg)' }}>
       <div style={{ marginBottom: 12 }}>
         <WSectionLabel tone="primary">
-          {loading ? 'Checklists' : `${instances.length} pre-functional checklist${instances.length !== 1 ? 's' : ''}`}
+          {loading ? 'Checklists' : `${instances.length} checklist${instances.length !== 1 ? 's' : ''}`}
         </WSectionLabel>
-        <WH size={18} style={{ marginTop: 6 }}>L2 Pre-functional Checklists</WH>
       </div>
 
       {loading ? (
         <WBox style={{ padding: 0, overflow: 'hidden' }}>
           {[...Array(4)].map((_, i) => (
             <div key={i} style={{ padding: '10px 14px', borderBottom: '1px solid var(--ui-line)', display: 'flex', gap: 16 }}>
-              <WSkeleton width={180} />
+              <WSkeleton width={200} />
+              <WSkeleton width={90} />
+              <WSkeleton width={60} />
               <WSkeleton width={80} />
-              <WSkeleton width={100} />
             </div>
           ))}
         </WBox>
       ) : instances.length === 0 ? (
         <WEmpty
-          title="No checklists assigned"
-          subtitle="L2 pre-functional checklists will appear here once assigned to this asset."
+          title="No checklists yet"
+          subtitle="Pre-functional checklists targeting this asset will appear here."
         />
       ) : (
         <WBox style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1.4fr 120px 110px 60px',
+            gridTemplateColumns: '1.6fr 120px 80px 140px',
             padding: '8px 14px',
             borderBottom: '1px solid var(--ui-line)',
             background: 'var(--ui-panel-2)',
           }}>
-            {['Template', 'Status', 'Created', 'Who'].map(h => (
+            {['Checklist', 'Status', 'Items', 'Last edit'].map(h => (
               <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
             ))}
           </div>
           {instances.map((inst, i) => {
             const tmpl = templateMap.get(inst.template_id)
             const tone = STATUS_TONE[inst.status] ?? 'ink'
+            const statusLabel = STATUS_LABEL[inst.status] ?? inst.status
+            const totalSteps = Array.isArray(tmpl?.steps) ? tmpl.steps.length : null
+            const completionRatio = totalSteps !== null
+              ? inst.status === 'complete'
+                ? `${totalSteps} / ${totalSteps}`
+                : inst.status === 'in_progress'
+                  ? `— / ${totalSteps}`
+                  : `0 / ${totalSteps}`
+              : '—'
             return (
               <div
                 key={inst.id}
                 data-testid="checklist-row"
+                onClick={() => router.push(`/project/${projectId}/test-procedure-instances/${inst.id}/run`)}
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: '1.4fr 120px 110px 60px',
+                  gridTemplateColumns: '1.6fr 120px 80px 140px',
                   padding: '9px 14px',
                   borderBottom: i < instances.length - 1 ? '1px solid var(--ui-line)' : 'none',
                   alignItems: 'center',
+                  cursor: 'pointer',
+                  background: 'transparent',
                 }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
               >
                 <WT size={13} weight={500}>{tmpl?.name ?? inst.template_id}</WT>
-                <WPill tone={tone} filled size="sm">{inst.status}</WPill>
-                <WT size={11.5} color="ink-soft">{new Date(inst.created_at).toLocaleDateString()}</WT>
-                <WT size={11} mono color="ink-faint">—</WT>
+                <WPill tone={tone} filled size="sm">{statusLabel}</WPill>
+                <WT size={11.5} color="ink-soft">{completionRatio}</WT>
+                <WT size={11.5} color="ink-soft">{relativeTime(inst.created_at)}</WT>
               </div>
             )
           })}
