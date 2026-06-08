@@ -3,6 +3,8 @@
 - derivePhases() wraps the existing derivePhase() — keep both exports to not break call sites
 - TestProcedureInstance levels: L1=Factory Witness, L2=Pre-functional (Checklist), L3=Start-Up, L4=FPT, L5=IST
 - Run typecheck with `npm run type-check`, tests with `npm test -- --run`
+- Asset fields: manufacturer, model, serial, vendor_name (no manufacturer_name/model_name)
+- Adding new filter key: update FilterKey union + FILTER_KEYS array + AssetFilters interface in useUrlFilters.ts
 
 # Ralph Progress Log
 Started: Sun Jun  7 20:12:50 CDT 2026
@@ -132,4 +134,21 @@ Started: Sun Jun  7 20:12:50 CDT 2026
 - **Learnings for future iterations:**
   - These panels were each ~90 lines of mock-data rendering; NotYetWiredEmptyState collapses them to 3 lines each
   - _design_preview imports are now fully cleared from all four panels
+---
+
+## 2026-06-08 - US-010
+- Added "Saved views" section to filter rail in assets/page.tsx: All assets, Asset register, In commissioning, Blocked
+- Added `view` filter key to useUrlFilters.ts (FilterKey union + AssetFilters interface + FILTER_KEYS array)
+- Saved views use `applyPreset()` from US-009; active view detected via `activePresetId(SAVED_VIEWS)`
+- `applyViewFilter()` handles in-memory per-view logic: asset-register requires active+tag+manufacturer/model, in-commissioning/blocked filter for active
+- Page title dynamically shows preset label (or type name when type filter active)
+- Removed LIFECYCLE_FILTERS pill bar (superseded by saved views rail)
+- Deleted frontend-design/screens/equipment.jsx and equipment-register.jsx
+- No occurrence of "Equipment" as a noun anywhere in /project/[id]/assets
+- Files changed: useUrlFilters.ts, assets/page.tsx (rewrite), deleted equipment.jsx, equipment-register.jsx
+- TypeScript typecheck: PASS; Tests: 4 pre-existing failures unrelated to this story
+- **Learnings for future iterations:**
+  - Asset type has `manufacturer` and `model` fields (not manufacturer_name/model_name)
+  - Adding a new filter key requires updating FilterKey union, FILTER_KEYS array, and AssetFilters interface in useUrlFilters.ts
+  - Saved views panel goes above the type-filter panel in the sidebar; separated by a borderTop divider
 ---
