@@ -14,6 +14,24 @@
   - LockError extends Error with name='LockError' — callers can instanceof-check to show inline error message
 ---
 
+## 2026-06-08 - US-018
+- Created new route frontend/src/app/(app)/project/[id]/test-procedure-instances/[instanceId]/run/page.tsx
+- Layout mirrors checklist-config.jsx: doc header (form/rev/tpl stamps, template name · asset tag, in-progress pill, progress counter, last-edit), config rail left (progress breakdown + item jump-nav), sheet right
+- Doc header: WStamp for form/level/tpl stamps; WLiveDot status pill; progress counter (N pass · N fail · N N/A · N left · %)
+- Config rail: WBar progress bar, pass/fail/na/remaining breakdown, item jump-nav list with response dot indicators
+- Sheet: column header row + ItemRow per item (Pass/Fail/N/A radio-style buttons + notes textarea, fail row highlighted warn-soft)
+- Sign & lock button in header; disabled until all remaining=0 and userId available; calls sign(userId) from useL2InstanceRuntime
+- Loads template via getTemplate() in parallel with instance (to get template name for header)
+- ItemRow handles LockError inline ("This checklist is locked")
+- Files changed: page.tsx (new)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - The route is /project/[id]/test-procedure-instances/[instanceId]/run — Next.js nested dynamic segments
+  - useL2InstanceRuntime needs the template loaded separately (getTemplate) for the template name display
+  - ItemRow is a sub-component — toggle behavior (clicking active response clears it back to null)
+  - US-019 wires the actual sign() call with UI confirmation; for US-018 the button just calls sign() directly
+---
+
 ## Codebase Patterns
 - Asset.nameplate_data is a JSONB blob; design/submittals/install dates stored as design_at/submittals_at/install_at keys there
 - derivePhases() wraps the existing derivePhase() — keep both exports to not break call sites
