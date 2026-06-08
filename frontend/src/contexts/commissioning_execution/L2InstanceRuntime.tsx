@@ -38,6 +38,7 @@ export interface L2InstanceRuntimeResult {
   recordResponse: (itemId: string, response: ItemResponse) => Promise<void>
   sign: (signerId: string) => Promise<void>
   isLocked: boolean
+  signature: Signature | null
   instance: Instance | null
   loading: boolean
   error: Error | null
@@ -192,6 +193,7 @@ export function useL2InstanceRuntime(
     recordResponse,
     sign,
     isLocked,
+    signature,
     instance,
     loading,
     error,

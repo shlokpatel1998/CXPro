@@ -33,6 +33,10 @@ function formatRelativeTime(dateStr: string): string {
   return `${Math.floor(hrs / 24)}d ago`
 }
 
+function formatDate(isoStr: string): string {
+  return new Date(isoStr).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
 function ItemRow({
   item,
   index,
@@ -159,15 +163,22 @@ function RunPageContent() {
   const instanceId = params.instanceId as string
 
   const [userId, setUserId] = useState<string | null>(null)
+  const [userName, setUserName] = useState<string | null>(null)
   const [template, setTemplate] = useState<Template | null>(null)
   const [templateLoading, setTemplateLoading] = useState(true)
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
+  const [signError, setSignError] = useState<string | null>(null)
+  const [signing, setSigning] = useState(false)
 
-  const { items, progress, recordResponse, sign, isLocked, instance, loading, error } =
+  const { items, progress, recordResponse, sign, isLocked, signature, instance, loading, error } =
     useL2InstanceRuntime(projectId, instanceId)
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null))
+    supabase.auth.getUser().then(({ data }) => {
+      setUserId(data.user?.id ?? null)
+      const meta = data.user?.user_metadata
+      setUserName(meta?.full_name ?? data.user?.email ?? null)
+    })
   }, [])
 
   useEffect(() => {
@@ -179,6 +190,19 @@ function RunPageContent() {
   }, [projectId, instance?.template_id])
 
   const pct = progress.total > 0 ? Math.round(((progress.complete + progress.fail + progress.na) / progress.total) * 100) : 0
+
+  async function handleSign() {
+    if (!userId) return
+    setSignError(null)
+    setSigning(true)
+    try {
+      await sign(userId)
+    } catch (err) {
+      setSignError(err instanceof Error ? err.message : 'Failed to sign — try again')
+    } finally {
+      setSigning(false)
+    }
+  }
 
   if (loading || templateLoading) {
     return (
@@ -210,6 +234,24 @@ function RunPageContent() {
 
   return (
     <WFrame style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--ui-bg)' }}>
+      {/* Locked banner */}
+      {isLocked && signature && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '10px 24px',
+          background: 'var(--ui-ink-soft)',
+          color: '#fff',
+          flexShrink: 0,
+        }}>
+          <span style={{ fontSize: 16 }}>🔒</span>
+          <WT size={13} style={{ color: '#fff', fontWeight: 600 }}>
+            Locked by {signature.signerId === userId && userName ? userName : signature.signerId} on {formatDate(signature.signedAt)}
+          </WT>
+        </div>
+      )}
+
       {/* Doc header */}
       <div style={{ padding: '14px 24px', borderBottom: '1px solid var(--ui-line)', background: 'var(--ui-panel)', flexShrink: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
@@ -241,6 +283,9 @@ function RunPageContent() {
                 </>
               )}
             </div>
+            {signError && (
+              <WT size={11} color="warn" style={{ marginTop: 4 }}>{signError}</WT>
+            )}
           </div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <WBar value={pct} style={{ width: 80, height: 6 }} />
@@ -248,12 +293,10 @@ function RunPageContent() {
               <WBtn
                 tone="primary"
                 size="sm"
-                onClick={async () => {
-                  if (userId) await sign(userId)
-                }}
-                disabled={!userId || progress.remaining > 0}
+                onClick={handleSign}
+                disabled={!userId || progress.remaining > 0 || signing}
               >
-                ✓ sign &amp; lock
+                🔒 Sign &amp; lock
               </WBtn>
             )}
           </div>
