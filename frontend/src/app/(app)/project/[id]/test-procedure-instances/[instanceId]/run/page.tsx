@@ -13,7 +13,6 @@ import {
   WFrame,
   WH,
   WT,
-  WPill,
   WBtn,
   WLiveDot,
   WSectionLabel,
@@ -35,6 +34,18 @@ function formatRelativeTime(dateStr: string): string {
 
 function formatDate(isoStr: string): string {
   return new Date(isoStr).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    setIsMobile(mq.matches)
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
+  return isMobile
 }
 
 function ItemRow({
@@ -156,6 +167,272 @@ function ItemRow({
   )
 }
 
+function MobileResponseBtn({
+  label,
+  active,
+  tone,
+  disabled,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  tone: 'ok' | 'warn' | 'ink'
+  disabled: boolean
+  onClick: () => void
+}) {
+  const colorMap = { ok: 'var(--ui-ok)', warn: 'var(--ui-warn)', ink: 'var(--ui-ink-soft)' }
+  const color = colorMap[tone]
+  return (
+    <button
+      disabled={disabled}
+      onClick={onClick}
+      style={{
+        flex: 1,
+        minHeight: 56,
+        borderRadius: 10,
+        border: `2px solid ${active ? color : 'var(--ui-line-strong)'}`,
+        background: active ? color : 'transparent',
+        color: active ? '#fff' : color,
+        fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+        fontSize: 15,
+        fontWeight: 700,
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.45 : 1,
+        transition: 'background 120ms ease, border-color 120ms ease',
+      }}
+    >{label}</button>
+  )
+}
+
+function MobileChrome({
+  items,
+  progress,
+  recordResponse,
+  sign,
+  isLocked,
+  signature,
+  userId,
+  userName,
+  templateName,
+  assetTag,
+  onBack,
+}: {
+  items: RuntimeItem[]
+  progress: { complete: number; fail: number; na: number; remaining: number; total: number }
+  recordResponse: (itemId: string, response: ItemResponse) => Promise<void>
+  sign: (signerId: string) => Promise<void>
+  isLocked: boolean
+  signature: { signerId: string; signedAt: string } | null
+  userId: string | null
+  userName: string | null
+  templateName: string
+  assetTag: string
+  onBack: () => void
+}) {
+  const [currentIdx, setCurrentIdx] = useState(0)
+  const [localErr, setLocalErr] = useState<string | null>(null)
+  const [showSummary, setShowSummary] = useState(false)
+  const [signError, setSignError] = useState<string | null>(null)
+  const [signing, setSigning] = useState(false)
+
+  const pct = progress.total > 0 ? Math.round(((progress.complete + progress.fail + progress.na) / progress.total) * 100) : 0
+  const item = items[currentIdx] ?? null
+  const isLast = currentIdx >= items.length - 1
+
+  async function handleResponse(r: ItemResponse) {
+    if (!item) return
+    setLocalErr(null)
+    try {
+      await recordResponse(item.id, r)
+    } catch (err) {
+      if (err instanceof Error && err.name === 'LockError') {
+        setLocalErr('This checklist is locked')
+      } else {
+        setLocalErr('Failed to save — try again')
+      }
+    }
+  }
+
+  async function handleSign() {
+    if (!userId) return
+    setSignError(null)
+    setSigning(true)
+    try {
+      await sign(userId)
+    } catch (err) {
+      setSignError(err instanceof Error ? err.message : 'Failed to sign — try again')
+    } finally {
+      setSigning(false)
+    }
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--ui-bg)' }}>
+      {/* Locked banner */}
+      {isLocked && signature && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 8,
+          padding: '10px 16px',
+          background: 'var(--ui-ink-soft)', color: '#fff', flexShrink: 0,
+        }}>
+          <span style={{ fontSize: 14 }}>🔒</span>
+          <WT size={12} style={{ color: '#fff', fontWeight: 600 }}>
+            Locked by {signature.signerId === userId && userName ? userName : signature.signerId} on {formatDate(signature.signedAt)}
+          </WT>
+        </div>
+      )}
+
+      {/* Sticky progress bar */}
+      <div style={{
+        position: 'sticky', top: 0, zIndex: 10,
+        padding: '10px 16px 8px',
+        background: 'var(--ui-panel)',
+        borderBottom: '1px solid var(--ui-line)',
+        flexShrink: 0,
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+          <WT size={12} weight={600}>{templateName}</WT>
+          <WT size={11} color="ink-soft">{assetTag}</WT>
+        </div>
+        <WBar value={pct} style={{ height: 6 }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+          <WT size={10.5} mono color="ink-faint">{pct}% complete</WT>
+          <WT size={10.5} mono color="ink-soft">{progress.complete + progress.fail + progress.na} / {progress.total}</WT>
+        </div>
+      </div>
+
+      {showSummary ? (
+        /* Summary / sign view */
+        <div style={{ flex: 1, overflowY: 'auto', padding: 16 }}>
+          <WH size={18} weight={600} style={{ marginBottom: 12 }}>Summary</WH>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 20 }}>
+            {([
+              ['Pass', progress.complete, 'ok'],
+              ['Fail', progress.fail, 'warn'],
+              ['N/A', progress.na, 'ink-soft'],
+              ['Remaining', progress.remaining, 'ink-faint'],
+            ] as [string, number, string][]).map(([label, count, tone]) => (
+              <div key={label} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <WT size={14} color={tone as 'ok' | 'warn' | 'ink-soft' | 'ink-faint'}>{label}</WT>
+                <WT size={14} mono color={tone as 'ok' | 'warn' | 'ink-soft' | 'ink-faint'}>{count}</WT>
+              </div>
+            ))}
+          </div>
+          {signError && <WT size={12} color="warn" style={{ marginBottom: 8 }}>{signError}</WT>}
+          {!isLocked && (
+            <button
+              disabled={!userId || progress.remaining > 0 || signing}
+              onClick={handleSign}
+              style={{
+                width: '100%', minHeight: 56, borderRadius: 10,
+                background: !userId || progress.remaining > 0 || signing ? 'var(--ui-line-strong)' : 'var(--ui-primary)',
+                color: '#fff', border: 'none',
+                fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+                fontSize: 16, fontWeight: 700,
+                cursor: !userId || progress.remaining > 0 || signing ? 'not-allowed' : 'pointer',
+                opacity: !userId || progress.remaining > 0 || signing ? 0.5 : 1,
+              }}
+            >🔒 Sign &amp; Lock</button>
+          )}
+          <div style={{ marginTop: 16 }}>
+            <WBtn variant="ghost" tone="primary" size="sm" onClick={() => setShowSummary(false)}>← Back to items</WBtn>
+          </div>
+        </div>
+      ) : (
+        /* One-item-at-a-time view */
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 16, gap: 16 }}>
+          {item ? (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <WT size={11} mono color="ink-faint">Item {currentIdx + 1} of {items.length}</WT>
+              </div>
+
+              <WT size={16} weight={500} style={{ lineHeight: 1.4 }}>{item.label}</WT>
+
+              {localErr && <WT size={12} color="warn">{localErr}</WT>}
+
+              {/* Large Pass/Fail/N/A buttons */}
+              <div style={{ display: 'flex', gap: 10 }}>
+                <MobileResponseBtn
+                  label="Pass ✓"
+                  active={item.response === 'pass'}
+                  tone="ok"
+                  disabled={isLocked}
+                  onClick={() => handleResponse(item.response === 'pass' ? null : 'pass')}
+                />
+                <MobileResponseBtn
+                  label="Fail ✕"
+                  active={item.response === 'fail'}
+                  tone="warn"
+                  disabled={isLocked}
+                  onClick={() => handleResponse(item.response === 'fail' ? null : 'fail')}
+                />
+                <MobileResponseBtn
+                  label="N/A"
+                  active={item.response === 'na'}
+                  tone="ink"
+                  disabled={isLocked}
+                  onClick={() => handleResponse(item.response === 'na' ? null : 'na')}
+                />
+              </div>
+
+              {/* Navigation */}
+              <div style={{ display: 'flex', gap: 10, marginTop: 'auto' }}>
+                <button
+                  disabled={currentIdx === 0}
+                  onClick={() => setCurrentIdx(i => i - 1)}
+                  style={{
+                    flex: 1, minHeight: 48, borderRadius: 10,
+                    border: '1px solid var(--ui-line-strong)',
+                    background: 'transparent',
+                    fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+                    fontSize: 14, fontWeight: 600,
+                    color: currentIdx === 0 ? 'var(--ui-ink-faint)' : 'var(--ui-ink)',
+                    cursor: currentIdx === 0 ? 'not-allowed' : 'pointer',
+                    opacity: currentIdx === 0 ? 0.4 : 1,
+                  }}
+                >← Prev</button>
+                {isLast ? (
+                  <button
+                    onClick={() => setShowSummary(true)}
+                    style={{
+                      flex: 1, minHeight: 48, borderRadius: 10,
+                      border: 'none',
+                      background: 'var(--ui-primary)',
+                      fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+                      fontSize: 14, fontWeight: 600, color: '#fff',
+                      cursor: 'pointer',
+                    }}
+                  >Review &amp; Sign →</button>
+                ) : (
+                  <button
+                    onClick={() => setCurrentIdx(i => i + 1)}
+                    style={{
+                      flex: 1, minHeight: 48, borderRadius: 10,
+                      border: 'none',
+                      background: 'var(--ui-primary)',
+                      fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+                      fontSize: 14, fontWeight: 600, color: '#fff',
+                      cursor: 'pointer',
+                    }}
+                  >Next →</button>
+                )}
+              </div>
+            </>
+          ) : (
+            <WEmpty title="No items" subtitle="This checklist template has no steps configured." />
+          )}
+        </div>
+      )}
+
+      {/* Back nav */}
+      <div style={{ padding: '8px 16px', borderTop: '1px solid var(--ui-line)', background: 'var(--ui-panel)', flexShrink: 0 }}>
+        <WBtn variant="ghost" tone="primary" size="sm" onClick={onBack}>← back</WBtn>
+      </div>
+    </div>
+  )
+}
+
 function RunPageContent() {
   const params = useParams()
   const router = useRouter()
@@ -169,6 +446,8 @@ function RunPageContent() {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
   const [signError, setSignError] = useState<string | null>(null)
   const [signing, setSigning] = useState(false)
+
+  const isMobile = useIsMobile()
 
   const { items, progress, recordResponse, sign, isLocked, signature, instance, loading, error } =
     useL2InstanceRuntime(projectId, instanceId)
@@ -231,6 +510,26 @@ function RunPageContent() {
   const assetTag = instance?.asset_id ? `Asset ${instance.asset_id.slice(0, 8)}` : '—'
   const statusLabel = isLocked ? 'locked' : instance?.status === 'in_progress' ? 'in progress' : instance?.status ?? 'pending'
   const statusTone = isLocked ? 'ink' : instance?.status === 'in_progress' ? 'primary' : 'ink'
+
+  if (isMobile) {
+    return (
+      <WFrame style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+        <MobileChrome
+          items={items}
+          progress={progress}
+          recordResponse={recordResponse}
+          sign={sign}
+          isLocked={isLocked}
+          signature={signature}
+          userId={userId}
+          userName={userName}
+          templateName={templateName}
+          assetTag={assetTag}
+          onBack={() => router.back()}
+        />
+      </WFrame>
+    )
+  }
 
   return (
     <WFrame style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--ui-bg)' }}>
