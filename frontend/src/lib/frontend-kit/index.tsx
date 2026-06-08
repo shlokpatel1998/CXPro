@@ -729,13 +729,85 @@ const PHASE_TO_CURRENT_STEP: Record<string, PhaseStep> = {
   'L5': 'IST',
 }
 
+interface FullPhaseItem {
+  name: string
+  status: 'done' | 'current' | 'upcoming'
+  date?: string
+}
+
 interface PhaseTrackerProps {
-  phase: string
+  phase?: string
+  phases?: FullPhaseItem[]
   className?: string
 }
 
-export function PhaseTracker({ phase, className = '' }: PhaseTrackerProps) {
-  const currentStep = PHASE_TO_CURRENT_STEP[phase] ?? 'Install'
+export function PhaseTracker({ phase, phases, className = '' }: PhaseTrackerProps) {
+  if (phases) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 0, overflowX: 'auto', padding: '4px 0 8px' }} className={className}>
+        {phases.map((p, idx) => {
+          const isDone = p.status === 'done'
+          const isCurrent = p.status === 'current'
+          const circleColor = isDone || isCurrent ? 'var(--ui-primary)' : 'var(--ui-line-strong)'
+          const labelColor = isCurrent ? 'var(--ui-primary)' : isDone ? 'var(--ui-ink)' : 'var(--ui-ink-faint)'
+          const labelWeight = isCurrent ? 700 : 500
+
+          return (
+            <div key={p.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', flex: 1, minWidth: 64 }}>
+              {idx > 0 && (
+                <div style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: '50%',
+                  width: '100%',
+                  height: 2,
+                  zIndex: 0,
+                  background: isDone || isCurrent ? 'var(--ui-primary)' : 'var(--ui-line)',
+                }} />
+              )}
+              <div style={{
+                width: 20,
+                height: 20,
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                position: 'relative',
+                zIndex: 1,
+                flexShrink: 0,
+                background: isDone ? 'var(--ui-primary)' : 'var(--ui-panel)',
+                border: `2px solid ${circleColor}`,
+              }}>
+                {isDone && <span style={{ fontSize: 10, color: '#fff', lineHeight: 1 }}>✓</span>}
+                {isCurrent && <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--ui-primary)', display: 'block' }} />}
+              </div>
+              <div style={{
+                fontSize: 9,
+                fontWeight: labelWeight,
+                letterSpacing: '0.04em',
+                textAlign: 'center',
+                marginTop: 4,
+                whiteSpace: 'nowrap',
+                color: labelColor,
+                fontFamily: 'Geist, ui-sans-serif, system-ui, sans-serif',
+              }}>{p.name}</div>
+              {p.date && (
+                <div style={{
+                  fontSize: 8,
+                  color: 'var(--ui-ink-faint)',
+                  fontFamily: 'Geist Mono, monospace',
+                  marginTop: 2,
+                  textAlign: 'center',
+                }}>{p.date}</div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  const currentStep = PHASE_TO_CURRENT_STEP[phase ?? 'pre-install'] ?? 'Install'
   const currentIdx = PHASE_STEPS.indexOf(currentStep)
 
   return (
