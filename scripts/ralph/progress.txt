@@ -34,3 +34,16 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - No @testing-library/react available — test React components via logic/import checks, not DOM rendering
   - Pre-existing failures exist in dashboard.test.ts (4 tests); not our problem
 ---
+
+## 2026-06-08 - US-003
+- Updated AssetOverview.tsx to use derivePhases() instead of derivePhase(), removing all mock data imports (_design_preview)
+- Extended kit PhaseTracker in index.tsx to accept optional `phases?: FullPhaseItem[]` prop for full-lifecycle rendering
+- KV grid now shows real Supabase fields: Tag, Type, Manufacturer, Model, Serial, Vendor, Space (from spaceMap), System (—, not yet wired), parent Asset (clickable link if present)
+- Missing fields render as em-dash, not placeholder text
+- Files changed: AssetOverview.tsx (rewrite), frontend-kit/index.tsx (PhaseTracker extension)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - Kit's PhaseTracker now has two modes: legacy `phase: string` and new `phases: FullPhaseItem[]` — use phases prop for full lifecycle
+  - Asset.space_id is looked up in spaceMap (passed from parent page); Systems not yet available on Asset detail
+  - Parent asset link uses relative URL `../assets/[id]` which works within the Next.js route structure
+---
