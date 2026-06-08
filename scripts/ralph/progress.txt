@@ -106,6 +106,20 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - listAssets supports parent_asset_id filter; filter out self after fetching to get true siblings
 ---
 
+## 2026-06-08 - US-009
+- Added SavedView interface { id, label, filters } exported from useUrlFilters.ts
+- Added applyPreset(preset) to UseUrlFiltersResult: clears all existing filter keys, then writes the preset's filters to URL (preserves non-filter params)
+- Added activePresetId(presets): compares current filters against each preset's filters; returns first matching id or null
+- Added filtersMatch() helper (module-private) for structural equality over FILTER_KEYS
+- Extended useUrlFilters.test.ts with 6 new cases: applyPreset writes preset, applyPreset clears all, activePresetId matches, no match returns null, all-assets preset detected, switching presets clears prior
+- All existing 13 tests still pass; 6 new tests pass; 4 pre-existing dashboard failures unrelated
+- Files changed: useUrlFilters.ts, useUrlFilters.test.ts
+- TypeScript typecheck: PASS; Tests: 6 new passed
+- **Learnings for future iterations:**
+  - activePresetId is a function in the returned object (takes presets array) — not a stored string — to avoid memoization complexity
+  - applyPreset clears all FILTER_KEYS first, then sets only the preset's defined filters; preserves unknown params
+---
+
 ## 2026-06-08 - US-008
 - Replaced all four mock-data panels with NotYetWiredEmptyState components
 - AssetIssues.tsx → NotYetWiredEmptyState entity="Issues" context="Issue & RFI Management"
