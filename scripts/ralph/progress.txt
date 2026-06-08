@@ -60,3 +60,20 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - listInstances(projectId) fetches all project instances; group by asset_id in memory for per-asset derivation
   - Instance type from commissioning_execution/api has asset_id (nullable), level, status — compatible with PhaseInstance
 ---
+
+## 2026-06-08 - US-005
+- Updated AssetChecklists.tsx to filter by asset_id=assetId AND level='L2' at the API level (not in memory)
+- Also fetches templates filtered to level='L2' for efficiency
+- Rows show: Checklist name, Status pill (with human label), completion ratio (derived from template steps + instance status), relative time from created_at
+- Each row links to /project/[id]/test-procedure-instances/[instanceId]/run
+- Empty state renders WEmpty with "No checklists yet" (not "No checklists assigned")
+- User-facing label is "Checklist" — no "L2 instance" copy anywhere
+- Added useRouter for click-to-navigate; hover highlight consistent with AssetDevices pattern
+- Files changed: AssetChecklists.tsx
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - listInstances supports asset_id AND level filters simultaneously — use both for L2-specific queries
+  - Instance has no updated_at; use created_at for last-edit relative time
+  - Template.steps is unknown[] — Array.isArray() check needed before .length
+  - Completion ratio derived from status: complete=all/all, in_progress=—/total, pending=0/total
+---
