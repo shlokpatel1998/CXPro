@@ -9,11 +9,11 @@ import {
   type AssetType,
   type AssetStatus,
 } from './api'
+import { derivePhase, type PhaseInstance } from './derivePhase'
+import { listInstances, type Instance } from '@/contexts/commissioning_execution/api'
 import {
   WT,
-  WH,
   WPill,
-  WBtn,
   WSectionLabel,
   WSkeleton,
   WEmpty,
@@ -26,6 +26,14 @@ const STATUS_TONE: Record<AssetStatus, 'ok' | 'warn' | 'ink'> = {
   decommissioned: 'warn',
 }
 
+const PHASE_LABEL: Record<string, string> = {
+  'pre-install': 'Pre-install',
+  L2: 'Pre-functional',
+  L3: 'Functional',
+  L4: 'Functional',
+  L5: 'Operations',
+}
+
 interface Props {
   projectId: string
   assetId: string
@@ -35,15 +43,26 @@ export function AssetDevices({ projectId, assetId }: Props) {
   const router = useRouter()
   const [children, setChildren] = useState<Asset[]>([])
   const [typeMap, setTypeMap] = useState(new Map<string, AssetType>())
+  const [instancesByAsset, setInstancesByAsset] = useState(new Map<string, Instance[]>())
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
-    const [childAssets, assetTypes] = await Promise.all([
+    const [childAssets, assetTypes, allInstances] = await Promise.all([
       listAssets(projectId, { parent_asset_id: assetId }),
       listAssetTypes(projectId),
+      listInstances(projectId),
     ])
     setChildren(childAssets)
     setTypeMap(new Map(assetTypes.map(t => [t.id, t])))
+    const byAsset = new Map<string, Instance[]>()
+    for (const inst of allInstances) {
+      if (inst.asset_id) {
+        const arr = byAsset.get(inst.asset_id) ?? []
+        arr.push(inst)
+        byAsset.set(inst.asset_id, arr)
+      }
+    }
+    setInstancesByAsset(byAsset)
     setLoading(false)
   }, [projectId, assetId])
 
@@ -56,7 +75,6 @@ export function AssetDevices({ projectId, assetId }: Props) {
           <WSectionLabel tone="primary">
             {loading ? 'Sub-assets' : `${children.length} device${children.length !== 1 ? 's' : ''} · sub-assets`}
           </WSectionLabel>
-          <WH size={18} style={{ marginTop: 6 }}>Devices mounted on this asset</WH>
         </div>
       </div>
 
@@ -68,53 +86,65 @@ export function AssetDevices({ projectId, assetId }: Props) {
               <WSkeleton width={140} />
               <WSkeleton width={90} />
               <WSkeleton width={80} />
+              <WSkeleton width={80} />
             </div>
           ))}
         </WBox>
       ) : children.length === 0 ? (
         <WEmpty
-          title="No sub-assets registered"
+          title="No sub-assets"
           subtitle="Child assets of this asset will appear here."
         />
       ) : (
         <WBox style={{ padding: 0, overflow: 'hidden' }}>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '80px 1.4fr 110px 110px 90px',
+            gridTemplateColumns: '80px 1.2fr 110px 110px 110px',
             padding: '8px 14px',
             borderBottom: '1px solid var(--ui-line)',
             background: 'var(--ui-panel-2)',
           }}>
-            {['Tag', 'Description', 'Type', 'Status', 'Phase'].map(h => (
+            {['Tag', 'Type', 'Status', 'Cx progress', 'Phase'].map(h => (
               <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
             ))}
           </div>
-          {children.map((child, i) => (
-            <div
-              key={child.id}
-              data-testid="device-row"
-              onClick={() => router.push(`/project/${projectId}/assets/${child.id}`)}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '80px 1.4fr 110px 110px 90px',
-                padding: '9px 14px',
-                borderBottom: i < children.length - 1 ? '1px solid var(--ui-line)' : 'none',
-                alignItems: 'center',
-                cursor: 'pointer',
-                background: 'transparent',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-            >
-              <WT size={12} mono weight={500}>{child.tag}</WT>
-              <div>
-                <WT size={12.5}>{child.name ?? child.tag}</WT>
+          {children.map((child, i) => {
+            const childInstances: PhaseInstance[] = (instancesByAsset.get(child.id) ?? []).map(inst => ({
+              level: inst.level,
+              status: inst.status,
+            }))
+            const phase = derivePhase(childInstances)
+            const phaseLabel = PHASE_LABEL[phase] ?? phase
+            const activeCount = childInstances.filter(inst => inst.status === 'in_progress').length
+            const cxProgress = childInstances.length === 0
+              ? '—'
+              : `${activeCount} active`
+
+            return (
+              <div
+                key={child.id}
+                data-testid="device-row"
+                onClick={() => router.push(`/project/${projectId}/assets/${child.id}`)}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '80px 1.2fr 110px 110px 110px',
+                  padding: '9px 14px',
+                  borderBottom: i < children.length - 1 ? '1px solid var(--ui-line)' : 'none',
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  background: 'transparent',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+              >
+                <WT size={12} mono weight={500}>{child.tag}</WT>
+                <WT size={11.5} color="ink-soft">{typeMap.get(child.asset_type_id)?.name ?? '—'}</WT>
+                <WPill tone={STATUS_TONE[child.status]} filled size="sm">{child.status}</WPill>
+                <WT size={11.5} color="ink-soft">{cxProgress}</WT>
+                <WT size={11.5} color="ink-soft">{phaseLabel}</WT>
               </div>
-              <WT size={11.5} color="ink-soft">{typeMap.get(child.asset_type_id)?.name ?? '—'}</WT>
-              <WPill tone={STATUS_TONE[child.status]} filled size="sm">{child.status}</WPill>
-              <WT size={11.5} color="ink-soft">—</WT>
-            </div>
-          ))}
+            )
+          })}
         </WBox>
       )}
     </div>
