@@ -169,6 +169,21 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Count badges need 3 separate useTemplatesByKind hook calls (one per kind) running in parallel
 ---
 
+## 2026-06-08 - US-013
+- Added DisciplineSidebar component to test-procedure-templates/page.tsx
+- Sidebar renders "All disciplines" option (clears filter) + 5 disciplines: Mechanical, Electrical, Controls, Life Safety, Security
+- Each discipline has a color dot: Mechanical=primary, Electrical=ai, Controls=ok, Life Safety=warn, Security=ink (mirrors design kit)
+- Selecting a discipline writes `?discipline=Mechanical` to URL via router.push; "All disciplines" deletes the param
+- URL round-trips on reload (validated against DISCIPLINES const to avoid invalid values)
+- Discipline filter threads through all 4 useTemplatesByKind calls (active list + 3 count hooks)
+- Layout changed: content area is now flex row [sidebar | scrollable list]; sidebar is 200px, borderRight, panel-2 background
+- Files changed: test-procedure-templates/page.tsx (sidebar added, layout restructured)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing failures unrelated to this story
+- **Learnings for future iterations:**
+  - Discipline sidebar sits between header and main scroll area — use flex row on the body container, minHeight: 0 for overflow to work
+  - DISCIPLINES const-assertion + includes() check guards against invalid URL values for discipline param
+---
+
 ## 2026-06-08 - US-010
 - Added "Saved views" section to filter rail in assets/page.tsx: All assets, Asset register, In commissioning, Blocked
 - Added `view` filter key to useUrlFilters.ts (FilterKey union + AssetFilters interface + FILTER_KEYS array)
