@@ -32,6 +32,21 @@
   - US-019 wires the actual sign() call with UI confirmation; for US-018 the button just calls sign() directly
 ---
 
+## 2026-06-08 - US-019
+- Exposed `signature: Signature | null` from useL2InstanceRuntime hook (added to L2InstanceRuntimeResult interface and return value)
+- Added locked banner in RunPage: prominent "🔒 Locked by {name} on {date}" banner at top, only shown when isLocked && signature are both truthy
+- Sign & lock button now calls handleSign() which sets signing/signError state; button hidden once isLocked=true
+- All Pass/Fail/N/A controls and notes textarea are disabled when isLocked (via `disabled={isLocked}` prop on ItemRow)
+- LockError inline error ("This checklist is locked") surfaced in ItemRow on attempt to recordResponse when locked
+- Signer name resolves to user_metadata.full_name or email for current user; falls back to signerId UUID for other signers
+- Deleted frontend-design/screens/checklist-config.jsx, checklists.jsx, checklist-templates.jsx
+- Files changed: L2InstanceRuntime.tsx (signature in return type + return value), run/page.tsx (locked banner, handleSign, signing state)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - signature state is in the hook but was not previously exposed; add to L2InstanceRuntimeResult to surface it
+  - Banner pattern: conditional render above doc header, full-width, ink-soft background, white text
+  - Sign & lock button: hide entirely when isLocked (not just disable) for unambiguous UI
+
 ## Codebase Patterns
 - Asset.nameplate_data is a JSONB blob; design/submittals/install dates stored as design_at/submittals_at/install_at keys there
 - derivePhases() wraps the existing derivePhase() — keep both exports to not break call sites
