@@ -92,3 +92,16 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - listInstances only supports single level filter; use asset_id filter + in-memory Set.has() for multi-level filtering
   - WPill filled={false} renders an outlined badge — useful for level badges to visually distinguish from status pills
 ---
+
+## 2026-06-08 - US-007
+- Updated AssetLinked.tsx to query both Systems (via listSystems with asset_id filter) and sibling Assets (via getAsset + listAssets with parent_asset_id filter)
+- Two distinct sections: 'Systems' and 'Sibling assets', each with its own WSectionLabel, table, and per-section WEmpty for empty states
+- Sibling assets: fetches parent_asset_id from getAsset() first, then listAssets filtered by parent_asset_id, excludes self by filtering out assetId
+- If asset has no parent_asset_id, sibling section shows WEmpty "No sibling assets" (no parent = no siblings)
+- Each system row links to /project/[id]/systems/[systemId]; each sibling row links to /project/[id]/assets/[assetId]
+- Files changed: AssetLinked.tsx (rewrite)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - getAsset() needed to fetch current asset's parent_asset_id before sibling query — AssetLinked only receives assetId, not the full asset object
+  - listAssets supports parent_asset_id filter; filter out self after fetching to get true siblings
+---
