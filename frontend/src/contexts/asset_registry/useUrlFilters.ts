@@ -14,11 +14,26 @@ export interface AssetFilters {
   parent?: string
 }
 
+export interface SavedView {
+  id: string
+  label: string
+  filters: AssetFilters
+}
+
 export interface UseUrlFiltersResult {
   filters: AssetFilters
   setFilter: (key: FilterKey, value: string) => void
   clearFilter: (key: FilterKey) => void
   clearAll: () => void
+  applyPreset: (preset: SavedView) => void
+  activePresetId: (presets: SavedView[]) => string | null
+}
+
+function filtersMatch(a: AssetFilters, b: AssetFilters): boolean {
+  for (const key of FILTER_KEYS) {
+    if ((a[key] ?? undefined) !== (b[key] ?? undefined)) return false
+  }
+  return true
 }
 
 export function useUrlFilters(): UseUrlFiltersResult {
@@ -55,5 +70,27 @@ export function useUrlFilters(): UseUrlFiltersResult {
     router.replace(qs ? `?${qs}` : '?')
   }
 
-  return { filters, setFilter, clearFilter, clearAll }
+  function applyPreset(preset: SavedView): void {
+    const params = new URLSearchParams(searchParams.toString())
+    for (const key of FILTER_KEYS) {
+      params.delete(key)
+    }
+    for (const key of FILTER_KEYS) {
+      const val = preset.filters[key]
+      if (val !== undefined) {
+        params.set(key, val)
+      }
+    }
+    const qs = params.toString()
+    router.replace(qs ? `?${qs}` : '?')
+  }
+
+  function activePresetId(presets: SavedView[]): string | null {
+    for (const preset of presets) {
+      if (filtersMatch(filters, preset.filters)) return preset.id
+    }
+    return null
+  }
+
+  return { filters, setFilter, clearFilter, clearAll, applyPreset, activePresetId }
 }
