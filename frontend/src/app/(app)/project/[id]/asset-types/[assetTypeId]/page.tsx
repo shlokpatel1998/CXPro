@@ -11,9 +11,12 @@ import {
 } from '@/contexts/asset_registry/api'
 import {
   listTemplates,
+  listInstances,
   type Template,
   type TemplateLevel,
+  type Instance,
 } from '@/contexts/commissioning_execution/api'
+import { derivePhase, type Phase } from '@/contexts/asset_registry/derivePhase'
 import { useAssetTypeTemplateBundle } from '@/contexts/commissioning_execution/useAssetTypeTemplateBundle'
 import { useBreadcrumbLabel } from '@/contexts/navigation/breadcrumbLabel'
 import {
@@ -244,11 +247,20 @@ function BundledTemplatesSection({
   )
 }
 
+const PHASE_LABEL: Record<Phase, string> = {
+  'pre-install': 'Pre-install',
+  'L2': 'Pre-functional',
+  'L3': 'Start-Up',
+  'L4': 'FPT',
+  'L5': 'IST',
+}
+
 function AssetTypeDetailContent({ projectId, assetTypeId }: { projectId: string; assetTypeId: string }) {
   const router = useRouter()
   const { setEntityLabel } = useBreadcrumbLabel()
   const [assetType, setAssetType] = useState<AssetType | null>(null)
   const [assets, setAssets] = useState<Asset[]>([])
+  const [instancesByAsset, setInstancesByAsset] = useState<Map<string, Instance[]>>(new Map())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -256,10 +268,18 @@ function AssetTypeDetailContent({ projectId, assetTypeId }: { projectId: string;
     Promise.all([
       getAssetType(projectId, assetTypeId),
       listAssets(projectId, { asset_type_id: assetTypeId }),
-    ]).then(([atData, assetData]) => {
+      listInstances(projectId),
+    ]).then(([atData, assetData, instanceData]) => {
       setAssetType(atData)
       setEntityLabel(atData.name)
       setAssets(assetData)
+      const map = new Map<string, Instance[]>()
+      for (const inst of instanceData) {
+        if (!inst.asset_id) continue
+        if (!map.has(inst.asset_id)) map.set(inst.asset_id, [])
+        map.get(inst.asset_id)!.push(inst)
+      }
+      setInstancesByAsset(map)
       setLoading(false)
     }).catch(() => {
       setError('Failed to load asset type.')
@@ -330,11 +350,11 @@ function AssetTypeDetailContent({ projectId, assetTypeId }: { projectId: string;
                   onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
-                  <WT size={12} mono weight={500}>{asset.tag}</WT>
-                  {asset.name && <WT size={12.5} color="ink-soft">{asset.name}</WT>}
-                  <div style={{ marginLeft: 'auto' }}>
-                    <WPill tone={asset.status === 'active' ? 'ok' : 'warn'} size="sm">{asset.status}</WPill>
-                  </div>
+                  <WT size={12} mono weight={500} style={{ flex: 1 }}>{asset.tag}</WT>
+                  <WPill tone={asset.status === 'active' ? 'ok' : 'warn'} size="sm">{asset.status}</WPill>
+                  <WT size={12} color="ink-soft" style={{ minWidth: 90, textAlign: 'right' }}>
+                    {PHASE_LABEL[derivePhase(instancesByAsset.get(asset.id) ?? [])]}
+                  </WT>
                 </div>
               ))}
             </WBox>
