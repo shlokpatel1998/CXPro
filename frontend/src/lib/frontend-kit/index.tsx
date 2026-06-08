@@ -1018,3 +1018,7 @@ export function WEmpty({ icon, title = 'Nothing here', subtitle, action, classNa
     </div>
   )
 }
+
+/* ── NotYetWiredEmptyState ────────────────────────────────────────────────── */
+
+export { NotYetWiredEmptyState } from './NotYetWiredEmptyState'
