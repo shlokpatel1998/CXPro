@@ -200,3 +200,17 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Adding a new filter key requires updating FilterKey union, FILTER_KEYS array, and AssetFilters interface in useUrlFilters.ts
   - Saved views panel goes above the type-filter panel in the sidebar; separated by a borderTop divider
 ---
+
+## 2026-06-08 - US-014
+- Created useAssetTypeTemplateBundle.ts in commissioning_execution/ with: fetchBundledTemplates, performLink, performUnlink pure async functions + useAssetTypeTemplateBundle() React hook
+- Hook signature: (projectId, assetTypeId) returning { templates, link(templateId), unlink(templateId), loading, error }
+- link() optimistically appends a placeholder template, calls linkTemplateToAssetType, then refreshes via listTemplates; rolls back on error
+- unlink() optimistically removes template from state, calls unlinkTemplateFromAssetType; restores on error
+- Added 12 unit tests covering: fetchBundledTemplates API call, performLink/Unlink success/error, optimistic add success/rollback, optimistic remove success/rollback, re-add after remove
+- Files changed: useAssetTypeTemplateBundle.ts (new), useAssetTypeTemplateBundle.test.ts (new)
+- TypeScript typecheck: PASS; Tests: 12 new passed
+- **Learnings for future iterations:**
+  - Pattern: export pure async functions (fetchBundledTemplates, performLink, performUnlink) alongside the hook — test the pure functions, not the hook
+  - linkTemplateToAssetType signature: (projectId, templateId, assetTypeId) — note order
+  - After link() API call, refresh from server to get full Template object (the link endpoint returns AssetTypeLink, not Template)
+---
