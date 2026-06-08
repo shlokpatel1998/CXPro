@@ -161,9 +161,14 @@ export async function createAssetType(
   return res.json()
 }
 
-export async function listAssetTypes(projectId: string): Promise<AssetType[]> {
+export async function listAssetTypes(
+  projectId: string,
+  filters?: { discipline?: string }
+): Promise<AssetType[]> {
   const auth = await getAuthHeader()
-  const res = await fetch(`${API_BASE}/projects/${projectId}/asset-types`, {
+  const url = new URL(`${API_BASE}/projects/${projectId}/asset-types`)
+  if (filters?.discipline) url.searchParams.set('discipline', filters.discipline)
+  const res = await fetch(url.toString(), {
     headers: { Authorization: auth },
   })
   if (!res.ok) {
