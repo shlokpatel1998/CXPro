@@ -156,6 +156,18 @@ export async function unlinkTemplateFromAssetType(
   }
 }
 
+export async function getInstance(projectId: string, instanceId: string): Promise<Instance> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/test-procedure-instances/${instanceId}`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to get instance'), { status: res.status, body })
+  }
+  return res.json()
+}
+
 export async function listInstances(
   projectId: string,
   filters?: { asset_id?: string; system_id?: string; level?: string; status?: string; template_id?: string }
