@@ -201,6 +201,22 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Saved views panel goes above the type-filter panel in the sidebar; separated by a borderTop divider
 ---
 
+## 2026-06-08 - US-015
+- Rewrote AssetType detail page to add "Bundled templates" section using useAssetTypeTemplateBundle hook
+- BundledTemplatesSection: lists templates grouped by level (L2/L1/L3/L4/L5), each row has WStamp level badge, WPill label, and ✕ remove button (calls unlink())
+- TemplatePicker modal: lists all project templates not yet bundled, grouped by level with section headers; clicking attaches via link()
+- "Attach template" button opens picker; picker closes on backdrop click or after selection
+- Error banner shown inline when link/unlink fails
+- "Live assets" section renamed from "Assets of this Type" and now uses WEmpty "No live assets yet" copy
+- Removed unused listTemplates import from page-level load (templates now managed by hook)
+- Files changed: asset-types/[assetTypeId]/page.tsx (rewrite)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - useAssetTypeTemplateBundle(projectId, assetTypeId) — requires both projectId and assetTypeId
+  - TemplatePicker pattern: fetch all templates, filter out bundledIds, group by level, render as modal overlay
+  - WBtn onClick prop is valid; use variant="outline" tone="primary" size="sm" for secondary actions
+---
+
 ## 2026-06-08 - US-014
 - Created useAssetTypeTemplateBundle.ts in commissioning_execution/ with: fetchBundledTemplates, performLink, performUnlink pure async functions + useAssetTypeTemplateBundle() React hook
 - Hook signature: (projectId, assetTypeId) returning { templates, link(templateId), unlink(templateId), loading, error }
