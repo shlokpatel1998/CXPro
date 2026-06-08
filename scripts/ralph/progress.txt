@@ -5,6 +5,7 @@
 - Run typecheck with `npm run type-check`, tests with `npm test -- --run`
 - Asset fields: manufacturer, model, serial, vendor_name (no manufacturer_name/model_name)
 - Adding new filter key: update FilterKey union + FILTER_KEYS array + AssetFilters interface in useUrlFilters.ts
+- React hooks can't be unit-tested directly — extract pure logic into a separate async function and test that instead
 
 # Ralph Progress Log
 Started: Sun Jun  7 20:12:50 CDT 2026
@@ -134,6 +135,23 @@ Started: Sun Jun  7 20:12:50 CDT 2026
 - **Learnings for future iterations:**
   - These panels were each ~90 lines of mock-data rendering; NotYetWiredEmptyState collapses them to 3 lines each
   - _design_preview imports are now fully cleared from all four panels
+---
+
+## 2026-06-08 - US-011
+- Created fetchTemplatesByKind() pure async function (testable without React) in useTemplatesByKind.ts
+- Created useTemplatesByKind() React hook wrapping fetchTemplatesByKind() with useState/useEffect
+- kind='asset' calls listAssetTypes(projectId, { discipline })
+- kind='checklist' calls listTemplates(projectId, { level: 'L2', asset_type_id, discipline })
+- kind='test' calls listTemplates 4 times (L1, L3, L4, L5) with asset_type_id + discipline filters
+- Extended listAssetTypes() in asset_registry/api.ts to accept optional { discipline } filter
+- Extended listTemplates() in commissioning_execution/api.ts to accept optional discipline filter
+- Added 11 unit tests covering: each kind routes to correct API, discipline filter composes, assetTypeId filter composes, empty result is []
+- Files changed: useTemplatesByKind.ts (new), useTemplatesByKind.test.ts (new), asset_registry/api.ts, commissioning_execution/api.ts
+- TypeScript typecheck: PASS; Tests: 11 new passed
+- **Learnings for future iterations:**
+  - Hook uses React, so test the extracted pure async function (fetchTemplatesByKind) rather than the hook itself
+  - listTemplates only supports single level filter — kind='test' must call it 4 times (L1, L3, L4, L5)
+  - Codebase pattern: separate pure logic from React hooks to enable unit testing without @testing-library/react
 ---
 
 ## 2026-06-08 - US-010
