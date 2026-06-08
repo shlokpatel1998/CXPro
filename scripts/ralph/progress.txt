@@ -105,3 +105,17 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - getAsset() needed to fetch current asset's parent_asset_id before sibling query — AssetLinked only receives assetId, not the full asset object
   - listAssets supports parent_asset_id filter; filter out self after fetching to get true siblings
 ---
+
+## 2026-06-08 - US-008
+- Replaced all four mock-data panels with NotYetWiredEmptyState components
+- AssetIssues.tsx → NotYetWiredEmptyState entity="Issues" context="Issue & RFI Management"
+- AssetFiles.tsx → NotYetWiredEmptyState entity="Files" context="Document & Knowledge"
+- AssetRFIs.tsx → NotYetWiredEmptyState entity="RFIs" context="Issue & RFI Management"
+- AssetHistory.tsx → NotYetWiredEmptyState entity="History" context="Analytics & Reporting"
+- Removed all _design_preview imports and hardcoded mock data
+- Files changed: AssetIssues.tsx, AssetFiles.tsx, AssetRFIs.tsx, AssetHistory.tsx
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - These panels were each ~90 lines of mock-data rendering; NotYetWiredEmptyState collapses them to 3 lines each
+  - _design_preview imports are now fully cleared from all four panels
+---
