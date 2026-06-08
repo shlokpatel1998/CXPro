@@ -23,6 +23,17 @@ const KIND_OPTIONS: { id: TemplateKind; label: string }[] = [
   { id: 'test', label: 'Test templates' },
 ]
 
+const DISCIPLINES = ['Mechanical', 'Electrical', 'Controls', 'Life Safety', 'Security'] as const
+type Discipline = typeof DISCIPLINES[number]
+
+const DISC_TONE: Record<Discipline, string> = {
+  Mechanical: 'primary',
+  Electrical: 'ai',
+  Controls: 'ok',
+  'Life Safety': 'warn',
+  Security: 'ink',
+}
+
 function KindSegmentedControl({
   activeKind,
   counts,
@@ -78,6 +89,81 @@ function KindSegmentedControl({
   )
 }
 
+function DisciplineSidebar({
+  activeDiscipline,
+  onSelect,
+}: {
+  activeDiscipline: string | null
+  onSelect: (discipline: string | null) => void
+}) {
+  return (
+    <div style={{
+      width: 200,
+      flexShrink: 0,
+      borderRight: '1px solid var(--ui-line)',
+      background: 'var(--ui-panel-2)',
+      display: 'flex',
+      flexDirection: 'column',
+      overflow: 'auto',
+    }}>
+      <div style={{ padding: '14px 12px 8px' }}>
+        <WT size={10} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: 1.2 }}>by discipline</WT>
+      </div>
+      <div style={{ padding: '0 8px', display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <button
+          onClick={() => onSelect(null)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '7px 10px',
+            borderRadius: 6,
+            marginBottom: 4,
+            background: activeDiscipline === null ? 'var(--ui-primary-soft)' : 'transparent',
+            border: activeDiscipline === null ? '1px solid var(--ui-primary-line)' : '1px solid transparent',
+            cursor: 'pointer',
+            width: '100%',
+            textAlign: 'left',
+          }}
+        >
+          <WT size={13} weight={activeDiscipline === null ? 500 : 400} color={activeDiscipline === null ? 'primary' : 'ink-soft'}>All disciplines</WT>
+        </button>
+        {DISCIPLINES.map((name) => {
+          const on = name === activeDiscipline
+          const tone = DISC_TONE[name]
+          return (
+            <button
+              key={name}
+              onClick={() => onSelect(name)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 9,
+                padding: '7px 10px',
+                borderRadius: 6,
+                background: on ? 'var(--ui-primary-soft)' : 'transparent',
+                border: on ? '1px solid var(--ui-primary-line)' : '1px solid transparent',
+                cursor: 'pointer',
+                width: '100%',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{
+                width: 9,
+                height: 9,
+                borderRadius: 3,
+                background: `var(--ui-${tone === 'ink' ? 'ink-faint' : tone})`,
+                flexShrink: 0,
+              }} />
+              <WT size={13} weight={on ? 500 : 400} color={on ? 'primary' : 'ink'} style={{ flex: 1 }}>{name}</WT>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function isTemplate(item: Template | AssetType): item is Template {
   return 'level' in item
 }
@@ -88,11 +174,16 @@ function TemplatesContent({ projectId }: { projectId: string }) {
   const rawKind = searchParams.get('kind')
   const activeKind: TemplateKind = (rawKind === 'checklist' || rawKind === 'test') ? rawKind : 'asset'
 
-  const { items, loading } = useTemplatesByKind({ projectId, kind: activeKind })
+  const rawDiscipline = searchParams.get('discipline')
+  const activeDiscipline: string | null = rawDiscipline && (DISCIPLINES as readonly string[]).includes(rawDiscipline)
+    ? rawDiscipline
+    : null
 
-  const { items: assetItems, loading: loadingAsset } = useTemplatesByKind({ projectId, kind: 'asset' })
-  const { items: checklistItems, loading: loadingChecklist } = useTemplatesByKind({ projectId, kind: 'checklist' })
-  const { items: testItems, loading: loadingTest } = useTemplatesByKind({ projectId, kind: 'test' })
+  const { items, loading } = useTemplatesByKind({ projectId, kind: activeKind, discipline: activeDiscipline ?? undefined })
+
+  const { items: assetItems, loading: loadingAsset } = useTemplatesByKind({ projectId, kind: 'asset', discipline: activeDiscipline ?? undefined })
+  const { items: checklistItems, loading: loadingChecklist } = useTemplatesByKind({ projectId, kind: 'checklist', discipline: activeDiscipline ?? undefined })
+  const { items: testItems, loading: loadingTest } = useTemplatesByKind({ projectId, kind: 'test', discipline: activeDiscipline ?? undefined })
 
   const counts: Record<TemplateKind, number> = {
     asset: loadingAsset ? 0 : assetItems.length,
@@ -106,6 +197,16 @@ function TemplatesContent({ projectId }: { projectId: string }) {
       params.delete('kind')
     } else {
       params.set('kind', kind)
+    }
+    router.push(`?${params.toString()}`)
+  }
+
+  function handleDisciplineSelect(discipline: string | null) {
+    const params = new URLSearchParams(searchParams.toString())
+    if (discipline === null) {
+      params.delete('discipline')
+    } else {
+      params.set('discipline', discipline)
     }
     router.push(`?${params.toString()}`)
   }
@@ -142,105 +243,112 @@ function TemplatesContent({ projectId }: { projectId: string }) {
         </div>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: 18 }}>
-        {loading ? (
-          <WBox style={{ padding: 0, overflow: 'hidden' }}>
-            {[...Array(6)].map((_, i) => (
-              <div key={i} style={{ padding: '12px 16px', borderBottom: '1px solid var(--ui-line)', display: 'flex', gap: 16, alignItems: 'center' }}>
-                <WSkeleton width={40} />
-                <WSkeleton width={220} />
-                <WSkeleton width={80} />
-                <WSkeleton width={100} />
+      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+        <DisciplineSidebar
+          activeDiscipline={activeDiscipline}
+          onSelect={handleDisciplineSelect}
+        />
+
+        <div style={{ flex: 1, overflowY: 'auto', padding: 18 }}>
+          {loading ? (
+            <WBox style={{ padding: 0, overflow: 'hidden' }}>
+              {[...Array(6)].map((_, i) => (
+                <div key={i} style={{ padding: '12px 16px', borderBottom: '1px solid var(--ui-line)', display: 'flex', gap: 16, alignItems: 'center' }}>
+                  <WSkeleton width={40} />
+                  <WSkeleton width={220} />
+                  <WSkeleton width={80} />
+                  <WSkeleton width={100} />
+                </div>
+              ))}
+            </WBox>
+          ) : items.length === 0 ? (
+            <WEmpty
+              title="No templates found"
+              subtitle={`No ${activeKind} templates${activeDiscipline ? ` for ${activeDiscipline}` : ''} have been created yet.`}
+            />
+          ) : activeKind === 'asset' ? (
+            <WBox style={{ padding: 0, overflow: 'hidden' }}>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '2fr 1fr',
+                padding: '8px 16px',
+                borderBottom: '1px solid var(--ui-line)',
+                background: 'var(--ui-panel-2)',
+              }}>
+                {['Name', 'Description'].map(h => (
+                  <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
+                ))}
               </div>
-            ))}
-          </WBox>
-        ) : items.length === 0 ? (
-          <WEmpty
-            title="No templates found"
-            subtitle={`No ${activeKind} templates have been created yet.`}
-          />
-        ) : activeKind === 'asset' ? (
-          <WBox style={{ padding: 0, overflow: 'hidden' }}>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '2fr 1fr',
-              padding: '8px 16px',
-              borderBottom: '1px solid var(--ui-line)',
-              background: 'var(--ui-panel-2)',
-            }}>
-              {['Name', 'Description'].map(h => (
-                <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
-              ))}
-            </div>
-            {items.map((item, i) => {
-              const at = item as AssetType
-              return (
-                <div
-                  key={at.id}
-                  onClick={() => handleRowClick(at)}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '2fr 1fr',
-                    padding: '10px 16px',
-                    borderBottom: i < items.length - 1 ? '1px solid var(--ui-line)' : 'none',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <WT size={13} weight={500}>{at.name}</WT>
-                  <WT size={12} color="ink-soft" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {at.description ?? '—'}
-                  </WT>
-                </div>
-              )
-            })}
-          </WBox>
-        ) : (
-          <WBox style={{ padding: 0, overflow: 'hidden' }}>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '80px 1.8fr 80px 1fr',
-              padding: '8px 16px',
-              borderBottom: '1px solid var(--ui-line)',
-              background: 'var(--ui-panel-2)',
-            }}>
-              {['Level', 'Name', 'Steps', 'Description'].map(h => (
-                <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
-              ))}
-            </div>
-            {items.map((item, i) => {
-              if (!isTemplate(item)) return null
-              const tmpl = item
-              return (
-                <div
-                  key={tmpl.id}
-                  onClick={() => handleRowClick(tmpl)}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '80px 1.8fr 80px 1fr',
-                    padding: '10px 16px',
-                    borderBottom: i < items.length - 1 ? '1px solid var(--ui-line)' : 'none',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <WStamp k="lv" v={tmpl.level} />
-                  <WT size={13} weight={500}>{tmpl.name}</WT>
-                  <WT size={12} color="ink-soft">{Array.isArray(tmpl.steps) ? tmpl.steps.length : '—'}</WT>
-                  <WT size={12} color="ink-soft" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {tmpl.description ?? '—'}
-                  </WT>
-                </div>
-              )
-            })}
-          </WBox>
-        )}
+              {items.map((item, i) => {
+                const at = item as AssetType
+                return (
+                  <div
+                    key={at.id}
+                    onClick={() => handleRowClick(at)}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '2fr 1fr',
+                      padding: '10px 16px',
+                      borderBottom: i < items.length - 1 ? '1px solid var(--ui-line)' : 'none',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                      background: 'transparent',
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <WT size={13} weight={500}>{at.name}</WT>
+                    <WT size={12} color="ink-soft" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {at.description ?? '—'}
+                    </WT>
+                  </div>
+                )
+              })}
+            </WBox>
+          ) : (
+            <WBox style={{ padding: 0, overflow: 'hidden' }}>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '80px 1.8fr 80px 1fr',
+                padding: '8px 16px',
+                borderBottom: '1px solid var(--ui-line)',
+                background: 'var(--ui-panel-2)',
+              }}>
+                {['Level', 'Name', 'Steps', 'Description'].map(h => (
+                  <WT key={h} size={10.5} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{h}</WT>
+                ))}
+              </div>
+              {items.map((item, i) => {
+                if (!isTemplate(item)) return null
+                const tmpl = item
+                return (
+                  <div
+                    key={tmpl.id}
+                    onClick={() => handleRowClick(tmpl)}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '80px 1.8fr 80px 1fr',
+                      padding: '10px 16px',
+                      borderBottom: i < items.length - 1 ? '1px solid var(--ui-line)' : 'none',
+                      alignItems: 'center',
+                      cursor: 'pointer',
+                      background: 'transparent',
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.background = 'var(--ui-panel-2)')}
+                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                  >
+                    <WStamp k="lv" v={tmpl.level} />
+                    <WT size={13} weight={500}>{tmpl.name}</WT>
+                    <WT size={12} color="ink-soft">{Array.isArray(tmpl.steps) ? tmpl.steps.length : '—'}</WT>
+                    <WT size={12} color="ink-soft" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {tmpl.description ?? '—'}
+                    </WT>
+                  </div>
+                )
+              })}
+            </WBox>
+          )}
+        </div>
       </div>
     </WFrame>
   )
