@@ -20,3 +20,17 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Asset has no dedicated phase-date columns; use nameplate_data JSONB for custom metadata
   - npm run type-check (not typecheck) is the correct script name
 ---
+
+## 2026-06-08 - US-002
+- Created NotYetWiredEmptyState.tsx in frontend/src/lib/frontend-kit/
+- Component wraps WBox + WH (level 4) + WT, uses muted ◇ glyph at opacity 0.25
+- Props: { entity, context, className? }; renders "{entity} not yet wired" heading and "Coming with the {context} context." body
+- Re-exported from the kit barrel (index.tsx) via `export { NotYetWiredEmptyState } from './NotYetWiredEmptyState'`
+- Added 4-case smoke test in NotYetWiredEmptyState.test.ts (heading/body string interpolation + barrel export check)
+- Files changed: NotYetWiredEmptyState.tsx (new), NotYetWiredEmptyState.test.ts (new), index.tsx (barrel re-export)
+- TypeScript typecheck: PASS; Tests: 4 passed (new file)
+- **Learnings for future iterations:**
+  - Kit barrel is a single index.tsx; new components go in their own file and re-export via `export { X } from './X'` at the bottom
+  - No @testing-library/react available — test React components via logic/import checks, not DOM rendering
+  - Pre-existing failures exist in dashboard.test.ts (4 tests); not our problem
+---
