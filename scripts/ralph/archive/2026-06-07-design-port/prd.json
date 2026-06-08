@@ -1,0 +1,343 @@
+{
+  "project": "CXPro",
+  "branchName": "ralph/asset-workflows-port",
+  "description": "Port the asset-workflow portion of frontend-design/ wireframe kit into the live Next.js app. Six tracer-bullet surfaces split into 20 Ralph-sized stories: asset-detail panel content (Overview/Devices/Checklists/Tests/Linked wired to Supabase, Issues/Files/RFIs/History as honest empty states), asset-list filter rail (with renamed equipment-register fold-in), unified Templates Library segmented asset/checklist/test, AssetType detail bundled-templates UI, desktop L2 instance runtime (sign-and-lock), and a responsive mobile L2 runtime. No schema changes — uses existing asset_type_template_links m2m. Glossary aligned: 'Equipment' renamed to 'Asset' before porting; 'Checklist' is the user-facing label for TestProcedureInstance level=L2 (never a separate entity). See GitHub issue #48.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Extend derivePhase to full lifecycle",
+      "description": "As a CxA, I want the asset phase tracker to cover the full lifecycle (Design, Submittals, Install, Pre-functional, Functional, Operations) with a status and date per phase, so that the Overview panel can render the kit's PhaseTracker.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/derivePhase.ts exports a new function derivePhases(asset, instances) returning an ordered array of { name, status: 'done'|'current'|'upcoming', date?: string } for Design, Submittals, Install, Pre-functional, Functional, Operations",
+        "Pre-instance phases (Design, Submittals, Install) derive status from Asset metadata fields where available; otherwise default to 'upcoming'",
+        "Post-install phases derive status from TestProcedureInstance levels (L2 -> Pre-functional, L3 -> Functional, L4/L5 -> Functional/Operations) — reuse existing single-phase logic for the legacy derivePhase export",
+        "Existing derivePhase export and all existing call sites continue to work unchanged",
+        "Add unit tests in derivePhase.test.ts covering: no instances, mid-L2, L3 active, fully L5-complete, and unknown metadata fallbacks",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "NotYetWiredEmptyState component",
+      "description": "As a user, I want unwired panels to render an explicit honest empty state naming the missing bounded context, so that I am not misled by fake data.",
+      "acceptanceCriteria": [
+        "New component frontend/src/lib/frontend-kit/NotYetWiredEmptyState.tsx exported from the kit barrel",
+        "Props: { entity: string; context: string; className?: string }",
+        "Renders inside a WBox with a muted glyph, the heading '{entity} not yet wired', and the line 'Coming with the {context} context.'",
+        "Visually consistent with existing WEmpty (same typography tokens, same spacing scale)",
+        "Add a smoke test verifying the rendered heading and body include the entity and context props",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "AssetOverview panel — PhaseTracker + KV layout",
+      "description": "As a CxA, I want the Overview tab to show a full-lifecycle phase tracker and a rich key-value layout of the asset's identifying fields, so that I can see commissioning state at a glance.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/AssetOverview.tsx renders the PhaseTracker from frontend-design/screens/asset-detail.jsx (Design -> Submittals -> Install -> Pre-functional -> Functional -> Operations) driven by derivePhases() from US-001",
+        "KV grid mirrors the kit layout: Tag, Type, Manufacturer, Model, Serial, Vendor, Space, System, parent Asset (clickable link if present)",
+        "All values come from real Supabase data; missing fields render as em-dash, not placeholder text",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "AssetDevices panel — child-asset table",
+      "description": "As a CxA, I want the Devices tab to list every Asset whose parent_asset_id is this asset, so that I can navigate down the asset tree.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/AssetDevices.tsx queries listAssets({ parent_asset_id }) for the current asset",
+        "Renders a table with columns: Tag, Type, Status, Cx progress, derived Phase",
+        "Each row links to /project/[id]/assets/[childAssetId]",
+        "Empty result renders WEmpty with a 'No sub-assets' message (this is a real empty state, not NotYetWiredEmptyState)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "AssetChecklists panel — L2 instance list",
+      "description": "As a CxA, I want the Checklists tab to list all L2 TestProcedureInstances targeting this Asset, so that I can find the right pre-functional to open.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/AssetChecklists.tsx queries listInstances filtered to asset_id=current and level='L2'",
+        "Renders rows with template name, status pill, completion ratio (e.g. '12 / 18'), last-edit author + relative time",
+        "Each row links to /project/[id]/test-procedure-instances/[instanceId]/run (route created in US-018)",
+        "User-facing label is 'Checklist' (matches glossary _Note_); never the word 'L2 instance' in copy",
+        "Empty result renders WEmpty with 'No checklists yet' message",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "AssetTests panel — non-L2 instance list",
+      "description": "As a CxA, I want the Tests tab to list L1/L3/L4/L5 TestProcedureInstances targeting this Asset, so that I can track functional and integrated tests separately from checklists.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/AssetTests.tsx queries listInstances filtered to asset_id=current and level in {L1,L3,L4,L5}",
+        "Renders rows grouped or visually badged by level (L1 Factory Witness, L3 Start-Up, L4 FPT, L5 IST)",
+        "Columns: template name, level badge, status pill, completion ratio, last-edit",
+        "Each row links to the same /run route as US-005",
+        "Empty result renders WEmpty with 'No tests yet' message",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "AssetLinked panel — systems + sibling assets",
+      "description": "As a CxA, I want the Linked tab to list Systems this Asset belongs to and any sibling Assets, so that I can navigate horizontally across the registry.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/AssetLinked.tsx queries: (a) Systems where this Asset is a member (m2m), (b) sibling Assets sharing the same parent_asset_id",
+        "Two distinct sections in the panel: 'Systems' and 'Sibling assets'",
+        "Each entry is a clickable link to its detail page",
+        "Empty result for either section renders an inline WEmpty for that section, not the whole panel",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Issues/Files/RFIs/History panels — honest empty states",
+      "description": "As a user, I want the four unwired tabs to render explicit honest empty states naming the missing bounded context, so that I know what's coming without seeing fake data.",
+      "acceptanceCriteria": [
+        "AssetIssues.tsx renders <NotYetWiredEmptyState entity='Issues' context='Issue & RFI Management' />",
+        "AssetFiles.tsx renders <NotYetWiredEmptyState entity='Files' context='Document & Knowledge' />",
+        "AssetRFIs.tsx renders <NotYetWiredEmptyState entity='RFIs' context='Issue & RFI Management' />",
+        "AssetHistory.tsx renders <NotYetWiredEmptyState entity='History' context='Analytics & Reporting' />",
+        "Any previously hardcoded mock data is removed",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Extend useUrlFilters with saved-view presets",
+      "description": "As a developer, I need useUrlFilters to support named saved-view presets so the Asset list can ship preset filter combinations including the renamed 'Asset register' view.",
+      "acceptanceCriteria": [
+        "frontend/src/contexts/asset_registry/useUrlFilters.ts adds a savedViews API: define presets as { id, label, filters }, applying a preset writes its filters to the URL",
+        "Active preset is detected by comparing current filters to preset filters",
+        "Existing useUrlFilters behavior and all call sites continue to work unchanged",
+        "Extend useUrlFilters.test.ts with cases: applying a preset, detecting active preset, switching presets clears prior filters",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Asset list filter rail + saved views; delete Equipment kit files",
+      "description": "As a CxA, I want the Asset list page to expose a filter rail with named saved views (including 'Asset register'), so that I can switch between common slices of the registry without rebuilding filters.",
+      "acceptanceCriteria": [
+        "/project/[id]/assets renders a left filter rail mining the layout from frontend-design/screens/equipment.jsx and equipment-register.jsx (visual only)",
+        "Saved views include at minimum: 'All assets', 'Asset register' (procured + tagged + has manufacturer/model), 'In commissioning', 'Blocked'",
+        "Applying a saved view round-trips through useUrlFilters from US-009",
+        "Delete frontend-design/screens/equipment.jsx and frontend-design/screens/equipment-register.jsx after porting",
+        "No occurrence of the word 'Equipment' as a noun (the entity) anywhere in /project/[id]/assets",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "useTemplatesByKind hook",
+      "description": "As a developer, I need a hook that bridges the kit's asset/checklist/test segmented control onto existing listAssetTypes + listTemplates APIs, so that the Templates Library can render from one consistent interface.",
+      "acceptanceCriteria": [
+        "New hook frontend/src/contexts/commissioning_execution/useTemplatesByKind.ts with signature ({ projectId, kind: 'asset'|'checklist'|'test', discipline?: string, assetTypeId?: string }) returning { items, loading, error }",
+        "kind='asset' calls listAssetTypes(projectId, { discipline })",
+        "kind='checklist' calls listTemplates(projectId, { level: 'L2', asset_type_id: assetTypeId, discipline })",
+        "kind='test' calls listTemplates(projectId, { level_in: ['L1','L3','L4','L5'], asset_type_id: assetTypeId, discipline })",
+        "Unit tests cover: each kind maps to the correct underlying API, discipline filter composes, assetTypeId filter composes, empty result is { items: [] }",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "Templates Library segmented control",
+      "description": "As a CxA, I want one Templates page with a segmented control switching between Asset, Checklist, and Test templates, so that I can navigate the entire catalog from one place.",
+      "acceptanceCriteria": [
+        "/project/[id]/test-procedure-templates page renders a segmented control with 3 options: Asset templates, Checklist templates, Test templates",
+        "Active segment uses useTemplatesByKind() from US-011 to drive the list below",
+        "Active segment is reflected in the URL (e.g. ?kind=checklist) and round-trips on reload",
+        "Count badge on each segment reflects the live count for that kind",
+        "Asset segment links each row to /project/[id]/asset-types/[id]; checklist/test segments link to template detail",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Templates Library discipline sidebar",
+      "description": "As a CxA, I want a discipline sidebar (Mechanical/Electrical/Controls/Life Safety/Security) that filters templates of any kind, so that I can focus on the discipline I'm working in.",
+      "acceptanceCriteria": [
+        "Templates page renders a left discipline sidebar mining frontend-design/screens/templates.jsx",
+        "Selecting a discipline passes it through useTemplatesByKind",
+        "Selected discipline reflected in URL (?discipline=Mechanical) and round-trips",
+        "Disciplines from kit: Mechanical, Electrical, Controls, Life Safety, Security",
+        "An 'All disciplines' option clears the filter",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "useAssetTypeTemplateBundle hook",
+      "description": "As a developer, I need a hook to read, link, and unlink TestProcedureTemplates on an AssetType with optimistic updates and rollback on error.",
+      "acceptanceCriteria": [
+        "New hook frontend/src/contexts/commissioning_execution/useAssetTypeTemplateBundle.ts with signature (assetTypeId) returning { templates, link(templateId), unlink(templateId), loading, error }",
+        "Uses existing listTemplates({asset_type_id}), linkTemplateToAssetType, unlinkTemplateFromAssetType APIs",
+        "link() inserts the template into local state immediately, then calls the API; on error, removes it and surfaces the error",
+        "unlink() removes from local state immediately, then calls the API; on error, restores it and surfaces the error",
+        "Unit tests cover: optimistic add succeeds, optimistic add rolls back on error, optimistic remove succeeds, optimistic remove rolls back on error, re-add after remove works",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "AssetType detail — bundled-templates UI",
+      "description": "As a CxA, I want the AssetType detail page to show which TestProcedureTemplates are bundled into this AssetType and let me attach/detach them, so that I can curate the bundle without leaving the AssetType context.",
+      "acceptanceCriteria": [
+        "/project/[id]/asset-types/[assetTypeId] page gains a 'Bundled templates' section",
+        "Section uses useAssetTypeTemplateBundle from US-014 to list bound templates with level badge and remove (x) button",
+        "An 'Attach template' affordance opens a picker that lists candidate TestProcedureTemplates not yet bound to this AssetType; selecting calls link()",
+        "Visual layout mirrors frontend-design/screens/template-config.jsx 'Checklists' and 'Tests' sections (rendered together as one section, grouped by level)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "AssetType detail — live Assets using this AssetType",
+      "description": "As a CxA, I want to see which live Assets currently reference this AssetType, so that I understand the blast radius of changing the bundle.",
+      "acceptanceCriteria": [
+        "AssetType detail page gains a 'Live assets' section listing Assets where asset_type_id = current",
+        "Each row shows Tag, Status, derived Phase; clicking navigates to the Asset detail page",
+        "Counts shown next to the section header (e.g. '8 assets')",
+        "If no assets reference this AssetType, render WEmpty 'No live assets yet'",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "L2InstanceRuntime engine module",
+      "description": "As a developer, I need a chrome-agnostic engine that drives an L2 TestProcedureInstance: item state, per-step persistence, signature attach, lock irreversibility. Powers both desktop and mobile chromes.",
+      "acceptanceCriteria": [
+        "New module frontend/src/contexts/commissioning_execution/L2InstanceRuntime.tsx exporting useL2InstanceRuntime(instanceId) returning { items, progress, recordResponse(itemId, response), sign(signerId), isLocked, instance }",
+        "recordResponse persists immediately via the API on every call (no save button); it returns a promise that rejects on API failure and the local state rolls back",
+        "sign() records a Signature and flips isLocked to true; subsequent recordResponse calls reject with a LockError",
+        "progress is a derived value: { complete, fail, na, remaining, total }",
+        "Unit tests cover: response persists on click, response rolls back on API error, lock prevents further edits, signature is recorded and surfaced, progress counter updates across pass/fail/na/skip",
+        "No React chrome in this file beyond the hook — chrome lives in callers",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-018",
+      "title": "Desktop L2 runtime route + form layout",
+      "description": "As a CxA, I want a desktop page that walks me through an L2 instance item-by-item with Pass/Fail/N/A controls, a notes field, and live progress, so that I can fill out a Pre-Functional Checklist at my desk.",
+      "acceptanceCriteria": [
+        "New route frontend/src/app/(app)/project/[id]/test-procedure-instances/[instanceId]/run/page.tsx",
+        "Uses useL2InstanceRuntime from US-017",
+        "Layout mirrors frontend-design/screens/checklist-config.jsx: doc header (form/rev/template stamps, template name, asset tag, in-progress pill, progress counter, last-edit), config rail on the left, item sheet on the right",
+        "Each item shows Pass/Fail/N/A radio-style buttons + a notes textarea",
+        "Sign & lock button is present but does not submit yet (US-019 wires sign)",
+        "Header progress updates live as items are recorded",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-019",
+      "title": "Sign-and-lock + signature + lock irreversibility; delete Checklist kit files",
+      "description": "As a CxA, I want to sign-and-lock a completed L2 instance and have the locked state be visually unambiguous, so that the audit trail is trustworthy and the witness flow can begin.",
+      "acceptanceCriteria": [
+        "Clicking Sign & lock on the desktop runtime calls sign() from useL2InstanceRuntime",
+        "After locking, all Pass/Fail/N/A controls and the notes textarea become disabled (read-only)",
+        "Locked state renders a prominent banner: 'Locked by {signer name} on {date}' with a lock glyph",
+        "Sign & lock button is hidden once isLocked is true",
+        "Attempting to recordResponse on a locked instance shows an inline error 'This checklist is locked'",
+        "Delete frontend-design/screens/checklist-config.jsx, checklists.jsx, and checklist-templates.jsx after this story (all kit content for checklists is now in product code)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-020",
+      "title": "Responsive mobile L2 runtime chrome",
+      "description": "As a field tech, I want a mobile-friendly runtime for L2 instances with one-item-at-a-time presentation and large Pass/Fail/N/A targets, so that I can execute a checklist on a phone in the field.",
+      "acceptanceCriteria": [
+        "The /run route from US-018 becomes responsive: below 640px viewport it switches to a one-item-at-a-time layout with large (min 56px tall) Pass/Fail/N/A buttons and a sticky progress bar at the top",
+        "Layout mirrors frontend-design/screens/checklists.jsx V1 (mobile field execution)",
+        "Same useL2InstanceRuntime engine drives both layouts; only chrome differs",
+        "Next/Previous item navigation present in mobile chrome",
+        "Sign & lock affordance accessible from the final item or a summary view",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

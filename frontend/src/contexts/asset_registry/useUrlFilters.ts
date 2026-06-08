@@ -2,9 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 
-export type FilterKey = 'status' | 'space' | 'system' | 'type' | 'parent'
+export type FilterKey = 'status' | 'space' | 'system' | 'type' | 'parent' | 'view'
 
-const FILTER_KEYS: FilterKey[] = ['status', 'space', 'system', 'type', 'parent']
+const FILTER_KEYS: FilterKey[] = ['status', 'space', 'system', 'type', 'parent', 'view']
 
 export interface AssetFilters {
   status?: string
@@ -12,6 +12,7 @@ export interface AssetFilters {
   system?: string
   type?: string
   parent?: string
+  view?: string
 }
 
 export interface SavedView {

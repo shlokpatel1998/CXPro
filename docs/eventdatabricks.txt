@@ -1,0 +1,393 @@
+EVENT TALK — "Thinking Fast & Slow" · CAIS 2026
+Source: docs/eventdatabricks.pdf (35 photographed slides; PDF order is reversed — title at p.35, closing at p.1. Below is in presentation order.)
+
+================================================================
+SLIDE 1 — Agentic Search Has Bifurcated
+================================================================
+Subtitle: One problem with two operating points — solved by two completely different stacks
+
+INSTANT — SYSTEM 1
+- Fast, cheap, scalable
+- Applications:
+  - Voice agents
+  - Customer support
+  - Site search
+  - Embedded copilots
+
+THINKING — SYSTEM 2
+- Thorough, multi-step, expensive
+- Applications:
+  - Financial due diligence
+  - Clinical evidence review
+  - Technology landscape mapping
+  - Manufacturing diagnostics
+
+================================================================
+SLIDE 2 — Instant — System 1
+================================================================
+Subtitle: Real-time scalable retrieval
+
+Lineage
+- Learning-to-Rank (e.g., LambdaMART, 2010)
+- Neural rerankers (e.g., monoBERT, 2019)
+- Dense retrieval (e.g., DPR, 2020)
+- LLM-based rerankers (e.g., RankGPT, 2023)
+
+Operating Point
+- Single-digit-second TTFT · ≤1¢ per query · hyperscale throughput
+- Generally deterministic outputs
+- Quality measured single-turn — was the right doc in top-k?
+
+================================================================
+SLIDE 3 — Thinking — System 2
+================================================================
+Subtitle: Multi-step agents that plan, search, read, verify, and synthesize
+
+Lineage
+- Reason+Act loops (e.g., ReAct, 2022)
+- Tool-use LMs (e.g., Toolformer, 2023)
+- Deep Research (e.g., OpenAI, 2025)
+- Lexical search / Browsing (e.g., Grep-is-all-you-need, 2026)
+
+Operating Point
+- Tens of seconds up to minutes per query · $.xx – $x
+- Tens of LLM + retrieval calls · non-deterministic outputs
+- Quality measured against expert-graded reports — BrowseComp, GAIA, HLE
+
+================================================================
+SLIDE 4 — A Unified Approach
+================================================================
+Subtitle: Can we build both modes from the same foundation?
+
+- Shared Specification. Propagating the full system specification — instructions, index schema, constraints — through every retrieval stage.
+- Shared Tools. Calling the same retrieval primitives at every step in the trajectory.
+- Shared Evaluation. Reusing the same stack — model family, datasets, judges — across both modes.
+
+Moving along the Pareto frontier should be a config change.
+
+================================================================
+SLIDE 5 — Today (Agenda)
+================================================================
+01  The Shared Foundation
+02  Thinking Fast — Instant Search with IR-1
+03  Thinking Slow — Deep Research with KARL
+04  Lessons Learned
+
+================================================================
+SLIDE 6 — Section divider: The Shared Foundation
+================================================================
+What makes both modes possible?
+Tool Definition · Data Synthesis · Unified Eval
+
+================================================================
+SLIDE 7 — Instructed Retriever
+================================================================
+Subtitle: System specifications propagate through all retrieval and generation stages
+
+Diagram: Query → Instructed Retriever → Results → Response Generator → Response
+Spec (User instructions, labeled examples, index schema) feeds both Instructed Retriever and Response Generator.
+
+Capabilities (boxes underneath):
+- Query decomposition
+- Metadata reasoning
+- Contextual relevance
+- Result groundedness
+- Adaptation to user feedback
+
+================================================================
+SLIDE 8 — (speaker photo on stage, no slide content)
+================================================================
+
+================================================================
+SLIDE 9 — Instructed Retriever as a Tool
+================================================================
+Comparison table:
+
+Search steps           | RAG    | Instructed Retriever | Agent + RAG | Agent + IR
+                       | Single | Single               | Multiple    | Multiple
+Follows instructions   |   ✗    |        ✓             |     ✗       |    ✓
+Understands the source |   ✗    |        ✓             |     ✗       |    ✓
+Low latency            |   ✓    |        ✓             |     ✗       |    ✗
+Small footprint        |   ✓    |        ✓             |     ✗       |    ✗
+Reasons over outputs   |   ✗    |        ✗             |     ✓       |    ✓
+
+================================================================
+SLIDE 10 — Instructed Retriever Performance
+================================================================
+Subtitle: Response quality for Instructed Retriever and RAG (single- and multi-step)
+
+Scatter chart (Response Quality vs. Number of Steps):
+- RAG: ~0.25 quality at 1 step
+- Instructed Retriever: ~0.45 quality at 1 step
+- Multi-Step Agent (RAG): ~0.39 at ~4-5 steps
+- Multi-Step Agent (Instructed Retriever): ~0.50 at ~4-5 steps
+
+================================================================
+SLIDE 11 — Agentic Data Synthesis
+================================================================
+Subtitle: Scalable data collection to enable generalizable model training
+
+The Problem
+- Training data must be diverse, grounded, and difficult
+- It also needs to be distinct from the benchmarks we evaluate on
+
+The Approach
+- Build a synthetic corpus via sampling from a broad set of documents, predicated on a set of relevant domains
+- Sample few-shot realistic information-seeking prompts
+- A QA-synthesizer agent explores the corpus and proposes question-answer pairs grounded in retrieved evidence
+
+================================================================
+SLIDE 12 — Two-Stage Synthesis — Propose, Then Filter
+================================================================
+Stage 1 (QA Synthesis): Few-shot examples + Synthesis Prompts + Documents → Synthesizer Agent (with Tools) → Synthetic Question Bank
+Stage 2 (QA Filtering & Quality Mapping): Synthetic Question Bank → Solver Agents (multiple) → Trajectory + Quality Signals → Aggregator Agent → Curated training set
+
+================================================================
+SLIDE 13 — KARLBench
+================================================================
+Subtitle: Benchmark covering several hard agentic search tasks. Unified scoring across tasks.
+
+Dataset         | Capability                              | #Q    | #Docs  | Nuggets/Q
+BrowseComp-Plus | Constraint-driven entity search         | 830   | 100K   | 1.0
+TREC-BioGen     | Cross-document report synthesis         | 45    | 26.8M  | 7.1
+FinanceBench    | Long-document numerical reasoning       | 150   | 53K    | 1.0
+QAMPARI         | Exhaustive entity search                | 1,000 | 257K   | 14.7
+FreshStack      | Procedural reasoning over docs          | 203   | 50K    | 3.1
+PMBench         | Internal · Exhaustive fact search       | 57    | 3K     | 10.5
+
+================================================================
+SLIDE 14 — Section divider: Thinking Fast
+================================================================
+Subtitle: Instant, high-quality search with Instructed-Retriever-1 (IR-1)
+
+================================================================
+SLIDE 15 — What "Instant" Means
+================================================================
+Subtitle: Constraints that shape our design decisions
+
+Latency Ceiling
+- TTFT (time-to-first-token) ≤ 2 sec
+- Time to answer generation ≤ 10 sec
+
+Quality Floor
+- Speed without quality is a worse product
+- Must match or exceed the quality of an incumbent retrieval system or a DIY solution
+
+Cost
+- Measured in cents
+
+================================================================
+SLIDE 16 — IR-1 — Parallel Search Architecture
+================================================================
+Diagram: User Query → Query Generator (ephemeral input) → multiple parallel queries (Query + Filter ×N) → Reranker (Doc + Score ×N) → Response.
+Spec (instructions, schema) feeds both Query Generator and Reranker.
+Annotations: "More formulations → higher recall"; "More pivots → higher precision"
+
+================================================================
+SLIDE 17 — IR-1 — Joint Model
+================================================================
+Subtitle: A single specialized model handles query generation and groupwise reranking
+
+Why One Model?
+- Shared representations across capabilities
+- Friendlier serving footprint
+- Possible to train for e2e performance using a combination of SFT and RL
+
+QUERY GENERATION
+- Scales with the number of queries
+- SFT: Behavior cloning on high-quality synthetic traces
+- RL: Sample multiple candidates with recall-oriented rewards
+
+GROUPWISE RERANKER
+- Scales with the number of groups / pivots
+- SFT: Behavior cloning on high-quality synthetic traces
+- RL: Sample document permutations from the query-generation stage with precision-oriented rewards
+
+================================================================
+SLIDE 18 — IR-1 in Knowledge Assistant
+================================================================
+Subtitle: Smarter retrieval. Significantly faster search.
+
+Knowledge Assistant component:
+- Search latency (lower is better): Knowledge Assistant ~2.05s vs baseline ~6.6s
+- Retrieval quality (higher is better): Knowledge Assistant ~67.5 vs baseline ~44.0
+Callout: >3× faster search (faster search, better results)
+
+================================================================
+SLIDE 19 — IR-1 — KARLBench (Retrieval Results)
+================================================================
+Bar chart "Achieving SOTA-level performance": IR-1 / "Our Models" group (red bars) matches or beats baseline retrievers (green/orange) across the KARLBench tasks.
+
+================================================================
+SLIDE 20 — Multi-Pivot Groupwise Reranker
+================================================================
+Subtitle: How the reranker actually works at inference time
+
+Pivots
+- Reference documents for comparisons. Each candidate is scored relative to the pivot.
+
+Groupwise Scoring
+- Scores a group of documents against a pivot. Captures a decision-style signal.
+
+Multi-Pivot Scoring
+- Assumes n pivots per group. More comparisons yield a richer/calibrated score.
+
+Scaling
+- Scaling comparisons with more groups / pivots is achievable with higher parallelism.
+
+================================================================
+SLIDE 21 — Section divider: Thinking Slow
+================================================================
+Subtitle: KARL — Knowledge Agents via Reinforcement Learning
+
+================================================================
+SLIDE 22 — What "Thinking" Means
+================================================================
+Subtitle: The opposite end of the Pareto frontier from Instant — and a different set of constraints
+
+Multi-Step Planning
+- The system needs to be able to reason about search results, and plan next steps.
+
+Context Management
+- The system should be able to gracefully handle growing context.
+
+Long-Horizon Synthesis
+- Outputs are expert-grade reports. Latency measured in minutes, and cost in dollars.
+
+================================================================
+SLIDE 23 — Introducing KARL — Knowledge Agents via RL
+================================================================
+Subtitle: A custom RL agent for grounded multi-step reasoning
+
+- An agentic multi-turn search agent trained via off-policy RL technique OAPL (Ritter et al., 2026)
+- Fully trained via agentic data synthesis
+- Instructed Retriever is the only available tool
+- See arXiv:2603.05218 for details
+
+================================================================
+SLIDE 24 — Scaling KARL via Parallel Thinking
+================================================================
+Diagram: Prompt × N → Solver Agents (multiple) → multiple Trajectories (Parallel Thinking) → Aggregator Agent → Final Answer.
+- We first generate N responses in the generation phase and then aggregate the N inputs.
+- The solver agent and the aggregator agent here are the same model.
+- The aggregator agent can use tools to synthesize new answers beyond just picking an answer from N rollouts.
+
+================================================================
+SLIDE 25 — Context Management
+================================================================
+Subtitle: A compression mechanism for context management in long rollouts
+
+- Compression is triggered automatically once the conversation crosses the token threshold.
+- No separate models or summarization pre-training. The same model solving the task is the one condensing its own history.
+- The model learns compression alongside other tasks, and is encouraged to learn how and what to compress for the purpose of maximizing the reward.
+
+Example boxed: Compression Event (37,250 → 1,196 tokens). Compressed summary shown — the trajectory was condensed, but key identifiers (e.g., a 1980s actor / TV episode investigation) preserved.
+
+================================================================
+SLIDE 26 — KARL at the Pareto Frontier
+================================================================
+Two side-by-side scatter plots:
+- Cost-Quality Pareto: KARL (red) sits on the upper-left frontier — higher quality at lower cost than GPT-5/o3/etc.
+- Latency-Quality Pareto: KARL (red) on the upper-left — higher quality at lower latency than baselines.
+
+================================================================
+SLIDE 27 — Example Capability 1
+================================================================
+KARL synthesizes findings across 15+ source documents into a structured report covering several thematic categories, each grounded with citations.
+
+(Example: long-horizon literature/landscape review with section-by-section coverage and inline source attribution.)
+
+================================================================
+SLIDE 28 — Example Capability 2 (Browse-Comp-Plus)
+================================================================
+Constraint-driven entity search.
+
+Query: "There's a TV show that was aired during the 1980s and in one of the episodes, the main character played a very significant role in helping the police department to arrest a thug/con he discovered that the man's wife had epilepsy. Specifically, the main theatre piece where mainstream was very early too. Can you tell me the actress's title from that TV show?"
+
+Generated Answer: The question asks for a specific TV show episode from the 1980s where the main character helped police arrest a thug with diplomatic immunity, and the actor who played the character was diagnosed with cancer between 2000–2010 and had to leave the theatre piece "Jean Valjean" in the early 1980s at age 8. Jonathan Crane was diagnosed with cancer in 2006 (2003, 2004) and had begun appearing in (theatre piece) at age 8 (2003). The specific episode is from Hayward season 1 episode 2, which features the plot about police trying to arrest a smuggling ring led by a man with diplomatic immunity (X1991). The episode description matches exactly what was described in the question.
+
+KARL resolves a multi-hop query by matching four independent constraints — TV show decade, episode plot, actor's medical history, and childhood biography — to identify an obscure 1983 episode.
+
+================================================================
+SLIDE 29 — Example Capability 3
+================================================================
+FinanceBench example.
+
+Query: What is the FY18 capital expenditure amount (in US millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.
+
+Generated Answer (paraphrased): Based on the latest results, the total capex incurred by 3M's FY18 capital expenditures shown in the cash flow statement is $1,577 million for fiscal year 2018 for both PP&E investments and intangibles. The most relevant information comes from the 2018 10-K filing; specifics differ in the "Free Cash Flow" reconciliation vs. the Statement of Cash Flows itself, in the document marked "PP&E in 2018 for $1.577 billion." The amount reported is verified in the geographic and capital-area breakdowns, which are confirmed at $1,577 million from the assets table, which is the same value reported in the Consolidated Statements of Cash Flows for 2018 as $(1,577) million for the line "Capital Spending" for FY 2018. The reported expenditure is classified as investing activity in the cash flow statement, and is consistent with standard accounting practices.
+
+KARL traverses a lengthy 10-K filing to locate capital expenditures ($1,577 million) in the cash flow statement and cross-validates the figure against a second table.
+
+================================================================
+SLIDE 30 — Section divider: Lessons Learned
+================================================================
+Three lessons you should remember after this talk
+
+================================================================
+SLIDE 31 — Lesson 1: The Symmetry
+================================================================
+Subtitle: What Instant and Thinking share
+
+Tool Definition
+- System specifications propagate through query generation and reranking
+- Model for the Instant mode
+- Tool for Thinking mode inside a multi-step trajectory
+
+Data Synthesis
+- High-quality data synthesis is key for model generalization & specialization
+- Careful crafting of few-shot query examples, corpora, and rewards is key
+
+Unified Eval
+- Your evaluation suite should cover diverse use cases
+- Should be suitable to evaluate both modes
+
+================================================================
+SLIDE 32 — Lesson 2: The Asymmetry
+================================================================
+Subtitle: Where Instant and Thinking diverge
+
+Model vs Tool
+- Instant calls the retriever as the model. One forward pass per query.
+- Thinking calls it as a tool inside a multi-step trajectory.
+
+Reward Shape
+- Instant: Recall@k as a proxy for task success
+- Thinking: Final answer quality, end-to-end
+
+Operating Point
+- Instant: Sub-cent per query — ceiling on complex agentic tasks
+- Thinking: Up to dollars per query — overkill for simple queries
+
+================================================================
+SLIDE 33 — Lesson 3: Parallelism Is All You Need
+================================================================
+Subtitle: Test-time compute scaling works in both modes
+
+- Parallel Query Generation. Multiple complementary formulations increase recall.
+- Parallel Reranking. Multi-pivot scoring compares candidates against multiple anchors at once to improve precision.
+- Parallel Thinking. Multiple agent trajectories explore different paths to the answer, with the final aggregation improving answer quality.
+
+(Image right: astronauts looking at Earth — "Astrolabe rules apply?" / "It's all Test-Time Compute Scaling")
+
+================================================================
+SLIDE 34 — The Broader Bet
+================================================================
+Subtitle: Beyond search agents
+
+Custom specialized models can compete with frontier general-purpose model quality with much lower inference costs — but you still need:
+01  Clearly defined post-training tasks
+02  High-quality scalable data synthesis
+03  Carefully crafted evaluation reflecting customer success
+
+Thank you!
+
+================================================================
+SLIDE 35 — (Title / closing screen variant — same "Broader Bet / Thank you" content)
+================================================================
+
+--- End of extraction ---
+Notes:
+- All slides carry footer "THINKING FAST & SLOW · CAIS 2026".
+- Slides 28/29 generated-answer text is best-effort OCR from blurry photos; numbers and quoted query text should be re-verified against the source if used for citation.
+- Slide 8 (in PDF page order) is a speaker photo; no slide content.

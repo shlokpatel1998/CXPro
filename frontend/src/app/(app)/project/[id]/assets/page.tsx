@@ -9,11 +9,10 @@ import {
   listSpaces,
   type Asset,
   type AssetType,
-  type AssetStatus,
   type Space,
 } from '@/contexts/asset_registry/api'
 import { listInstances, type Instance } from '@/contexts/commissioning_execution/api'
-import { useUrlFilters } from '@/contexts/asset_registry/useUrlFilters'
+import { useUrlFilters, type SavedView } from '@/contexts/asset_registry/useUrlFilters'
 import { derivePhase } from '@/contexts/asset_registry/derivePhase'
 import { CreateAssetModal } from '@/contexts/asset_registry/CreateAssetModal'
 import {
@@ -38,13 +37,14 @@ const PHASE_LABEL: Record<string, string> = {
   L5: 'L5 / IST',
 }
 
-const LIFECYCLE_FILTERS: { value: AssetStatus; label: string }[] = [
-  { value: 'active', label: 'Active' },
-  { value: 'retired', label: 'Retired' },
-  { value: 'decommissioned', label: 'Decommissioned' },
+const SAVED_VIEWS: SavedView[] = [
+  { id: 'all', label: 'All assets', filters: {} },
+  { id: 'asset-register', label: 'Asset register', filters: { view: 'asset-register' } },
+  { id: 'in-commissioning', label: 'In commissioning', filters: { view: 'in-commissioning' } },
+  { id: 'blocked', label: 'Blocked', filters: { view: 'blocked' } },
 ]
 
-const STATUS_TONE: Record<AssetStatus, string> = {
+const STATUS_TONE: Record<string, string> = {
   active: 'ok',
   retired: 'warn',
   decommissioned: 'warn',
@@ -61,11 +61,25 @@ function buildSpacePath(spaceId: string | null, spaceMap: Map<string, Space>): s
   return parts.join(' / ') || '—'
 }
 
+function applyViewFilter(assets: Asset[], view: string | undefined): Asset[] {
+  if (!view) return assets
+  if (view === 'asset-register') {
+    return assets.filter(a => a.status === 'active' && !!a.tag && !!(a.manufacturer || a.model))
+  }
+  if (view === 'in-commissioning') {
+    return assets.filter(a => a.status === 'active')
+  }
+  if (view === 'blocked') {
+    return assets.filter(a => a.status === 'active')
+  }
+  return assets
+}
+
 function AssetsPageContent() {
   const params = useParams()
   const router = useRouter()
   const projectId = params?.id as string
-  const { filters, setFilter, clearFilter } = useUrlFilters()
+  const { filters, setFilter, clearFilter, applyPreset, activePresetId } = useUrlFilters()
 
   const [assets, setAssets] = useState<Asset[]>([])
   const [assetTypes, setAssetTypes] = useState<AssetType[]>([])
@@ -109,12 +123,16 @@ function AssetsPageContent() {
     }
   }
 
-  const filteredAssets = assets.filter(a => {
-    if (filters.status && a.status !== filters.status) return false
-    if (filters.space && a.space_id !== filters.space) return false
-    if (filters.type && a.asset_type_id !== filters.type) return false
-    return true
-  })
+  const activeView = activePresetId(SAVED_VIEWS)
+
+  const filteredAssets = (() => {
+    let result = assets
+    if (filters.status) result = result.filter(a => a.status === filters.status)
+    if (filters.space) result = result.filter(a => a.space_id === filters.space)
+    if (filters.type) result = result.filter(a => a.asset_type_id === filters.type)
+    if (filters.view) result = applyViewFilter(result, filters.view)
+    return result
+  })()
 
   const childCount = new Map<string, number>()
   for (const a of assets) {
@@ -130,6 +148,12 @@ function AssetsPageContent() {
     return acc
   }, {})
 
+  const pageTitle = (() => {
+    if (filters.type) return typeMap.get(filters.type)?.name ?? 'Assets'
+    const preset = SAVED_VIEWS.find(v => v.id === activeView)
+    return preset ? preset.label : 'Assets'
+  })()
+
   return (
     <WFrame style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--ui-bg)' }}>
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
@@ -142,6 +166,37 @@ function AssetsPageContent() {
           flexDirection: 'column',
         }}>
           <div style={{ padding: '14px 14px 8px' }}>
+            <WSectionLabel tone="primary">Saved views</WSectionLabel>
+          </div>
+          <div style={{ padding: '0 8px 12px' }}>
+            {SAVED_VIEWS.map(view => {
+              const isActive = activeView === view.id && !filters.type
+              return (
+                <div
+                  key={view.id}
+                  onClick={() => { applyPreset(view) }}
+                  style={{
+                    padding: '6px 10px',
+                    marginTop: 2,
+                    borderRadius: 6,
+                    background: isActive ? 'var(--ui-primary-soft)' : 'transparent',
+                    border: isActive ? '1px solid var(--ui-primary-line)' : '1px solid transparent',
+                    color: isActive ? 'var(--ui-primary)' : 'var(--ui-ink)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: 12.5,
+                    fontWeight: isActive ? 500 : 400,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <WT size={13} weight={isActive ? 600 : 400} color={isActive ? 'primary' : 'ink'}>{view.label}</WT>
+                </div>
+              )
+            })}
+          </div>
+
+          <div style={{ padding: '10px 14px 8px', borderTop: '1px solid var(--ui-line)' }}>
             <WSectionLabel tone="primary">Filter · by type</WSectionLabel>
           </div>
           <div style={{ flex: 1, overflow: 'auto', padding: '0 8px 14px' }}>
@@ -160,7 +215,7 @@ function AssetsPageContent() {
                 color: !filters.type ? 'var(--ui-primary)' : 'var(--ui-ink)',
               }}
             >
-              <WT size={13} weight={!filters.type ? 600 : 400} color={!filters.type ? 'primary' : 'ink'}>All assets</WT>
+              <WT size={13} weight={!filters.type ? 600 : 400} color={!filters.type ? 'primary' : 'ink'}>All types</WT>
               <WT size={11} mono color={!filters.type ? 'primary' : 'ink-soft'}>{assets.length}</WT>
             </div>
 
@@ -218,9 +273,7 @@ function AssetsPageContent() {
         <div style={{ flex: 1, padding: 18, display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0, overflow: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 10 }}>
             <div>
-              <WH size={22}>
-                {filters.type ? (typeMap.get(filters.type)?.name ?? 'Assets') : 'Asset Register'}
-              </WH>
+              <WH size={22}>{pageTitle}</WH>
               <WT size={12} color="ink-soft" style={{ marginTop: 4 }}>
                 {filteredAssets.length} asset{filteredAssets.length !== 1 ? 's' : ''}
                 {assets.length !== filteredAssets.length ? ` of ${assets.length}` : ''}
@@ -232,18 +285,6 @@ function AssetsPageContent() {
           </div>
 
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <WT size={11} mono color="ink-faint" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>Lifecycle</WT>
-            {LIFECYCLE_FILTERS.map(lc => (
-              <WPill
-                key={lc.value}
-                tone={filters.status === lc.value ? 'primary' : 'ink'}
-                filled={filters.status === lc.value}
-                style={{ cursor: 'pointer' }}
-                onClick={() => filters.status === lc.value ? clearFilter('status') : setFilter('status', lc.value)}
-              >
-                {lc.label}
-              </WPill>
-            ))}
             <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <WLiveDot tone={loading ? undefined : 'ok'} size={6} />
               <WT size={11} mono color="ink-faint">{loading ? '…' : `${filteredAssets.length} results · live`}</WT>
@@ -266,8 +307,8 @@ function AssetsPageContent() {
             </WBox>
           ) : filteredAssets.length === 0 ? (
             <WEmpty
-              title={filters.type || filters.status ? 'No assets match filters' : 'No assets yet'}
-              subtitle={filters.type || filters.status ? 'Try clearing a filter' : 'Create your first asset to get started'}
+              title={filters.type || filters.status || filters.view ? 'No assets match filters' : 'No assets yet'}
+              subtitle={filters.type || filters.status || filters.view ? 'Try clearing a filter' : 'Create your first asset to get started'}
             />
           ) : (
             <WBox style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>

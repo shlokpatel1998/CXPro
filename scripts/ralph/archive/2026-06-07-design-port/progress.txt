@@ -1,0 +1,14 @@
+# Ralph Progress Log
+# Branch: ralph/asset-workflows-port
+# PRD: GitHub issue #48 — CXPro Asset workflows port
+Started: 2026-06-07
+
+## Codebase Patterns
+- Frontend kit primitives live at `frontend/src/lib/frontend-kit` (wk-* / W*). Always reuse; do not introduce new design tokens.
+- Asset Registry context: `frontend/src/contexts/asset_registry/` (api, hooks, components).
+- Commissioning Execution context: `frontend/src/contexts/commissioning_execution/` (templates, instances, asset_type_template_links).
+- Empty-state policy: where a backend does not yet exist, use `NotYetWiredEmptyState` — never mock data, never demo-toggle.
+- Glossary rules: never use "Equipment" as a separate concept (use Asset); "Checklist" is a user-facing label for `TestProcedureInstance.level = L2`, never its own entity.
+- Existing test patterns: `derivePhase.test.ts` (pure), `useUrlFilters.test.ts` (hook), `CreateAssetModal.test.ts` (component), `commissioning_execution/ui.test.tsx` (cross-module).
+- Reskin pattern established by US-015..US-018: copy visual structure from `frontend-design/screens/*.jsx`, port to TSX, wire to Supabase APIs, delete the kit file when fully ported.
+---
