@@ -32,6 +32,24 @@
   - US-019 wires the actual sign() call with UI confirmation; for US-018 the button just calls sign() directly
 ---
 
+## 2026-06-08 - US-020
+- Added MobileChrome component to run/page.tsx: one-item-at-a-time view with large (min 56px) Pass/Fail/N/A buttons
+- useIsMobile() hook: MediaQueryList listener at 639px breakpoint, SSR-safe (defaults to false)
+- Sticky progress bar at top with template name, asset tag, WBar, and pass/total count
+- Next/Previous item navigation with Prev disabled on first item; last item shows "Review & Sign →" to reach summary view
+- Summary view: pass/fail/na/remaining counts + large Sign & Lock button (disabled until remaining=0)
+- Sign & lock affordance in summary view; same sign() from useL2InstanceRuntime engine
+- Locked banner shown in mobile chrome same as desktop (🔒 icon + signer name + date)
+- All MobileResponseBtn controls disabled when isLocked
+- LockError inline error ("This checklist is locked") surfaced in MobileChrome handleResponse
+- Desktop chrome unchanged — same useL2InstanceRuntime engine drives both chromes
+- Files changed: run/page.tsx (added MobileChrome, MobileResponseBtn, useIsMobile)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - useIsMobile: initialize to false (SSR-safe), set from MediaQueryList in useEffect
+  - Mobile sign affordance on summary view (not inline) avoids accidental sign on last item
+  - MobileChrome receives resolved userName from parent to avoid duplicate auth calls
+
 ## 2026-06-08 - US-019
 - Exposed `signature: Signature | null` from useL2InstanceRuntime hook (added to L2InstanceRuntimeResult interface and return value)
 - Added locked banner in RunPage: prominent "🔒 Locked by {name} on {date}" banner at top, only shown when isLocked && signature are both truthy
