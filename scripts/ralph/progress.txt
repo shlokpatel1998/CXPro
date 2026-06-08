@@ -47,3 +47,16 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Asset.space_id is looked up in spaceMap (passed from parent page); Systems not yet available on Asset detail
   - Parent asset link uses relative URL `../assets/[id]` which works within the Next.js route structure
 ---
+
+## 2026-06-08 - US-004
+- Updated AssetDevices.tsx to meet acceptance criteria: columns Tag, Type, Status, Cx progress, derived Phase (removed Description column)
+- Fetches all project instances via listInstances(projectId) and groups by asset_id for efficient per-child phase derivation
+- Derives phase using derivePhase() from derivePhase.ts, maps to human-readable labels (pre-install → Pre-install, L2 → Pre-functional, etc.)
+- Cx progress shows "{N} active" when instances exist, "—" when none
+- Empty state renders WEmpty with "No sub-assets" title (real empty state, not NotYetWiredEmptyState)
+- Files changed: AssetDevices.tsx (updated)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing failures unrelated to this story
+- **Learnings for future iterations:**
+  - listInstances(projectId) fetches all project instances; group by asset_id in memory for per-asset derivation
+  - Instance type from commissioning_execution/api has asset_id (nullable), level, status — compatible with PhaseInstance
+---
