@@ -77,3 +77,18 @@ Started: Sun Jun  7 20:12:50 CDT 2026
   - Template.steps is unknown[] — Array.isArray() check needed before .length
   - Completion ratio derived from status: complete=all/all, in_progress=—/total, pending=0/total
 ---
+
+## 2026-06-08 - US-006
+- Updated AssetTests.tsx to filter L1/L3/L4/L5 instances (previously missed L1, used Set instead of Array for O(1) lookup)
+- Added level badge via WPill (unfilled) with distinct tones: L1=ink, L3=primary, L4=warn, L5=ok
+- Level labels: L1 Factory Witness, L3 Start-Up, L4 FPT, L5 IST
+- Added click-to-navigate via useRouter to /project/[id]/test-procedure-instances/[instanceId]/run
+- Added completion ratio column (same derivation as AssetChecklists)
+- Added STATUS_LABEL for human-readable status pill copy
+- Empty state: WEmpty with "No tests yet" title
+- Files changed: AssetTests.tsx (rewrite)
+- TypeScript typecheck: PASS; Tests: 4 pre-existing dashboard failures unrelated to this story
+- **Learnings for future iterations:**
+  - listInstances only supports single level filter; use asset_id filter + in-memory Set.has() for multi-level filtering
+  - WPill filled={false} renders an outlined badge — useful for level badges to visually distinguish from status pills
+---
