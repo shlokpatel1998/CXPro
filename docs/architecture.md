@@ -18,6 +18,8 @@ This document covers:
 13. v0 / v1 / Year-2 Scope Tiering
 14. Out of Scope (Year 1)
 
+The single canonical domain glossary is [`CONTEXT.md`](../CONTEXT.md). This document does not re-define terms.
+
 End-to-end data flow example appears in §2.4 as part of the Domain Model.
 
 ---
@@ -603,14 +605,3 @@ Every v0 feature serves this narrative. Anything that doesn't gets cut.
 - Pre-sales / CRM (out of CXPro entirely)
 - Non-hyperscaler verticals: Ontario government/hospital, pharma CQV (IQ/OQ/PQ), FDA 21 CFR Part 11, FedRAMP / Protected B — explicitly not pursued (see ADR 0007)
 
----
-
-## 15. Glossary
-
-### Equipment
-UI alias for the join of TestProcedureInstance and ExtractedSpec tables. In the user interface, "Equipment" represents test procedures paired with their extracted specifications. Note: There is no Asset table in v0; equipment metadata comes from ExtractedSpec joined to TestProcedureInstance.
-
-### Inbox vs Dashboard
-These are distinct concepts that must not be conflated:
-- **Inbox**: The OCA (Operations Control Agent) persona home page that spans across all projects. Shows items requiring attention from any project the user has access to.
-- **Dashboard**: The project-specific home page. Shows status, metrics, and recent activity for a single project context.
