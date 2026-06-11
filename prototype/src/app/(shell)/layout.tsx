@@ -1,12 +1,240 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DemoProvider } from "@/demo-state/DemoContext";
+import { DemoProvider, useDemoState } from "@/demo-state/DemoContext";
 import { AiChatDrawer } from "@/ai-surface";
+import usersData from "@/fixtures/data/users.json";
 
 const PROJECT_NAME = "Alpha DC — 5MW Colo";
+
+type PersonaKey = "cm" | "oca" | "cx_engineer" | "field_tech";
+
+interface PersonaOption {
+  key: PersonaKey;
+  label: string;
+  initials: string;
+  color: string;
+  title: string;
+}
+
+const PERSONA_LABEL: Record<PersonaKey, string> = {
+  cm: "CM",
+  oca: "OCA",
+  cx_engineer: "Cx Engineer",
+  field_tech: "Field Tech",
+};
+
+const PERSONAS: PersonaOption[] = usersData.map((u) => ({
+  key: u.persona as PersonaKey,
+  label: PERSONA_LABEL[u.persona as PersonaKey] ?? u.persona,
+  initials: u.avatar_initials,
+  color: u.avatar_color,
+  title: u.title,
+}));
+
+function ShellHeader() {
+  const { state, dispatch } = useDemoState();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const currentPersona = PERSONAS.find((p) => p.key === state.persona) ?? PERSONAS[0];
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    if (open) document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open]);
+
+  function selectPersona(key: PersonaKey) {
+    dispatch({ kind: "switch-persona", persona: key });
+    setOpen(false);
+  }
+
+  return (
+    <header
+      style={{
+        height: 48,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "0 16px",
+        borderBottom: "1px solid var(--ui-line, #e5e7eb)",
+        background: "var(--ui-bg, #fff)",
+        flexShrink: 0,
+        fontFamily: "Geist, ui-sans-serif, system-ui, sans-serif",
+      }}
+    >
+      <span
+        style={{
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--ui-ink, #111)",
+        }}
+      >
+        {PROJECT_NAME}
+      </span>
+
+      <div ref={ref} style={{ position: "relative" }}>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "4px 10px 4px 6px",
+            border: "1px solid var(--ui-line, #e5e7eb)",
+            borderRadius: 20,
+            background: open ? "var(--ui-panel, #f9fafb)" : "var(--ui-bg, #fff)",
+            cursor: "pointer",
+            fontFamily: "inherit",
+            transition: "background 0.12s",
+          }}
+        >
+          <span
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: "50%",
+              background: currentPersona.color,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              flexShrink: 0,
+            }}
+          >
+            {currentPersona.initials}
+          </span>
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: "var(--ui-ink, #374151)",
+            }}
+          >
+            {currentPersona.label}
+          </span>
+          <span style={{ fontSize: 10, color: "var(--ui-dim, #9ca3af)", lineHeight: 1 }}>
+            ▾
+          </span>
+        </button>
+
+        {open && (
+          <ul
+            role="listbox"
+            style={{
+              position: "absolute",
+              top: "calc(100% + 6px)",
+              right: 0,
+              minWidth: 200,
+              background: "var(--ui-bg, #fff)",
+              border: "1px solid var(--ui-line, #e5e7eb)",
+              borderRadius: 8,
+              boxShadow: "0 4px 16px rgba(0,0,0,0.10)",
+              padding: "4px 0",
+              listStyle: "none",
+              margin: 0,
+              zIndex: 100,
+            }}
+          >
+            {PERSONAS.map((p) => {
+              const isSelected = p.key === state.persona;
+              return (
+                <li
+                  key={p.key}
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => selectPersona(p.key)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    padding: "8px 14px",
+                    cursor: "pointer",
+                    background: isSelected ? "var(--ui-panel, #f9fafb)" : "transparent",
+                    transition: "background 0.1s",
+                  }}
+                  onMouseEnter={(e) =>
+                    ((e.currentTarget as HTMLElement).style.background =
+                      "var(--ui-panel, #f9fafb)")
+                  }
+                  onMouseLeave={(e) =>
+                    ((e.currentTarget as HTMLElement).style.background = isSelected
+                      ? "var(--ui-panel, #f9fafb)"
+                      : "transparent")
+                  }
+                >
+                  <span
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: "50%",
+                      background: p.color,
+                      color: "#fff",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: "0.04em",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {p.initials}
+                  </span>
+                  <div style={{ flex: 1 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        fontWeight: isSelected ? 600 : 400,
+                        color: isSelected
+                          ? "var(--ui-accent, #3b82f6)"
+                          : "var(--ui-ink, #374151)",
+                      }}
+                    >
+                      {p.label}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: "var(--ui-dim, #9ca3af)",
+                        marginTop: 1,
+                      }}
+                    >
+                      {p.title}
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: "var(--ui-accent, #3b82f6)",
+                        fontWeight: 700,
+                      }}
+                    >
+                      ✓
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </header>
+  );
+}
 
 interface NavItem {
   label: string;
@@ -171,16 +399,37 @@ export default function ShellLayout({
         }}
       >
         <LeftRail />
-        <main
+        <div
           style={{
             flex: 1,
-            overflowY: "auto",
             minWidth: 0,
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+            overflow: "hidden",
           }}
         >
-          {children}
-        </main>
-        <RightDrawer />
+          <ShellHeader />
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              minHeight: 0,
+              overflow: "hidden",
+            }}
+          >
+            <main
+              style={{
+                flex: 1,
+                overflowY: "auto",
+                minWidth: 0,
+              }}
+            >
+              {children}
+            </main>
+            <RightDrawer />
+          </div>
+        </div>
       </div>
     </DemoProvider>
   );
