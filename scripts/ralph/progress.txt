@@ -56,6 +56,26 @@
   - The Draft RFI card has a second `AiProposedActionButton` — both trigger the same `handleConfirmDeviation`; after confirmation both are hidden by `!isConfirmed` guard
 ---
 
+## 2026-06-11 - US-029
+- Updated `prototype/src/app/(shell)/layout.tsx` — mobile responsive drawer → FAB + bottom sheet
+- Added `useIsMobile(breakpoint=768)` hook: `window.matchMedia` with change listener, SSR-safe (default false)
+- On viewports < 768px: `<RightDrawer>` is hidden, a fixed ⚡ FAB (52×52, accent color, bottom-right) replaces it
+- Tapping the FAB opens `<AiBottomSheet>` — a `position: fixed; inset: 0` overlay with semi-opaque backdrop + slide-up sheet
+- Bottom sheet: `borderRadius: 16px 16px 0 0`, `height: 70vh`, pill drag handle at top, contains `<AiChatDrawer>`
+- Swipe-down dismiss: `onTouchStart/Move/End` on the sheet div; swipe > 80px triggers `onClose()` with spring-back animation
+- Clicking the backdrop also closes the sheet
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-029 - Mobile responsive — drawer collapses to FAB + bottom sheet`
+- Files changed: prototype/src/app/(shell)/layout.tsx
+- **Learnings for future iterations:**
+  - `useIsMobile` initializes to `false` to avoid SSR hydration mismatch — mobile state set after mount in `useEffect`
+  - `AiBottomSheet` renders `null` when `open === false` (early return) — no DOM presence when closed
+  - Swipe-down uses `useRef` for `dragStartY` + `dragCurrentY` (not state) to avoid re-renders during drag; `translateY` is the only state
+  - `transition: translateY === 0 ? "transform 0.25s ease" : "none"` — smooth spring-back on release, no jank during active drag
+  - FAB rendered outside the main shell `<div>` as a sibling so it layers on top via `position: fixed; zIndex: 150`
+  - Bottom sheet at `zIndex: 200` (above FAB at 150, above command palette at 999... wait: palette stays at 999 which is fine)
+---
+
 ## Codebase Patterns
 - This is a fresh prototype build — `prototype/` directory will be a sibling to `frontend/`
 - Frontend typecheck: `cd frontend && npm run type-check`
