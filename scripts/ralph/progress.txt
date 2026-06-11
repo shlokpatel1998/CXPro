@@ -206,6 +206,24 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `RightDrawer` currently has no per-route entity scope; future screens (asset-detail, checklist-detail) should expose their entity via a context or URL param and pass to `AiChatDrawer`
 ---
 
+## 2026-06-11 - US-014
+- Added `ShellHeader` component to `prototype/src/app/(shell)/layout.tsx`
+- Header renders a pill-shaped persona chip (avatar swatch + persona label + ▾ caret)
+- Clicking the chip opens a listbox dropdown listing all 4 personas (CM, OCA, Cx Engineer, Field Tech) with avatar swatches, role labels, and titles sourced from `users.json`
+- Selecting a persona dispatches `{ kind: 'switch-persona', persona }` to the demo state machine via `useDemoState()`
+- Selected persona is highlighted with accent color + checkmark; chip updates immediately
+- Click-outside closes the dropdown (mousedown listener, cleaned up on close)
+- Shell layout restructured: LeftRail | (column: ShellHeader / (row: main + RightDrawer))
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-014 - Persona switcher chip in shell header`
+- Files changed: prototype/src/app/(shell)/layout.tsx
+- **Learnings for future iterations:**
+  - `ShellHeader` must be inside `DemoProvider` to call `useDemoState()` — the provider wraps the whole shell in `ShellLayout`
+  - Persona options built from `users.json` at module level — no fixture-fetch at render time
+  - Click-outside pattern: `useRef` on container + `mousedown` listener on `document` in a `useEffect` that cleans up on close
+  - Layout restructure: wrap center+right in a column flex div so the header sits above both main and the right drawer
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
