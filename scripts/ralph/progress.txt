@@ -154,6 +154,21 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - AI surface components live at `prototype/src/ai-surface/` — import from `@/ai-surface`
 ---
 
+## 2026-06-11 - US-011
+- Created `prototype/src/ai-surface/AiProposedActionButton.tsx`: renders nothing if `citations` is empty; otherwise shows ⚡ lightning-bolt + "AI proposed" label with two-step confirmation gate (click → confirm/cancel)
+- Created `prototype/src/ai-surface/FeedbackThumbs.tsx`: three-state (idle/up/down) with a fourth "correcting" state for the "correct this" text correction flow; no persistence
+- Updated `prototype/src/ai-surface/index.ts` barrel to export both new components and their prop types
+- Updated `/ai-surface-preview` page to include standalone sections for each new component plus combined card example
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-011 - AI-surface primitives — AiProposedActionButton and FeedbackThumbs`
+- Files changed: prototype/src/ai-surface/{AiProposedActionButton,FeedbackThumbs}.tsx (new), prototype/src/ai-surface/index.ts, prototype/src/app/ai-surface-preview/page.tsx
+- **Learnings for future iterations:**
+  - `AiProposedActionButton` guards with `if (citations.length === 0) return null` — caller passes real citations so it renders
+  - Confirmation gate uses local `confirming` boolean state — no external state needed
+  - `FeedbackThumbs` uses a `FeedbackState` union type (`idle | up | down | correcting`) with inline textarea in correcting state
+  - Both components are props-only (`"use client"`, no fixture access)
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
