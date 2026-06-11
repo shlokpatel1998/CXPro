@@ -378,3 +378,21 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Safety acknowledgment uses local `useState(false)` — no demo state machine involvement (it's a UX confirmation, not a step advance)
   - FT_BLOCKERS deep-link logic: check `blk.tag.startsWith("DEV")` before router.push to avoid navigating on non-deviation notes
 ---
+
+## 2026-06-11 - US-023
+- Created `prototype/src/app/(shell)/assets/[tag]/page.tsx` — Asset detail screen at `/assets/[tag]`
+- Header: Tag (monospace accent), AssetType + manufacturer + model, lifecycle state chip, system chips (accent color), space chip, parent asset button (navigates up the hierarchy)
+- State-machine action buttons: role-filtered via `ALLOWED_TRANSITIONS[lifecycle_state]` intersected with `ROLE_ALLOWED_TRANSITIONS[persona]` — fixture-driven, no real state transitions
+- Panel A (Nameplate & Points): nameplate key/value table from `asset.nameplate` + serial, ISA control points table with ISA tag, label, signal type, range, units
+- Panel B (Tests & Deviations): checklist cards linked to `/checklists`, deviation cards linked to `/deviations/[id]` with status chips
+- Right drawer: `<AiChatDrawer>` scoped to `{ kind: "asset", id, label: tag }` inline in the page (not the shell drawer)
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-023 - Asset detail screen with Panel A and Panel B`
+- Files changed: prototype/src/app/(shell)/assets/[tag]/page.tsx (new)
+- **Learnings for future iterations:**
+  - Asset detail page renders its own `<AiChatDrawer>` in a right column (320px) rather than relying on the shell's global drawer — allows entity-scoped chat per detail screen
+  - `ALLOWED_TRANSITIONS` keyed by `lifecycle_state` × `ROLE_ALLOWED_TRANSITIONS` keyed by `persona` — intersection gives role-filtered action buttons without complex state machine logic
+  - `asset.nameplate` typed as `Record<string, unknown>` — cast to `Record<string, unknown>` and use `Object.entries()` for table rendering
+  - `asset.points` typed array: cast to `Array<{ id, label, isa_tag?, signal_type?, range?, units? }>` for typed destructuring in JSX
+  - Panel switching uses local `useState<"a" | "b">("a")` — no URL-based tab state needed for the demo
+---
