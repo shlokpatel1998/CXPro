@@ -1262,6 +1262,273 @@ function CxEngineerDashboard() {
   );
 }
 
+const FT_ASSIGNMENTS = [
+  { id: "ft-a1", checklist: "cl-ups-04-l2", title: "UPS-04 Pre-Functional Checklist", asset: "UPS-04", location: "Row A, Rack 4", discipline: "Power", status: "pending" as "pending" | "pass" | "fail" },
+  { id: "ft-a2", checklist: "cl-ct-1-l2", title: "CT-1 Pre-Functional Checklist", asset: "CT-1", location: "Cooling Tower Yard", discipline: "Cooling", status: "pending" as "pending" | "pass" | "fail" },
+  { id: "ft-a3", checklist: "cl-fm200-1-l2", title: "FM200-1 Pre-Functional Checklist", asset: "FM200-1", location: "Data Hall, N-Wall", discipline: "Fire", status: "pending" as "pending" | "pass" | "fail" },
+];
+
+const FT_WALKING_ORDER = [
+  { seq: 1, asset: "UPS-04", location: "Row A, Rack 4", reason: "Power-up sequence must precede cooling walk" },
+  { seq: 2, asset: "CT-1", location: "Cooling Tower Yard", reason: "Outdoor access before midday heat" },
+  { seq: 3, asset: "FM200-1", location: "Data Hall, N-Wall", reason: "Suppression test requires powered rack row" },
+];
+
+const FT_BLOCKERS = [
+  {
+    id: "blk-1",
+    tag: "DEV-001",
+    title: "UPS-01 bypass transfer time > 4ms spec",
+    asset: "UPS-01",
+    flaggedBy: "Rosa N.",
+    age: 1,
+  },
+  {
+    id: "blk-2",
+    tag: "NOTE-03",
+    title: "CT-1 inlet strainer clogged — cleaned, re-check flow balance",
+    asset: "CT-1",
+    flaggedBy: "Rosa N.",
+    age: 0,
+  },
+];
+
+function FieldTechDashboard() {
+  const [safetyAck, setSafetyAck] = useState(false);
+  const [ftStatuses, setFtStatuses] = useState<Record<string, "pending" | "pass" | "fail">>(() =>
+    Object.fromEntries(FT_ASSIGNMENTS.map((a) => [a.id, a.status]))
+  );
+  const router = useRouter();
+
+  return (
+    <div
+      style={{
+        padding: "16px 12px",
+        maxWidth: 430,
+        margin: "0 auto",
+        display: "flex",
+        flexDirection: "column",
+        gap: 16,
+        fontFamily: FONT,
+      }}
+    >
+      <div>
+        <h1 style={{ fontFamily: FONT, fontSize: 18, fontWeight: 700, color: "var(--ui-ink, #111)", margin: 0, marginBottom: 2 }}>
+          Good morning, Rosa
+        </h1>
+        <div style={{ fontFamily: FONT, fontSize: 12, color: "var(--ui-dim, #6b7280)" }}>
+          Alpha DC — 5MW Colo · Thu Jun 11
+        </div>
+      </div>
+
+      <div
+        style={{
+          background: safetyAck ? "rgba(16,185,129,0.08)" : "rgba(245,158,11,0.07)",
+          border: `1.5px solid ${safetyAck ? "rgba(16,185,129,0.35)" : "rgba(245,158,11,0.35)"}`,
+          borderRadius: 12,
+          padding: 16,
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontSize: 16 }}>{safetyAck ? "✅" : "🔒"}</span>
+          <span style={{ fontFamily: FONT, fontSize: 13, fontWeight: 700, color: safetyAck ? "#10b981" : "#f59e0b" }}>
+            {safetyAck ? "Safety acknowledged — safe to start work" : "Safety check required before starting"}
+          </span>
+        </div>
+        {!safetyAck && (
+          <div style={{ fontFamily: FONT, fontSize: 12, color: "var(--ui-dim, #6b7280)", lineHeight: 1.4 }}>
+            LOTO confirmed · PPE (arc flash, Class E hard hat, safety glasses) · Emergency exits briefed
+          </div>
+        )}
+        {!safetyAck && (
+          <button
+            onClick={() => setSafetyAck(true)}
+            style={{
+              fontFamily: FONT,
+              fontSize: 13,
+              fontWeight: 700,
+              color: "#fff",
+              background: "#f59e0b",
+              border: "none",
+              borderRadius: 8,
+              padding: "12px 16px",
+              cursor: "pointer",
+              width: "100%",
+              letterSpacing: "0.01em",
+            }}
+          >
+            I&apos;m safe to start work
+          </button>
+        )}
+      </div>
+
+      <Card style={{ padding: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+          <span style={{ fontSize: 13, color: "#8b5cf6" }}>⚡</span>
+          <SectionTitle>AI-Suggested Walking Order</SectionTitle>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {FT_WALKING_ORDER.map((step) => (
+            <div
+              key={step.seq}
+              style={{
+                display: "flex",
+                gap: 12,
+                alignItems: "flex-start",
+              }}
+            >
+              <div
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: "50%",
+                  background: "var(--ui-accent, #3b82f6)",
+                  color: "#fff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {step.seq}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 600, color: "var(--ui-ink, #111)", marginBottom: 1 }}>
+                  {step.asset}
+                </div>
+                <div style={{ fontFamily: FONT, fontSize: 11, color: "var(--ui-dim, #6b7280)", marginBottom: 2 }}>
+                  📍 {step.location}
+                </div>
+                <div style={{ fontFamily: FONT, fontSize: 11, color: "#8b5cf6", fontStyle: "italic" }}>
+                  {step.reason}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card style={{ padding: 14 }}>
+        <SectionTitle>Today&apos;s Assignments</SectionTitle>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {FT_ASSIGNMENTS.map((assignment) => {
+            const s = ftStatuses[assignment.id];
+            const disciplineColor = DISCIPLINE_COLOR_MAP[assignment.discipline] ?? "#6b7280";
+            return (
+              <div
+                key={assignment.id}
+                style={{
+                  borderRadius: 10,
+                  border: `1.5px solid ${s === "pass" ? "rgba(16,185,129,0.3)" : s === "fail" ? "rgba(239,68,68,0.3)" : "var(--ui-line, #e5e7eb)"}`,
+                  background: s === "pass" ? "rgba(16,185,129,0.04)" : s === "fail" ? "rgba(239,68,68,0.04)" : "var(--ui-bg, #fff)",
+                  padding: "12px 14px",
+                }}
+              >
+                <div style={{ fontFamily: FONT, fontSize: 13, fontWeight: 700, color: s === "pass" ? "#10b981" : s === "fail" ? "#ef4444" : "var(--ui-ink, #111)", marginBottom: 3, textDecoration: s === "pass" ? "line-through" : "none" }}>
+                  {assignment.title}
+                </div>
+                <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+                  <span
+                    style={{
+                      fontFamily: FONT,
+                      fontSize: 10,
+                      fontWeight: 600,
+                      color: disciplineColor,
+                      background: `${disciplineColor}15`,
+                      borderRadius: 6,
+                      padding: "1px 7px",
+                    }}
+                  >
+                    {assignment.asset}
+                  </span>
+                  <span style={{ fontFamily: FONT, fontSize: 10, color: "var(--ui-dim, #9ca3af)" }}>
+                    📍 {assignment.location}
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    onClick={() => setFtStatuses((prev) => ({ ...prev, [assignment.id]: s === "pass" ? "pending" : "pass" }))}
+                    style={{
+                      flex: 1,
+                      fontFamily: FONT,
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: s === "pass" ? "#fff" : "#10b981",
+                      background: s === "pass" ? "#10b981" : "rgba(16,185,129,0.1)",
+                      border: `1.5px solid ${s === "pass" ? "#10b981" : "rgba(16,185,129,0.3)"}`,
+                      borderRadius: 8,
+                      padding: "12px 8px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    ✓ Pass
+                  </button>
+                  <button
+                    onClick={() => setFtStatuses((prev) => ({ ...prev, [assignment.id]: s === "fail" ? "pending" : "fail" }))}
+                    style={{
+                      flex: 1,
+                      fontFamily: FONT,
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: s === "fail" ? "#fff" : "#ef4444",
+                      background: s === "fail" ? "#ef4444" : "rgba(239,68,68,0.1)",
+                      border: `1.5px solid ${s === "fail" ? "#ef4444" : "rgba(239,68,68,0.3)"}`,
+                      borderRadius: 8,
+                      padding: "12px 8px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    ✗ Fail
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      <Card style={{ padding: 14 }}>
+        <SectionTitle>Open Blockers I Flagged</SectionTitle>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {FT_BLOCKERS.map((blk) => (
+            <div
+              key={blk.id}
+              style={{
+                display: "flex",
+                gap: 10,
+                alignItems: "flex-start",
+                borderBottom: "1px solid var(--ui-line, #e5e7eb)",
+                paddingBottom: 10,
+                cursor: "pointer",
+              }}
+              onClick={() => blk.tag.startsWith("DEV") && router.push(`/deviations/${blk.id === "blk-1" ? "dev-ups01-bypass-001" : ""}`)}
+            >
+              <span style={{ fontSize: 14, color: "#ef4444", marginTop: 1, flexShrink: 0 }}>⚠</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontFamily: FONT, fontSize: 12, fontWeight: 600, color: "var(--ui-ink, #111)", marginBottom: 2, lineHeight: 1.35 }}>
+                  {blk.tag} · {blk.title}
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <span style={{ fontFamily: FONT, fontSize: 10, color: "var(--ui-dim, #9ca3af)" }}>{blk.asset}</span>
+                  <span style={{ fontFamily: FONT, fontSize: 10, color: "var(--ui-dim, #9ca3af)" }}>
+                    {blk.age === 0 ? "today" : `${blk.age}d ago`}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 function CmDashboard() {
   return (
     <div style={{ padding: 28, maxWidth: 1100, display: "flex", flexDirection: "column", gap: 20 }}>
@@ -1355,6 +1622,10 @@ export default function DashboardPage() {
     return <CxEngineerDashboard />;
   }
 
+  if (persona === "field_tech") {
+    return <FieldTechDashboard />;
+  }
+
   return (
     <div style={{ padding: 32 }}>
       <h1
@@ -1369,8 +1640,7 @@ export default function DashboardPage() {
         Dashboard
       </h1>
       <p style={{ fontFamily: FONT, fontSize: 14, color: "var(--ui-dim, #6b7280)" }}>
-        Switch to CM, OCA, or Cx Engineer persona to see the relevant dashboard. Field Tech
-        variant is coming in US-021.
+        Switch to a persona to see the relevant dashboard.
       </p>
     </div>
   );
