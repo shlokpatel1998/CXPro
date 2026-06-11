@@ -6,6 +6,103 @@ import { useDemoState } from "@/demo-state/DemoContext";
 
 const FONT = "Geist, ui-sans-serif, system-ui, sans-serif";
 
+const TODAY = new Date("2026-06-11");
+
+function addDays(d: Date, n: number): Date {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+
+function fmtMd(d: Date): string {
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+const GANTT_TASKS = [
+  { id: "g1", label: "Critical Power — UPS-04 SAT", start: 0, end: 2, color: "#10b981", discipline: "Power" },
+  { id: "g2", label: "Cooling — CT-2 Pump Test", start: 1, end: 4, color: "#3b82f6", discipline: "Cooling" },
+  { id: "g3", label: "Fire Suppression — FM200-1 Pressure Test", start: 3, end: 6, color: "#f59e0b", discipline: "Fire" },
+  { id: "g4", label: "CRAH-03 / CRAH-04 L2 PFC", start: 5, end: 9, color: "#3b82f6", discipline: "Cooling" },
+  { id: "g5", label: "DCIM/BMS — NSW-CORE-1 Integration", start: 7, end: 12, color: "#8b5cf6", discipline: "DCIM" },
+  { id: "g6", label: "OAC Witness — Critical Power Chain", start: 10, end: 11, color: "#ef4444", discipline: "Witness" },
+  { id: "g7", label: "ATS-1 / ATS-2 Retesting (post DEV-001)", start: 11, end: 14, color: "#ef4444", discipline: "Power" },
+  { id: "g8", label: "CHILLER-1 / CHILLER-2 L2 PFC", start: 13, end: 17, color: "#3b82f6", discipline: "Cooling" },
+  { id: "g9", label: "Structural / Architectural Sign-off", start: 16, end: 17, color: "#6b7280", discipline: "Structural" },
+  { id: "g10", label: "Punch-list Walk", start: 18, end: 20, color: "#f59e0b", discipline: "General" },
+];
+
+const CREW_DAYS = 21;
+const CREW_MEMBERS = [
+  { name: "Rosa N.", role: "Field Tech" },
+  { name: "Derek T.", role: "Cx Eng" },
+  { name: "James K.", role: "Field Tech" },
+  { name: "Maria L.", role: "Field Tech" },
+  { name: "Sam P.", role: "Cx Eng" },
+];
+
+const CREW_UTILIZATION: Record<string, number[]> = {
+  "Rosa N.":  [1,1,1,1,0,1,1,1,0,0,1,1,1,1,0,1,1,1,0,0,1],
+  "Derek T.": [1,1,0,1,1,1,1,0,0,1,1,1,0,1,1,1,1,0,1,1,0],
+  "James K.": [0,1,1,1,1,0,0,1,1,1,0,0,1,1,1,0,1,1,1,1,0],
+  "Maria L.": [1,0,1,1,0,1,1,1,1,0,1,0,1,1,0,1,1,1,1,0,1],
+  "Sam P.":   [0,0,1,0,1,1,1,1,0,1,1,1,1,0,1,1,0,1,1,1,1],
+};
+
+const CRITICAL_PATH_RISKS = [
+  {
+    id: "r1",
+    task: "ATS Retesting (post DEV-001)",
+    risk: "Vendor RFI-001 response delayed → pushes ATS retest by 3 days",
+    impact: "high" as const,
+    mitigant: "Escalate to Eaton PM today; parallel-path manual witness",
+  },
+  {
+    id: "r2",
+    task: "CT-2 Pump Test",
+    risk: "Condenser water flow below spec at 82% — may require additional balance",
+    impact: "medium" as const,
+    mitigant: "Balancing contractor on-site Wed; buffer in schedule",
+  },
+  {
+    id: "r3",
+    task: "OAC Witness — Critical Power Chain",
+    risk: "Owner rep availability not confirmed for 6/21",
+    impact: "medium" as const,
+    mitigant: "Send calendar hold today; alternate date 6/23",
+  },
+  {
+    id: "r4",
+    task: "FM200-1 Pressure Test",
+    risk: "AHJ inspection scheduled but permit not yet confirmed",
+    impact: "low" as const,
+    mitigant: "Permit application submitted; track daily",
+  },
+];
+
+const OPEN_RFIS = [
+  {
+    id: "RFI-001",
+    subject: "UPS-01 bypass transfer time exceeds 4ms spec — Eaton clarification",
+    status: "pending_vendor" as const,
+    age: 4,
+    linkedDev: "dev-ups01-bypass-001",
+  },
+  {
+    id: "RFI-002",
+    subject: "CT-2 condenser water flow balance tolerance — Trane acceptance criteria",
+    status: "pending_vendor" as const,
+    age: 2,
+    linkedDev: null,
+  },
+  {
+    id: "RFI-003",
+    subject: "SWGR-2A BKR-2A-01 trip curve setting confirmation",
+    status: "answered" as const,
+    age: 7,
+    linkedDev: null,
+  },
+];
+
 const DISCIPLINE_HEALTH = [
   { discipline: "Critical Power", complete: 92, total: 100, color: "#10b981" },
   { discipline: "Cooling", complete: 78, total: 100, color: "#3b82f6" },
@@ -340,6 +437,425 @@ function AiProgramBriefWidget() {
   );
 }
 
+function GanttChart() {
+  const totalDays = CREW_DAYS;
+  const colWidth = 28;
+
+  return (
+    <Card>
+      <SectionTitle>3-Week Look-Ahead</SectionTitle>
+      <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: totalDays * colWidth + 160 }}>
+          <div style={{ display: "flex", marginBottom: 4, marginLeft: 160 }}>
+            {Array.from({ length: totalDays }).map((_, i) => {
+              const d = addDays(TODAY, i);
+              const isToday = i === 0;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    width: colWidth,
+                    flexShrink: 0,
+                    textAlign: "center",
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    color: isToday ? "var(--ui-accent, #3b82f6)" : "var(--ui-dim, #9ca3af)",
+                    fontWeight: isToday ? 700 : 400,
+                    borderLeft: isToday ? "2px solid var(--ui-accent, #3b82f6)" : undefined,
+                  }}
+                >
+                  {fmtMd(d)}
+                </div>
+              );
+            })}
+          </div>
+
+          {GANTT_TASKS.map((task) => (
+            <div
+              key={task.id}
+              style={{ display: "flex", alignItems: "center", marginBottom: 5 }}
+            >
+              <div
+                style={{
+                  width: 160,
+                  flexShrink: 0,
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  color: "var(--ui-ink, #374151)",
+                  paddingRight: 8,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+                title={task.label}
+              >
+                {task.label}
+              </div>
+              <div style={{ position: "relative", flex: 1, height: 20 }}>
+                <div
+                  style={{
+                    position: "absolute",
+                    left: task.start * colWidth,
+                    width: (task.end - task.start) * colWidth,
+                    height: 16,
+                    top: 2,
+                    background: task.color,
+                    borderRadius: 4,
+                    opacity: 0.85,
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function CrewHeatmap() {
+  const totalDays = CREW_DAYS;
+  const colWidth = 28;
+
+  return (
+    <Card>
+      <SectionTitle>Crew Utilization Heatmap</SectionTitle>
+      <div style={{ overflowX: "auto" }}>
+        <div style={{ minWidth: totalDays * colWidth + 100 }}>
+          <div style={{ display: "flex", marginBottom: 4, marginLeft: 100 }}>
+            {Array.from({ length: totalDays }).map((_, i) => {
+              const d = addDays(TODAY, i);
+              return (
+                <div
+                  key={i}
+                  style={{
+                    width: colWidth,
+                    flexShrink: 0,
+                    textAlign: "center",
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    color: "var(--ui-dim, #9ca3af)",
+                  }}
+                >
+                  {fmtMd(d)}
+                </div>
+              );
+            })}
+          </div>
+
+          {CREW_MEMBERS.map((member) => {
+            const util = CREW_UTILIZATION[member.name];
+            return (
+              <div
+                key={member.name}
+                style={{ display: "flex", alignItems: "center", marginBottom: 4 }}
+              >
+                <div
+                  style={{
+                    width: 100,
+                    flexShrink: 0,
+                    fontFamily: FONT,
+                    fontSize: 11,
+                    color: "var(--ui-ink, #374151)",
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>{member.name}</span>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: "var(--ui-dim, #9ca3af)",
+                      marginLeft: 4,
+                    }}
+                  >
+                    {member.role}
+                  </span>
+                </div>
+                <div style={{ display: "flex", gap: 2 }}>
+                  {util.map((v, i) => (
+                    <div
+                      key={i}
+                      title={`${fmtMd(addDays(TODAY, i))}: ${v ? "Assigned" : "Free"}`}
+                      style={{
+                        width: colWidth - 4,
+                        height: 20,
+                        borderRadius: 3,
+                        background: v
+                          ? "var(--ui-accent, #3b82f6)"
+                          : "var(--ui-panel, #f3f4f6)",
+                        opacity: v ? 0.8 : 1,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          <div
+            style={{
+              display: "flex",
+              gap: 12,
+              marginTop: 10,
+              fontFamily: FONT,
+              fontSize: 11,
+              color: "var(--ui-dim, #6b7280)",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 3,
+                  background: "var(--ui-accent, #3b82f6)",
+                  opacity: 0.8,
+                }}
+              />
+              Assigned
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <div
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 3,
+                  background: "var(--ui-panel, #f3f4f6)",
+                }}
+              />
+              Free
+            </div>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function CriticalPathRiskPanel() {
+  const impactColor = { high: "#ef4444", medium: "#f59e0b", low: "#10b981" };
+  const impactBg = {
+    high: "rgba(239,68,68,0.08)",
+    medium: "rgba(245,158,11,0.08)",
+    low: "rgba(16,185,129,0.08)",
+  };
+
+  return (
+    <Card>
+      <SectionTitle>Critical-Path Risk</SectionTitle>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {CRITICAL_PATH_RISKS.map((r) => (
+          <div
+            key={r.id}
+            style={{
+              borderLeft: `3px solid ${impactColor[r.impact]}`,
+              paddingLeft: 12,
+              background: impactBg[r.impact],
+              borderRadius: "0 6px 6px 0",
+              padding: "10px 12px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 4,
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: impactColor[r.impact],
+                  textTransform: "uppercase",
+                  letterSpacing: "0.04em",
+                }}
+              >
+                {r.impact}
+              </span>
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--ui-ink, #111)",
+                }}
+              >
+                {r.task}
+              </span>
+            </div>
+            <div
+              style={{
+                fontFamily: FONT,
+                fontSize: 12,
+                color: "var(--ui-ink, #374151)",
+                marginBottom: 4,
+              }}
+            >
+              {r.risk}
+            </div>
+            <div
+              style={{
+                fontFamily: FONT,
+                fontSize: 11,
+                color: "var(--ui-dim, #6b7280)",
+              }}
+            >
+              Mitigant: {r.mitigant}
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function OpenRfiPanel() {
+  const router = useRouter();
+  const openCount = OPEN_RFIS.filter((r) => r.status !== "answered").length;
+
+  const statusColor = { pending_vendor: "#f59e0b", answered: "#10b981" };
+  const statusLabel = { pending_vendor: "Pending Vendor", answered: "Answered" };
+
+  return (
+    <Card>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+        <SectionTitle>Open RFIs</SectionTitle>
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: 20,
+            fontWeight: 700,
+            color: openCount > 0 ? "#f59e0b" : "#10b981",
+          }}
+        >
+          {openCount}
+        </span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {OPEN_RFIS.map((rfi) => (
+          <div
+            key={rfi.id}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+              borderBottom: "1px solid var(--ui-line, #e5e7eb)",
+              paddingBottom: 10,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  color: "var(--ui-ink, #111)",
+                }}
+              >
+                {rfi.id}
+              </span>
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: statusColor[rfi.status],
+                  background:
+                    rfi.status === "pending_vendor"
+                      ? "rgba(245,158,11,0.08)"
+                      : "rgba(16,185,129,0.08)",
+                  padding: "1px 8px",
+                  borderRadius: 10,
+                }}
+              >
+                {statusLabel[rfi.status]}
+              </span>
+              <span
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  color: "var(--ui-dim, #9ca3af)",
+                  marginLeft: "auto",
+                }}
+              >
+                {rfi.age}d ago
+              </span>
+            </div>
+            <div
+              style={{
+                fontFamily: FONT,
+                fontSize: 12,
+                color: "var(--ui-ink, #374151)",
+                lineHeight: 1.4,
+              }}
+            >
+              {rfi.subject}
+            </div>
+            {rfi.linkedDev && (
+              <button
+                onClick={() => router.push(`/deviations/${rfi.linkedDev}`)}
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 11,
+                  color: "var(--ui-accent, #3b82f6)",
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                → View linked deviation {rfi.linkedDev}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function CmDashboard() {
+  return (
+    <div style={{ padding: 28, maxWidth: 1100, display: "flex", flexDirection: "column", gap: 20 }}>
+      <div>
+        <h1
+          style={{
+            fontFamily: FONT,
+            fontSize: 22,
+            fontWeight: 700,
+            color: "var(--ui-ink, #111)",
+            margin: 0,
+            marginBottom: 4,
+          }}
+        >
+          CM Dashboard
+        </h1>
+        <div
+          style={{
+            fontFamily: FONT,
+            fontSize: 13,
+            color: "var(--ui-dim, #6b7280)",
+          }}
+        >
+          Alpha DC — 5MW Colo · Substantial Completion: 2026-09-30
+        </div>
+      </div>
+
+      <GanttChart />
+      <CrewHeatmap />
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        <CriticalPathRiskPanel />
+        <OpenRfiPanel />
+      </div>
+    </div>
+  );
+}
+
 function OcaDashboard() {
   return (
     <div style={{ padding: 28, maxWidth: 900, display: "flex", flexDirection: "column", gap: 20 }}>
@@ -387,6 +903,10 @@ export default function DashboardPage() {
     return <OcaDashboard />;
   }
 
+  if (persona === "cm") {
+    return <CmDashboard />;
+  }
+
   return (
     <div style={{ padding: 32 }}>
       <h1
@@ -401,8 +921,8 @@ export default function DashboardPage() {
         Dashboard
       </h1>
       <p style={{ fontFamily: FONT, fontSize: 14, color: "var(--ui-dim, #6b7280)" }}>
-        Switch to OCA persona to see the OCA dashboard. CM, Cx Engineer, and Field Tech variants
-        are coming in US-019, US-020, and US-021.
+        Switch to CM or OCA persona to see the relevant dashboard. Cx Engineer and Field Tech
+        variants are coming in US-020 and US-021.
       </p>
     </div>
   );
