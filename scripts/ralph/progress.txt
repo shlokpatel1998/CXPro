@@ -310,3 +310,20 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - DRAFT_CHECKLIST_IDS constant in reducer.ts lists all 12 L2 PFC ids that get activated on `accept-all-drafts`
   - For US-009, test all (step, action) pairs from the arc — especially that unhandled actions return `{ nextStep: currentStep, fixtureOverlay: currentOverlay }`
 ---
+
+## 2026-06-11 - US-019
+- Added CM Dashboard variant to `/dashboard` route (persona = "cm")
+- 3-Week Look-Ahead Gantt: 10 fixture tasks with date headers, color-coded by discipline, overflow-x scrollable
+- Crew Utilization Heatmap: 5 crew members × 21 days, accent-colored tiles for assigned days, legend
+- Critical-Path Risk Panel: 4 risks with high/medium/low impact coloring, task + risk + mitigant text
+- Open-RFI Count Panel: 3 RFIs with status chips, age badges, and deep-link to linked deviation
+- All panels backed by module-level fixture constants — no live computation
+- Typecheck passes, 139/139 tests pass
+- Commit: `feat: US-019 - Dashboard — CM persona variant`
+- Files changed: prototype/src/app/(shell)/dashboard/page.tsx
+- **Learnings for future iterations:**
+  - Gantt uses `position: absolute; left: task.start * colWidth` within a `position: relative` row container — simpler than CSS Grid approach
+  - `overflowX: "auto"` on the card with a fixed `minWidth` on the inner div lets the chart scroll horizontally without breaking the card layout
+  - CM Dashboard uses `maxWidth: 1100` (wider than OCA's 900) to accommodate the wider Gantt/heatmap
+  - `addDays` helper avoids mutating the source Date — always `new Date(d)` first
+---
