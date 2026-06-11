@@ -224,6 +224,25 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Layout restructure: wrap center+right in a column flex div so the header sits above both main and the right drawer
 ---
 
+## 2026-06-11 - US-015
+- Created `prototype/src/components/CommandPalette.tsx`: modal overlay with fuzzy-search across all ~35 assets, 3 documents, 12 checklists
+- ⌘K / Ctrl+K toggles the palette from anywhere in the shell (listener on `document` in ShellLayout `useEffect`)
+- Esc closes the palette (listener inside CommandPalette when open)
+- ↑/↓ arrow navigation + Enter to select; mouse hover also tracks active index
+- Clicking the backdrop closes the palette
+- Added a clickable search affordance button in ShellHeader that also triggers the palette
+- Results navigate via `router.push(result.href)` — assets go to `/assets/[tag]`, documents to `/documents`, checklists to `/checklists`
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-015 - Cmd-K command palette`
+- Files changed: prototype/src/components/CommandPalette.tsx (new), prototype/src/app/(shell)/layout.tsx
+- **Learnings for future iterations:**
+  - `CommandPalette` component lives at `prototype/src/components/CommandPalette.tsx` — import from `@/components/CommandPalette`
+  - Global keyboard shortcuts should be registered in `ShellLayout` (the root client component) via `useEffect` on `document`
+  - CommandPalette is rendered outside the shell `<div>` (sibling inside `DemoProvider`) so it overlays on top of everything via `position: fixed; zIndex: 999`
+  - Fuzzy match: check `target.includes(query)` for exact substring, then char-by-char sequential match for fuzzy — sorted by score descending
+  - `router.push` from `next/navigation` works inside client components for palette navigation
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
