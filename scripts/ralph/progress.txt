@@ -396,3 +396,26 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `asset.points` typed array: cast to `Array<{ id, label, isa_tag?, signal_type?, range?, units? }>` for typed destructuring in JSX
   - Panel switching uses local `useState<"a" | "b">("a")` — no URL-based tab state needed for the demo
 ---
+
+## 2026-06-11 - US-024
+- Created `prototype/src/fixtures/data/templates.json`: 12 TestProcedureTemplates spanning L1-L5 levels across UPS, CRAH, Generator, ATS, Pump, CoolingTower, FireSuppression, Switchgear, DCIM asset types
+- Created `prototype/src/app/(shell)/templates/page.tsx` — Template Library at `/templates`
+  - Table listing all templates with Level chip (L1-L5 color-coded), Title + description, Asset Type chip, Steps count, Version
+  - Two filter dropdowns: Level and Asset Type; "Clear filters" button; live count indicator
+  - Level reference legend at bottom explaining L1-L5 meaning
+- Created `prototype/src/app/(shell)/templates/[id]/page.tsx` — Template config detail at `/templates/[id]`
+  - Header: Level chip + label, Asset Type, Version, full title and description
+  - Steps panel: ordered step list with numbered circles (level-color coded), expected result shown as quoted result line
+  - Parameters table: name, unit, required/optional badge
+  - "Apply to Assets" right rail: lists eligible assets (matching asset_type) with checkboxes; "Apply" button morphs to confirmed state (visual only)
+  - Metadata panel: template ID, level, version, created date, step/parameter counts
+- `Templates` nav item was already present in NAV_ITEMS in shell layout (href `/templates`, icon `◈`)
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-024 - Templates list + template-config screen`
+- Files changed: prototype/src/fixtures/data/templates.json (new), prototype/src/app/(shell)/templates/page.tsx (new), prototype/src/app/(shell)/templates/[id]/page.tsx (new)
+- **Learnings for future iterations:**
+  - Template fixture IDs follow `tmpl-<asset-type-lower>-<level-lower>` pattern (e.g., `tmpl-ups-l2`, `tmpl-crah-l3`)
+  - Template `parameters` array has `{ id, name, unit, required }` shape — simple, not tied to Zod schemas (pure fixture data)
+  - "Apply to assets" affordance finds eligible assets by matching `asset_type` field between template and assets fixture
+  - Level chip color map reused from L1-L5: L1=gray, L2=blue, L3=green, L4=amber, L5=indigo
+---
