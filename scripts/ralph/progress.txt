@@ -112,3 +112,14 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Deviation fixture IDs: `dev-<asset-tag>-<issue>-<seq>` pattern (e.g., `dev-ups01-bypass-001`)
   - User fixture IDs: `user-<persona>-01` pattern (e.g., `user-cm-01`, `user-oca-01`)
 ---
+
+## 2026-06-11 - US-007
+- Created `prototype/src/__tests__/fixture-crossref.test.ts` — dedicated cross-reference validation test file
+- 9 new tests covering: parent_asset_id, parent_space_id (on Assets), system_ids, parent_space_id (on Spaces), parent_system_id (on Systems), Checklist asset_id, Deviation checklist_instance_id, Citation docId in Checklists, Citation docId in Deviations
+- All 92 tests pass (83 pre-existing + 9 new), typecheck passes
+- Commit: `feat: US-007 - Fixture cross-reference validation tests`
+- Files changed: prototype/src/__tests__/fixture-crossref.test.ts (new)
+- **Learnings for future iterations:**
+  - Cross-reference checks already existed in fixture-data.test.ts and fixture-extended-data.test.ts — US-007 required a single dedicated file consolidating all FK-style validations
+  - Parse fixture arrays once at module scope (outside describe blocks) — avoids redundant parsing across tests and keeps test files DRY
+---
