@@ -818,6 +818,450 @@ function OpenRfiPanel() {
   );
 }
 
+const CX_KANBAN = {
+  in_progress: [
+    { id: "cl-ups-01-l2", title: "UPS-01 Pre-Functional Checklist", asset: "UPS-01", discipline: "Power", assignee: "Derek T." },
+    { id: "cl-crah-01-l2", title: "CRAH-01 Pre-Functional Checklist", asset: "CRAH-01", discipline: "Cooling", assignee: "Derek T." },
+    { id: "cl-chwp-1-l2", title: "CHWP-1 Pre-Functional Checklist", asset: "CHWP-1", discipline: "Cooling", assignee: "Sam P." },
+  ],
+  awaiting_witness: [
+    { id: "cl-ups-02-l2", title: "UPS-02 Pre-Functional Checklist", asset: "UPS-02", discipline: "Power", assignee: "Derek T." },
+    { id: "cl-gen-1-l2", title: "GEN-1 Pre-Functional Checklist", asset: "GEN-1", discipline: "Power", assignee: "Sam P." },
+  ],
+  failed: [
+    { id: "cl-ups-01-l2-failed", title: "UPS-01 PFC — Step 4 (bypass transfer)", asset: "UPS-01", discipline: "Power", assignee: "Derek T.", failNote: "7.2ms > 4ms spec" },
+  ],
+  complete_this_week: [
+    { id: "cl-ats-1-l2", title: "ATS-1 Pre-Functional Checklist", asset: "ATS-1", discipline: "Power", assignee: "Derek T." },
+    { id: "cl-ats-2-l2", title: "ATS-2 Pre-Functional Checklist", asset: "ATS-2", discipline: "Power", assignee: "Sam P." },
+    { id: "cl-crah-02-l2", title: "CRAH-02 Pre-Functional Checklist", asset: "CRAH-02", discipline: "Cooling", assignee: "Rosa N." },
+  ],
+};
+
+const CX_AGED_DEVIATIONS = [
+  {
+    id: "dev-ups01-bypass-001",
+    tag: "DEV-001",
+    title: "UPS-01 bypass transfer time exceeds 4ms specification",
+    asset: "UPS-01",
+    ageDays: 1,
+    status: "proposed",
+    discipline: "Power",
+  },
+  {
+    id: "dev-crah01-airflow-002",
+    tag: "DEV-002",
+    title: "CRAH-01 airflow 12% below minimum specification",
+    asset: "CRAH-01",
+    ageDays: 20,
+    status: "accepted_as_built",
+    discipline: "Cooling",
+  },
+];
+
+const CX_TODAY_ASSIGNMENTS = [
+  { id: "a1", checklist: "cl-ups-04-l2", title: "UPS-04 Pre-Functional Checklist", asset: "UPS-04", discipline: "Power", status: "pending" as "pending" | "pass" | "fail" },
+  { id: "a2", checklist: "cl-ct-1-l2", title: "CT-1 Pre-Functional Checklist", asset: "CT-1", discipline: "Cooling", status: "pending" as "pending" | "pass" | "fail" },
+  { id: "a3", checklist: "cl-fm200-1-l2", title: "FM200-1 Pre-Functional Checklist", asset: "FM200-1", discipline: "Fire", status: "pending" as "pending" | "pass" | "fail" },
+];
+
+const DISCIPLINE_COLOR_MAP: Record<string, string> = {
+  Power: "#10b981",
+  Cooling: "#3b82f6",
+  Fire: "#f59e0b",
+  DCIM: "#8b5cf6",
+  Structural: "#6b7280",
+};
+
+function KanbanColumn({
+  title,
+  cards,
+  accentColor,
+  failColumn,
+}: {
+  title: string;
+  cards: { id: string; title: string; asset: string; discipline: string; assignee?: string; failNote?: string }[];
+  accentColor: string;
+  failColumn?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        flex: 1,
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          marginBottom: 4,
+        }}
+      >
+        <div
+          style={{
+            width: 10,
+            height: 10,
+            borderRadius: "50%",
+            background: accentColor,
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: 11,
+            fontWeight: 700,
+            color: "var(--ui-dim, #6b7280)",
+            textTransform: "uppercase",
+            letterSpacing: "0.06em",
+          }}
+        >
+          {title}
+        </span>
+        <span
+          style={{
+            fontFamily: FONT,
+            fontSize: 11,
+            fontWeight: 600,
+            color: accentColor,
+            background: `${accentColor}18`,
+            borderRadius: 8,
+            padding: "1px 6px",
+            marginLeft: "auto",
+          }}
+        >
+          {cards.length}
+        </span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {cards.map((card) => {
+          const disciplineColor = DISCIPLINE_COLOR_MAP[card.discipline] ?? "#6b7280";
+          return (
+            <div
+              key={card.id}
+              style={{
+                background: "var(--ui-bg, #fff)",
+                border: failColumn ? "1px solid rgba(239,68,68,0.25)" : "1px solid var(--ui-line, #e5e7eb)",
+                borderLeft: `3px solid ${failColumn ? "#ef4444" : disciplineColor}`,
+                borderRadius: 7,
+                padding: "10px 12px",
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--ui-ink, #111)",
+                  marginBottom: 4,
+                  lineHeight: 1.35,
+                }}
+              >
+                {card.title}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <span
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: disciplineColor,
+                    background: `${disciplineColor}15`,
+                    borderRadius: 6,
+                    padding: "1px 6px",
+                  }}
+                >
+                  {card.asset}
+                </span>
+                {card.assignee && (
+                  <span
+                    style={{
+                      fontFamily: FONT,
+                      fontSize: 10,
+                      color: "var(--ui-dim, #9ca3af)",
+                    }}
+                  >
+                    {card.assignee}
+                  </span>
+                )}
+              </div>
+              {card.failNote && (
+                <div
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 11,
+                    color: "#ef4444",
+                    marginTop: 4,
+                  }}
+                >
+                  ⚠ {card.failNote}
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {cards.length === 0 && (
+          <div
+            style={{
+              fontFamily: FONT,
+              fontSize: 12,
+              color: "var(--ui-dim, #9ca3af)",
+              textAlign: "center",
+              padding: "12px 0",
+            }}
+          >
+            None
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CxKanbanPanel() {
+  return (
+    <Card>
+      <SectionTitle>Active Tests — Kanban</SectionTitle>
+      <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+        <KanbanColumn title="In Progress" cards={CX_KANBAN.in_progress} accentColor="#3b82f6" />
+        <KanbanColumn title="Awaiting Witness" cards={CX_KANBAN.awaiting_witness} accentColor="#f59e0b" />
+        <KanbanColumn title="Failed" cards={CX_KANBAN.failed} accentColor="#ef4444" failColumn />
+        <KanbanColumn title="Complete This Week" cards={CX_KANBAN.complete_this_week} accentColor="#10b981" />
+      </div>
+    </Card>
+  );
+}
+
+function AgedDeviationsPanel() {
+  const router = useRouter();
+  const sorted = [...CX_AGED_DEVIATIONS].sort((a, b) => b.ageDays - a.ageDays);
+  const statusColor: Record<string, string> = {
+    proposed: "#f59e0b",
+    accepted_as_built: "#10b981",
+    rejected: "#ef4444",
+  };
+  const statusLabel: Record<string, string> = {
+    proposed: "Proposed",
+    accepted_as_built: "Accepted As-Built",
+    rejected: "Rejected",
+  };
+
+  return (
+    <Card>
+      <SectionTitle>Aged Deviations I Own</SectionTitle>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {sorted.map((dev) => (
+          <div
+            key={dev.id}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              borderBottom: "1px solid var(--ui-line, #e5e7eb)",
+              paddingBottom: 10,
+              cursor: "pointer",
+            }}
+            onClick={() => router.push(`/deviations/${dev.id}`)}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontFamily: FONT,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "var(--ui-ink, #111)",
+                  marginBottom: 3,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {dev.tag} · {dev.title}
+              </div>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <span
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: statusColor[dev.status] ?? "#6b7280",
+                    background: `${statusColor[dev.status] ?? "#6b7280"}15`,
+                    borderRadius: 6,
+                    padding: "1px 6px",
+                  }}
+                >
+                  {statusLabel[dev.status] ?? dev.status}
+                </span>
+                <span
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    color: "var(--ui-dim, #9ca3af)",
+                  }}
+                >
+                  {dev.asset}
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                fontFamily: FONT,
+                fontSize: 12,
+                fontWeight: 700,
+                color: dev.ageDays > 7 ? "#ef4444" : dev.ageDays > 3 ? "#f59e0b" : "#10b981",
+                flexShrink: 0,
+                minWidth: 48,
+                textAlign: "right",
+              }}
+            >
+              {dev.ageDays}d
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function TodayAssignmentsPanel() {
+  const [statuses, setStatuses] = useState<Record<string, "pending" | "pass" | "fail">>(() =>
+    Object.fromEntries(CX_TODAY_ASSIGNMENTS.map((a) => [a.id, a.status]))
+  );
+
+  return (
+    <Card>
+      <SectionTitle>Today&apos;s Assignments</SectionTitle>
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {CX_TODAY_ASSIGNMENTS.map((assignment) => {
+          const s = statuses[assignment.id];
+          const disciplineColor = DISCIPLINE_COLOR_MAP[assignment.discipline] ?? "#6b7280";
+          return (
+            <div
+              key={assignment.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                borderBottom: "1px solid var(--ui-line, #e5e7eb)",
+                paddingBottom: 10,
+              }}
+            >
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: s === "pass" ? "#10b981" : s === "fail" ? "#ef4444" : "var(--ui-ink, #111)",
+                    marginBottom: 3,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    textDecoration: s === "pass" ? "line-through" : "none",
+                  }}
+                >
+                  {assignment.title}
+                </div>
+                <span
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: disciplineColor,
+                    background: `${disciplineColor}15`,
+                    borderRadius: 6,
+                    padding: "1px 6px",
+                  }}
+                >
+                  {assignment.asset}
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                <button
+                  onClick={() => setStatuses((prev) => ({ ...prev, [assignment.id]: s === "pass" ? "pending" : "pass" }))}
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: s === "pass" ? "#fff" : "#10b981",
+                    background: s === "pass" ? "#10b981" : "rgba(16,185,129,0.1)",
+                    border: "1px solid rgba(16,185,129,0.3)",
+                    borderRadius: 6,
+                    padding: "4px 10px",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  ✓ Pass
+                </button>
+                <button
+                  onClick={() => setStatuses((prev) => ({ ...prev, [assignment.id]: s === "fail" ? "pending" : "fail" }))}
+                  style={{
+                    fontFamily: FONT,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: s === "fail" ? "#fff" : "#ef4444",
+                    background: s === "fail" ? "#ef4444" : "rgba(239,68,68,0.1)",
+                    border: "1px solid rgba(239,68,68,0.3)",
+                    borderRadius: 6,
+                    padding: "4px 10px",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  ✗ Fail
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
+function CxEngineerDashboard() {
+  return (
+    <div style={{ padding: 28, maxWidth: 1100, display: "flex", flexDirection: "column", gap: 20 }}>
+      <div>
+        <h1
+          style={{
+            fontFamily: FONT,
+            fontSize: 22,
+            fontWeight: 700,
+            color: "var(--ui-ink, #111)",
+            margin: 0,
+            marginBottom: 4,
+          }}
+        >
+          Cx Engineer Dashboard
+        </h1>
+        <div
+          style={{
+            fontFamily: FONT,
+            fontSize: 13,
+            color: "var(--ui-dim, #6b7280)",
+          }}
+        >
+          Alpha DC — 5MW Colo · Substantial Completion: 2026-09-30
+        </div>
+      </div>
+
+      <CxKanbanPanel />
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        <AgedDeviationsPanel />
+        <TodayAssignmentsPanel />
+      </div>
+    </div>
+  );
+}
+
 function CmDashboard() {
   return (
     <div style={{ padding: 28, maxWidth: 1100, display: "flex", flexDirection: "column", gap: 20 }}>
@@ -907,6 +1351,10 @@ export default function DashboardPage() {
     return <CmDashboard />;
   }
 
+  if (persona === "cx_engineer") {
+    return <CxEngineerDashboard />;
+  }
+
   return (
     <div style={{ padding: 32 }}>
       <h1
@@ -921,8 +1369,8 @@ export default function DashboardPage() {
         Dashboard
       </h1>
       <p style={{ fontFamily: FONT, fontSize: 14, color: "var(--ui-dim, #6b7280)" }}>
-        Switch to CM or OCA persona to see the relevant dashboard. Cx Engineer and Field Tech
-        variants are coming in US-020 and US-021.
+        Switch to CM, OCA, or Cx Engineer persona to see the relevant dashboard. Field Tech
+        variant is coming in US-021.
       </p>
     </div>
   );
