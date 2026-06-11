@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { DemoProvider, useDemoState } from "@/demo-state/DemoContext";
+import { useDemoState } from "@/demo-state/DemoContext";
 import { AiChatDrawer } from "@/ai-surface";
 import { CommandPalette } from "@/components/CommandPalette";
 import usersData from "@/fixtures/data/users.json";
@@ -439,7 +439,7 @@ export default function ShellLayout({
   }, []);
 
   return (
-    <DemoProvider>
+    <>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <div
         style={{
@@ -483,6 +483,6 @@ export default function ShellLayout({
           </div>
         </div>
       </div>
-    </DemoProvider>
+    </>
   );
 }
