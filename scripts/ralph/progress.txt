@@ -169,6 +169,25 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Both components are props-only (`"use client"`, no fixture access)
 ---
 
+## 2026-06-11 - US-012
+- Created `prototype/src/ai-surface/AiChatDrawer.tsx`: tabbed drawer with AI Chat / Activity / Comments tabs (AI Chat default)
+- AI Chat tab accepts `entityScope` prop (`{ kind, id, label }`) and optional `chatHistory: ChatMessage[]` prop for entity-scoped chat
+- Activity tab renders a placeholder timeline with 3 fixture-sourced items (actor + time)
+- Comments tab renders a placeholder thread with 2 comments (avatar initials, author, text, time)
+- Input box + Send button in AI Chat tab with Enter-to-send; demo AI auto-reply echoes entity scope
+- Updated `prototype/src/ai-surface/index.ts` barrel to export `AiChatDrawer`, `AiChatDrawerProps`, `ChatMessage`
+- Created `/ai-chat-drawer-preview` route with 3 variants: asset-scoped with history, checklist-scoped, no scope
+- Typecheck passes, 139 tests pass
+- Commit: `feat: US-012 - AI-surface primitives — AiChatDrawer`
+- Files changed: prototype/src/ai-surface/{AiChatDrawer.tsx, index.ts} (new/modified), prototype/src/app/ai-chat-drawer-preview/page.tsx (new)
+- **Learnings for future iterations:**
+  - `AiChatDrawer` accepts `entityScope?: { kind, id, label }` — entity-detail screens pass this to scope the chat context
+  - `chatHistory` prop is optional; defaults to a single welcome assistant message if omitted
+  - Tab buttons use `border-bottom` with `var(--ui-accent)` for the active indicator — consistent with other wk-* patterns
+  - Activity and Comments tabs use static ACTIVITY_ITEMS / COMMENT_ITEMS fixtures — can be replaced with entity-scoped data later
+  - The drawer expects to fill `height: 100%` from a parent container — caller must set a fixed height context
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
