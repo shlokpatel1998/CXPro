@@ -138,6 +138,22 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Property testing can be done with nested for-loops over ALL_STEPS and personas without a property-test library
 ---
 
+## 2026-06-11 - US-010
+- Created `prototype/src/ai-surface/ConfidenceChip.tsx`: renders high/medium/low with distinct colored dot + label chip
+- Created `prototype/src/ai-surface/CitationChip.tsx`: renders `p.<page> · <docName>` button that opens a fake document viewer modal on click
+- Created `prototype/src/ai-surface/index.ts`: barrel export for both components and types
+- Created `/ai-surface-preview` route for visual smoke check showing all variants and a combined AI card example
+- Both components are props-only — no fixture access inside the components; docName passed as a prop to CitationChip
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-010 - AI-surface primitives — ConfidenceChip and CitationChip`
+- Files changed: prototype/src/ai-surface/{ConfidenceChip,CitationChip,index}.ts(x), prototype/src/app/ai-surface-preview/page.tsx
+- **Learnings for future iterations:**
+  - `ConfidenceChip` uses color config map keyed by level — easy to extend or reskin
+  - `CitationChip` receives `citation: Citation` (from `@/fixtures/schema/checklist`) and a separate `docName: string` prop — caller resolves docId → name before rendering
+  - The fake document viewer is an inline modal (portal-free) using `position: fixed; inset: 0` — works for demo purposes
+  - AI surface components live at `prototype/src/ai-surface/` — import from `@/ai-surface`
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
