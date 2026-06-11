@@ -36,6 +36,26 @@
   - Two-column layout: `flex: "0 0 55%"` on left, `flex: 1` on right — stable column sizing without CSS Grid
 ---
 
+## 2026-06-11 - US-028
+- Created `prototype/src/app/(shell)/deviations/[id]/page.tsx` — Deviation detail screen at `/deviations/[id]`
+- Header: Deviation Tag (monospace accent), status chip (Proposed/Confirmed/Accepted as Built), AI-identified badge, parent Asset chip (deep-links to `/assets/[tag]`), parent Checklist chip, Step ID
+- AI Proposal card: gradient top-border accent, AI reasoning text, `ConfidenceChip`, `CitationChip` chips for each citation, `AiProposedActionButton` labelled "File deviation + RFI", `FeedbackThumbs`
+- Confirming the button dispatches `{ kind: 'confirm-deviation' }` to demo state machine → morphs from proposed → confirmed (green banner with confirmation message)
+- Similar Past Deviations panel: 3 fixture items (1 navigable to DEV-002, 2 historical records), AI-matched badge, hover deep-link affordance
+- Draft RFI card: AI-drafted badge, RFI title + body with left-border accent, second `AiProposedActionButton` + `FeedbackThumbs`
+- Right drawer: `<AiChatDrawer>` scoped to `{ kind: "deviation", id, label: tag }`
+- `FeedbackThumbs` rendered under AI Proposal card, Description card, Similar Deviations panel, and Draft RFI card
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-028 - Deviation detail screen (gap screen, hero AI moment)`
+- Files changed: prototype/src/app/(shell)/deviations/[id]/page.tsx (new)
+- **Learnings for future iterations:**
+  - Deviation detail renders its own `<AiChatDrawer>` in a 320px right column — same pattern as asset-detail (US-023)
+  - `isDeviationProposedStep` checks both `"deviation-proposed"` and `"step-failed"` steps so the AI Proposal card is visible during the failure step navigation
+  - `SIMILAR_DEVIATIONS` uses IDs prefixed with `dev-` for navigable real deviations, `hist-dev-` for historical records — `isNavigable = id.startsWith("dev-")` guards the click
+  - `isConfirmed` combines local `useState(false)` + `state.overlay.deviationState === "confirmed"` so the confirmed state persists via demo state machine
+  - The Draft RFI card has a second `AiProposedActionButton` — both trigger the same `handleConfirmDeviation`; after confirmation both are hidden by `!isConfirmed` guard
+---
+
 ## Codebase Patterns
 - This is a fresh prototype build — `prototype/` directory will be a sibling to `frontend/`
 - Frontend typecheck: `cd frontend && npm run type-check`
