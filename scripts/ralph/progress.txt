@@ -72,3 +72,18 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `z.record(z.string(), z.unknown())` is the right shape for open-ended nameplate data
   - `parent_*_id` fields use `.nullable().optional()` to accept both `null` and omitted (undefined)
 ---
+
+## 2026-06-11 - US-005
+- Created `prototype/src/fixtures/data/spaces.json`: 7 spaces — building → floor → data_hall → 4 rack rows
+- Created `prototype/src/fixtures/data/systems.json`: 6 systems — Critical Power Chain, Emergency Power (Generator), Chilled Water, CRAH, Fire Suppression, DCIM/BMS
+- Created `prototype/src/fixtures/data/assets.json`: 34 assets covering UPS-01..04, SWGR-2A (+ 3 breaker children), ATS-1, ATS-2, GEN-1, CRAH-01..04, CHWP-1/2, CT-1/2, FM200-1, CHILLER-1/2, PDU-A1/A2/B1/B2, CTWP-1/2, XFMR-1, STS-1, FAP-1, DCIM-SVR-1, NSW-CORE-1, ENV-HALL-A-1
+- Created `prototype/src/__tests__/fixture-data.test.ts`: 17 tests verifying hierarchy, referential integrity (parent_space_id, parent_system_id, parent_asset_id, system_ids), and presence of required tags
+- All 31 tests pass, typecheck passes
+- Commit: `feat: US-005 - Seed 5MW colo fixture data for Spaces / Systems / Assets`
+- **Learnings for future iterations:**
+  - `resolveJsonModule: true` is already set in tsconfig — JSON can be imported directly in test files
+  - Asset fixture IDs use `asset-<tag-lowercase-with-dashes>` pattern (e.g., `asset-ups-01`, `asset-swgr-2a`)
+  - Space IDs: `space-building-01`, `space-floor-01`, `space-hall-01`, `space-row-01..04`
+  - System IDs: `sys-critical-power`, `sys-emergency-power`, `sys-chilled-water`, `sys-crah`, `sys-fire-suppression`, `sys-dcim`
+  - Breaker children of SWGR-2A use `parent_asset_id: "asset-swgr-2a"`
+---
