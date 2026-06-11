@@ -9,3 +9,6 @@ export type { AiProposedActionButtonProps } from "./AiProposedActionButton";
 
 export { FeedbackThumbs } from "./FeedbackThumbs";
 export type { FeedbackThumbsProps } from "./FeedbackThumbs";
+
+export { AiChatDrawer } from "./AiChatDrawer";
+export type { AiChatDrawerProps, ChatMessage } from "./AiChatDrawer";
