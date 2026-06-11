@@ -87,3 +87,28 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - System IDs: `sys-critical-power`, `sys-emergency-power`, `sys-chilled-water`, `sys-crah`, `sys-fire-suppression`, `sys-dcim`
   - Breaker children of SWGR-2A use `parent_asset_id: "asset-swgr-2a"`
 ---
+
+## 2026-06-11 - US-006
+- Created Zod schemas for Document, Checklist (L2 PFC), Deviation, User, PersonaKey
+- `prototype/src/fixtures/schema/document.ts`: DocumentSchema with DocumentType enum (12 types), pages array with page metadata
+- `prototype/src/fixtures/schema/checklist.ts`: ChecklistSchema with level (L1-L5), status, CitationSchema, ChecklistStepSchema, confidence
+- `prototype/src/fixtures/schema/deviation.ts`: DeviationSchema with DeviationStatus enum, ai_proposed fields, citations, draft_rfi fields
+- `prototype/src/fixtures/schema/user.ts`: UserSchema + PersonaKeySchema enum (cm, oca, cx_engineer, field_tech)
+- Updated `prototype/src/fixtures/schema/index.ts` to export all new schemas and types
+- Created `prototype/src/fixtures/data/documents.json`: 3 documents (cut_sheet, bod, sequence_of_operations) with full page metadata
+- Created `prototype/src/fixtures/data/checklists.json`: 12 L2 ai_drafted PFCs targeting UPS-01..04, GEN-1, ATS-1/2, CRAH-01/02, CHWP-1, CT-1, FM200-1
+- Created `prototype/src/fixtures/data/deviations.json`: 2 deviations (DEV-001: UPS-01 bypass transfer; DEV-002: CRAH-01 airflow deficit)
+- Created `prototype/src/fixtures/data/users.json`: 4 users one per persona (Marcus Okonkwo/cm, Priya Sharma/oca, Derek Tran/cx_engineer, Rosa Nguyen/field_tech)
+- Created tests: `fixture-extended-schemas.test.ts` (schema unit tests) + `fixture-extended-data.test.ts` (fixture data validation + cross-refs)
+- All 83 tests pass, typecheck passes
+- Commit: `feat: US-006 - Fixture schemas + seeds for Documents, Checklists, Deviations, Users, Personas`
+- **Learnings for future iterations:**
+  - CitationSchema is defined in checklist.ts and re-imported in deviation.ts — avoid circular import by defining in checklist.ts
+  - Checklist `citations` field is at the checklist level AND at the step level — both arrays default to []
+  - DeviationSchema references `checklist_instance_id` (not `checklist_id`) — matches the domain language TestProcedureInstance
+  - User `persona` field uses `PersonaKeySchema` enum with snake_case values: cm, oca, cx_engineer, field_tech
+  - Document fixture IDs: `doc-ups-cutsheet`, `doc-bod-5mw`, `doc-seq-ops-chill`
+  - Checklist fixture IDs: `cl-<asset-tag>-l2` pattern (e.g., `cl-ups-01-l2`, `cl-crah-01-l2`)
+  - Deviation fixture IDs: `dev-<asset-tag>-<issue>-<seq>` pattern (e.g., `dev-ups01-bypass-001`)
+  - User fixture IDs: `user-<persona>-01` pattern (e.g., `user-cm-01`, `user-oca-01`)
+---
