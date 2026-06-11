@@ -419,3 +419,21 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - "Apply to assets" affordance finds eligible assets by matching `asset_type` field between template and assets fixture
   - Level chip color map reused from L1-L5: L1=gray, L2=blue, L3=green, L4=amber, L5=indigo
 ---
+
+## 2026-06-11 - US-025
+- Created `prototype/src/app/(shell)/checklists/page.tsx` — Checklists screen at `/checklists`
+- Lists all 12 L2 PFC checklists from fixture; when `currentStep === "ai-drafts-ready"` the 12 AI-drafted cards appear in a visually distinct section at top
+- Draft cards styled with purple lightning-bolt ⚡ accent, `ConfidenceChip`, `CitationChip` chips linking to doc pages
+- "Accept all N drafts" banner button dispatches `{ kind: 'accept-all-drafts' }` — overlay `checklistStatuses` updated to active, cards morph from draft → active
+- Individual card affordances: ✓ Accept (dispatches accept-all), ✕ Reject (hides card via local `rejectedIds` state), ✏ Edit (opens inline textarea, visual only)
+- `resolveStatus` helper merges overlay `checklistStatuses` with fixture status — correct status shown after acceptance
+- `Checklists` nav item (href `/checklists`, icon `✓`) was already present in NAV_ITEMS
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-025 - Checklists list with AI-drafted cards and Accept-all flow`
+- Files changed: prototype/src/app/(shell)/checklists/page.tsx (new)
+- **Learnings for future iterations:**
+  - Draft section only renders when `currentStep === "ai-drafts-ready"` — the same route works at all demo steps, showing appropriate content
+  - Individual accept dispatches `accept-all-drafts` (simplification) — the demo overlay tracks all 12 IDs at once, no per-ID acceptance in the reducer
+  - `Citation` type imported from `@/fixtures/schema/checklist` — cast fixture JSON citations array as `Citation[]` for typed prop passing to `CitationChip`
+  - `docMap` (id → title) built at module level from `documents.json` — pass `docName` to `CitationChip` by lookup
+---
