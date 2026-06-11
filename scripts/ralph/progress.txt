@@ -124,6 +124,20 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Parse fixture arrays once at module scope (outside describe blocks) — avoids redundant parsing across tests and keeps test files DRY
 ---
 
+## 2026-06-11 - US-009
+- Created `prototype/src/__tests__/demo-state.test.ts` — 47 tests covering all (step, action) transition pairs, full arc replay, switch-persona property test (32 combos), and overlay content assertions
+- Test asserts each documented (currentStep, action) returns the expected nextStep
+- Full arc replay verifies handover-preview is reached with acceptedDraftIds (12 ids), failedStepId, checklistStatuses, and deviationState all populated
+- Property test iterates all 8 steps × 4 personas = 32 combinations asserting switch-persona never advances currentStep
+- All 139 tests pass, typecheck passes
+- Commit: `feat: US-009 - Demo state machine — transition and replay tests`
+- Files changed: prototype/src/__tests__/demo-state.test.ts (new)
+- **Learnings for future iterations:**
+  - DRAFT_CHECKLIST_IDS constant is in reducer.ts — replicate in test file (not exported from reducer) to keep tests self-contained
+  - Full arc replay must use accept-all-drafts and fail-step actions explicitly (not advance) at the relevant steps
+  - Property testing can be done with nested for-loops over ALL_STEPS and personas without a property-test library
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
