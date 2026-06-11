@@ -1,12 +1,24 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDemoState } from "@/demo-state/DemoContext";
 import { AiChatDrawer } from "@/ai-surface";
 import { CommandPalette } from "@/components/CommandPalette";
 import usersData from "@/fixtures/data/users.json";
+
+function useIsMobile(breakpoint = 768): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    setIsMobile(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [breakpoint]);
+  return isMobile;
+}
 
 const PROJECT_NAME = "Alpha DC — 5MW Colo";
 
@@ -420,12 +432,118 @@ function RightDrawer() {
   );
 }
 
+interface AiBottomSheetProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+function AiBottomSheet({ open, onClose }: AiBottomSheetProps) {
+  const entityScope = ShellEntityContext();
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const dragStartY = useRef<number | null>(null);
+  const dragCurrentY = useRef<number>(0);
+  const [translateY, setTranslateY] = useState(0);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    dragStartY.current = e.touches[0].clientY;
+    dragCurrentY.current = 0;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (dragStartY.current === null) return;
+    const delta = e.touches[0].clientY - dragStartY.current;
+    if (delta > 0) {
+      dragCurrentY.current = delta;
+      setTranslateY(delta);
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (dragCurrentY.current > 80) {
+      onClose();
+    }
+    setTranslateY(0);
+    dragStartY.current = null;
+    dragCurrentY.current = 0;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) setTranslateY(0);
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 200,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-end",
+      }}
+    >
+      <div
+        onClick={onClose}
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "rgba(0,0,0,0.40)",
+        }}
+      />
+      <div
+        ref={sheetRef}
+        style={{
+          position: "relative",
+          zIndex: 1,
+          background: "var(--ui-bg, #fff)",
+          borderRadius: "16px 16px 0 0",
+          boxShadow: "0 -4px 24px rgba(0,0,0,0.15)",
+          height: "70vh",
+          display: "flex",
+          flexDirection: "column",
+          transform: `translateY(${translateY}px)`,
+          transition: translateY === 0 ? "transform 0.25s ease" : "none",
+          overflow: "hidden",
+        }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            padding: "10px 0 6px",
+            flexShrink: 0,
+          }}
+        >
+          <div
+            style={{
+              width: 36,
+              height: 4,
+              borderRadius: 2,
+              background: "var(--ui-line, #d1d5db)",
+            }}
+          />
+        </div>
+        <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+          <AiChatDrawer entityScope={entityScope} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ShellLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -441,6 +559,7 @@ export default function ShellLayout({
   return (
     <>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {isMobile && <AiBottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />}
       <div
         style={{
           display: "flex",
@@ -479,10 +598,38 @@ export default function ShellLayout({
             >
               {children}
             </main>
-            <RightDrawer />
+            {!isMobile && <RightDrawer />}
           </div>
         </div>
       </div>
+      {isMobile && (
+        <button
+          onClick={() => setSheetOpen(true)}
+          aria-label="Open AI Chat"
+          style={{
+            position: "fixed",
+            bottom: 20,
+            right: 20,
+            zIndex: 150,
+            width: 52,
+            height: 52,
+            borderRadius: "50%",
+            background: "var(--ui-accent, #3b82f6)",
+            color: "#fff",
+            border: "none",
+            boxShadow: "0 4px 16px rgba(59,130,246,0.45)",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 22,
+            fontFamily: "inherit",
+            transition: "transform 0.15s, box-shadow 0.15s",
+          }}
+        >
+          ⚡
+        </button>
+      )}
     </>
   );
 }
