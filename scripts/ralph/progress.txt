@@ -16,6 +16,26 @@
   - Voice-to-step affordance is purely visual — a small panel with a mic icon and "(demo)" label
 ---
 
+## 2026-06-11 - US-027
+- Created `prototype/src/app/(shell)/inbox/page.tsx` — Inbox screen at `/inbox`
+- Two-section layout: "Action Required" (55% left) + "Notifications" (right) — persona-filtered fixture data
+- InboxItems: source entity chip (kind + tag), priority-colored left border, unread dot, age, deep-link click
+- Clicking an InboxItem marks it read and navigates to `sourceEntityHref` via `router.push`
+- Clicking the DEV-001 item navigates directly to `/deviations/dev-ups01-bypass-001`
+- Notifications panel: info/warning/success icons with matching colors, read/unread state, click to mark read
+- Field Tech persona shows a redirect prompt to Field Companion (no inbox items for FT)
+- "Mark all read" button appears when any unread items exist
+- Unread counts shown as colored badge pills next to section headers
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-027 - Inbox screen (gap screen, split InboxItems / Notifications)`
+- Files changed: prototype/src/app/(shell)/inbox/page.tsx
+- **Learnings for future iterations:**
+  - InboxItem persona filtering uses `item.persona.includes(persona)` — array of persona keys on each fixture item
+  - `readItems` state uses `Set<string>` with item IDs — spreading into new Set on update: `new Set([...prev, id])`
+  - Notifications have a static `read: boolean` in the fixture + runtime `readNotifs` Set for client-side mark-read
+  - Two-column layout: `flex: "0 0 55%"` on left, `flex: 1` on right — stable column sizing without CSS Grid
+---
+
 ## Codebase Patterns
 - This is a fresh prototype build — `prototype/` directory will be a sibling to `frontend/`
 - Frontend typecheck: `cd frontend && npm run type-check`
