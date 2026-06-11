@@ -57,3 +57,18 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `WHeader` `title` prop is unused in the original (header uses `crumbs` instead) — kept prop but prefixed with `_title` to avoid TS warning
   - Browser verification needed manually at `http://localhost:3000/wireframe-kit-preview`
 ---
+
+## 2026-06-11 - US-004
+- Created Zod schemas + TypeScript types for Space, System, and Asset
+- `prototype/src/fixtures/schema/space.ts`: SpaceSchema with `kind` discriminator (campus/building/floor/data_hall/rack_row/room) and recursive `parent_space_id`
+- `prototype/src/fixtures/schema/system.ts`: SystemSchema with recursive `parent_system_id`
+- `prototype/src/fixtures/schema/asset.ts`: AssetSchema with recursive `parent_asset_id`, `system_ids` (many-to-many), `lifecycle_state`, Points sub-schema, nameplate data
+- `prototype/src/fixtures/schema/index.ts`: barrel export for all schemas + types
+- `prototype/src/__tests__/fixture-schemas.test.ts`: 14 tests covering parse success, validation errors, recursive parent links, array schemas
+- Typecheck passes, tests pass (14/14)
+- Commit: `feat: US-004 - Fixture schemas for Spaces, Systems, Assets`
+- **Learnings for future iterations:**
+  - Zod `.default([])` works on array fields — no need to always specify empty arrays in fixture data
+  - `z.record(z.string(), z.unknown())` is the right shape for open-ended nameplate data
+  - `parent_*_id` fields use `.nullable().optional()` to accept both `null` and omitted (undefined)
+---
