@@ -1,3 +1,21 @@
+## 2026-06-11 - US-026
+- Created `prototype/src/app/(shell)/field-companion/page.tsx` — Field Companion screen at `/field-companion`
+- Opens UPS-01 L2 PFC by default when persona = Field Tech; non-field-tech personas see a persona-switch prompt
+- Each step shows description, expected result, voice-to-step affordance (visual only), and prominent Pass / Fail buttons
+- Progress bar + step list track completed/failed steps using local `stepResults` state
+- Marking a step Fail dispatches `{ kind: 'fail-step', stepId }` to demo state machine → advances to `step-failed`
+- Failed state renders a distinct error card with CTA to view AI Deviation Proposal (deep-links to `/deviations/dev-ups01-bypass-001`)
+- Layout: `maxWidth: 430`, portrait-optimized with large 14px bold tap targets for Pass/Fail
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-026 - Field companion screen (mobile) with PFC walk-through and fail-step action`
+- Files changed: prototype/src/app/(shell)/field-companion/page.tsx (new)
+- **Learnings for future iterations:**
+  - Field companion page checks `persona !== "field_tech"` and renders a prompt screen — same pattern as dashboard persona variants
+  - `state.overlay.failedStepId` is set by the reducer after `fail-step` dispatch — use it to look up the failed step for display
+  - `currentStep === "step-failed"` from demo state is the canonical way to detect failed state after navigation (local `failed` boolean as fallback during the same session)
+  - Voice-to-step affordance is purely visual — a small panel with a mic icon and "(demo)" label
+---
+
 ## Codebase Patterns
 - This is a fresh prototype build — `prototype/` directory will be a sibling to `frontend/`
 - Frontend typecheck: `cd frontend && npm run type-check`
