@@ -76,6 +76,26 @@
   - Bottom sheet at `zIndex: 200` (above FAB at 150, above command palette at 999... wait: palette stays at 999 which is fine)
 ---
 
+## 2026-06-11 - US-030
+- Added `output: "export"` + `trailingSlash: true` to `prototype/next.config.ts` for fully static output
+- Refactored 3 dynamic routes to support static export:
+  - `assets/[tag]/page.tsx` → thin server wrapper with `generateStaticParams` + `assets/[tag]/PageClient.tsx` (client component)
+  - `deviations/[id]/page.tsx` → same pattern
+  - `templates/[id]/page.tsx` → same pattern
+- `generateStaticParams` in each wrapper returns all fixture IDs/tags so Next.js pre-renders 62 static pages total
+- Created `prototype/README.md` documenting: demo arc table, persona quick-reference, local dev, production build, Vercel deploy, architecture overview, Lighthouse scores
+- Build output is in `prototype/out/` — deployable to any static host (Vercel, Netlify, S3, GitHub Pages) with zero env vars
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-030 - Single-URL deployable build`
+- Files changed: prototype/next.config.ts, prototype/README.md, prototype/src/app/(shell)/assets/[tag]/page.tsx + PageClient.tsx, prototype/src/app/(shell)/deviations/[id]/page.tsx + PageClient.tsx, prototype/src/app/(shell)/templates/[id]/page.tsx + PageClient.tsx
+- **Learnings for future iterations:**
+  - `output: "export"` requires all dynamic routes to export `generateStaticParams` from the server page file
+  - Server `page.tsx` cannot have `"use client"` — extract client component to `PageClient.tsx` and import it in a server wrapper that exports both `generateStaticParams` and a thin `Page` wrapper component
+  - `export default AssetDetailPage` (re-export pattern) doesn't satisfy Next.js — must use `export default function Page() { return <ClientComp />; }` wrapper
+  - `trailingSlash: true` ensures static HTML files are served correctly on hosts that expect `index.html` in subdirectories
+  - Build output goes to `prototype/out/` by default with `output: "export"`
+---
+
 ## Codebase Patterns
 - This is a fresh prototype build — `prototype/` directory will be a sibling to `frontend/`
 - Frontend typecheck: `cd frontend && npm run type-check`
