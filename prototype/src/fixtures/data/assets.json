@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "asset-ups-01",
+    "tag": "UPS-01",
+    "asset_type": "UPS",
+    "manufacturer": "Eaton",
+    "model": "9PX 6kVA",
+    "serial": "SN-UPS-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "ups-01-pt-input-v",
+        "label": "Input Voltage",
+        "isa_tag": "UPS-01.VI",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-01-pt-output-v",
+        "label": "Output Voltage",
+        "isa_tag": "UPS-01.VO",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-01-pt-load-pct",
+        "label": "Load Percentage",
+        "isa_tag": "UPS-01.LOAD",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      },
+      {
+        "id": "ups-01-pt-battery-soc",
+        "label": "Battery State of Charge",
+        "isa_tag": "UPS-01.SOC",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "kva": "6",
+      "kw": "5.4",
+      "input_voltage": "208V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "battery_runtime_min": "8"
+    }
+  },
+  {
+    "id": "asset-ups-02",
+    "tag": "UPS-02",
+    "asset_type": "UPS",
+    "manufacturer": "Eaton",
+    "model": "9PX 6kVA",
+    "serial": "SN-UPS-002",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "ups-02-pt-input-v",
+        "label": "Input Voltage",
+        "isa_tag": "UPS-02.VI",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-02-pt-output-v",
+        "label": "Output Voltage",
+        "isa_tag": "UPS-02.VO",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-02-pt-load-pct",
+        "label": "Load Percentage",
+        "isa_tag": "UPS-02.LOAD",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      },
+      {
+        "id": "ups-02-pt-battery-soc",
+        "label": "Battery State of Charge",
+        "isa_tag": "UPS-02.SOC",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "kva": "6",
+      "kw": "5.4",
+      "input_voltage": "208V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "battery_runtime_min": "8"
+    }
+  },
+  {
+    "id": "asset-ups-03",
+    "tag": "UPS-03",
+    "asset_type": "UPS",
+    "manufacturer": "Vertiv",
+    "model": "Liebert EXS 10kVA",
+    "serial": "SN-UPS-003",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "ups-03-pt-input-v",
+        "label": "Input Voltage",
+        "isa_tag": "UPS-03.VI",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-03-pt-output-v",
+        "label": "Output Voltage",
+        "isa_tag": "UPS-03.VO",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      }
+    ],
+    "nameplate": {
+      "kva": "10",
+      "kw": "9",
+      "input_voltage": "208V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "battery_runtime_min": "10"
+    }
+  },
+  {
+    "id": "asset-ups-04",
+    "tag": "UPS-04",
+    "asset_type": "UPS",
+    "manufacturer": "Vertiv",
+    "model": "Liebert EXS 10kVA",
+    "serial": "SN-UPS-004",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "ups-04-pt-input-v",
+        "label": "Input Voltage",
+        "isa_tag": "UPS-04.VI",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      },
+      {
+        "id": "ups-04-pt-output-v",
+        "label": "Output Voltage",
+        "isa_tag": "UPS-04.VO",
+        "signal_type": "analog",
+        "range": "0–480",
+        "units": "VAC"
+      }
+    ],
+    "nameplate": {
+      "kva": "10",
+      "kw": "9",
+      "input_voltage": "208V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "battery_runtime_min": "10"
+    }
+  },
+  {
+    "id": "asset-swgr-2a",
+    "tag": "SWGR-2A",
+    "asset_type": "Switchgear",
+    "manufacturer": "Square D",
+    "model": "I-Line 4000A",
+    "serial": "SN-SWGR-001",
+    "lifecycle_state": "energized",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "swgr-2a-pt-bus-v",
+        "label": "Bus Voltage",
+        "isa_tag": "SWGR-2A.VB",
+        "signal_type": "analog",
+        "range": "0–15000",
+        "units": "VAC"
+      },
+      {
+        "id": "swgr-2a-pt-bus-a",
+        "label": "Bus Current",
+        "isa_tag": "SWGR-2A.IA",
+        "signal_type": "analog",
+        "range": "0–4000",
+        "units": "A"
+      }
+    ],
+    "nameplate": {
+      "amps": "4000",
+      "voltage": "15kV",
+      "short_circuit_rating_ka": "85",
+      "interrupting_rating": "85kAIC"
+    }
+  },
+  {
+    "id": "asset-swgr-2a-bkr-1",
+    "tag": "SWGR-2A-BKR-1",
+    "asset_type": "Circuit Breaker",
+    "manufacturer": "Square D",
+    "model": "Masterpact NW 800A",
+    "serial": "SN-BKR-001",
+    "lifecycle_state": "energized",
+    "parent_asset_id": "asset-swgr-2a",
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "bkr-1-pt-status",
+        "label": "Breaker Status",
+        "isa_tag": "SWGR-2A-BKR-1.ST",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "amps": "800",
+      "poles": "3",
+      "voltage": "480V"
+    }
+  },
+  {
+    "id": "asset-swgr-2a-bkr-2",
+    "tag": "SWGR-2A-BKR-2",
+    "asset_type": "Circuit Breaker",
+    "manufacturer": "Square D",
+    "model": "Masterpact NW 800A",
+    "serial": "SN-BKR-002",
+    "lifecycle_state": "energized",
+    "parent_asset_id": "asset-swgr-2a",
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "bkr-2-pt-status",
+        "label": "Breaker Status",
+        "isa_tag": "SWGR-2A-BKR-2.ST",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "amps": "800",
+      "poles": "3",
+      "voltage": "480V"
+    }
+  },
+  {
+    "id": "asset-swgr-2a-bkr-3",
+    "tag": "SWGR-2A-BKR-3",
+    "asset_type": "Circuit Breaker",
+    "manufacturer": "Square D",
+    "model": "Masterpact NW 1200A",
+    "serial": "SN-BKR-003",
+    "lifecycle_state": "energized",
+    "parent_asset_id": "asset-swgr-2a",
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "bkr-3-pt-status",
+        "label": "Breaker Status",
+        "isa_tag": "SWGR-2A-BKR-3.ST",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "amps": "1200",
+      "poles": "3",
+      "voltage": "480V"
+    }
+  },
+  {
+    "id": "asset-ats-1",
+    "tag": "ATS-1",
+    "asset_type": "Automatic Transfer Switch",
+    "manufacturer": "Asco",
+    "model": "Series 7000 2000A",
+    "serial": "SN-ATS-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power", "sys-emergency-power"],
+    "points": [
+      {
+        "id": "ats-1-pt-source",
+        "label": "Active Source",
+        "isa_tag": "ATS-1.SRC",
+        "signal_type": "digital",
+        "range": "normal/emergency"
+      },
+      {
+        "id": "ats-1-pt-transfer-time",
+        "label": "Transfer Time",
+        "isa_tag": "ATS-1.TT",
+        "signal_type": "analog",
+        "units": "ms"
+      }
+    ],
+    "nameplate": {
+      "amps": "2000",
+      "voltage": "480V 3Ø",
+      "transfer_time_ms": "< 100",
+      "nema": "1"
+    }
+  },
+  {
+    "id": "asset-ats-2",
+    "tag": "ATS-2",
+    "asset_type": "Automatic Transfer Switch",
+    "manufacturer": "Asco",
+    "model": "Series 7000 1600A",
+    "serial": "SN-ATS-002",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power", "sys-emergency-power"],
+    "points": [
+      {
+        "id": "ats-2-pt-source",
+        "label": "Active Source",
+        "isa_tag": "ATS-2.SRC",
+        "signal_type": "digital",
+        "range": "normal/emergency"
+      }
+    ],
+    "nameplate": {
+      "amps": "1600",
+      "voltage": "480V 3Ø",
+      "transfer_time_ms": "< 100",
+      "nema": "1"
+    }
+  },
+  {
+    "id": "asset-gen-1",
+    "tag": "GEN-1",
+    "asset_type": "Diesel Generator",
+    "manufacturer": "Caterpillar",
+    "model": "C2000 D5B",
+    "serial": "SN-GEN-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-emergency-power"],
+    "points": [
+      {
+        "id": "gen-1-pt-output-kw",
+        "label": "Output Power",
+        "isa_tag": "GEN-1.KW",
+        "signal_type": "analog",
+        "range": "0–2000",
+        "units": "kW"
+      },
+      {
+        "id": "gen-1-pt-fuel-level",
+        "label": "Fuel Tank Level",
+        "isa_tag": "GEN-1.FUEL",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      },
+      {
+        "id": "gen-1-pt-run-status",
+        "label": "Run Status",
+        "isa_tag": "GEN-1.RUN",
+        "signal_type": "digital",
+        "range": "0/1"
+      },
+      {
+        "id": "gen-1-pt-coolant-temp",
+        "label": "Coolant Temperature",
+        "isa_tag": "GEN-1.TCOOL",
+        "signal_type": "analog",
+        "units": "°F"
+      }
+    ],
+    "nameplate": {
+      "kw_standby": "2000",
+      "kw_prime": "1825",
+      "voltage": "480V 3Ø",
+      "fuel_capacity_gal": "2000",
+      "runtime_at_full_load_hr": "24"
+    }
+  },
+  {
+    "id": "asset-crah-01",
+    "tag": "CRAH-01",
+    "asset_type": "Computer Room Air Handler",
+    "manufacturer": "Liebert",
+    "model": "DS 300kW",
+    "serial": "SN-CRAH-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-crah", "sys-chilled-water"],
+    "points": [
+      {
+        "id": "crah-01-pt-supply-temp",
+        "label": "Supply Air Temp",
+        "isa_tag": "CRAH-01.TSUP",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "crah-01-pt-return-temp",
+        "label": "Return Air Temp",
+        "isa_tag": "CRAH-01.TRET",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "crah-01-pt-chw-valve",
+        "label": "Chilled Water Valve Position",
+        "isa_tag": "CRAH-01.VLV",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      },
+      {
+        "id": "crah-01-pt-fan-speed",
+        "label": "Fan Speed",
+        "isa_tag": "CRAH-01.FAN",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "capacity_kw": "300",
+      "airflow_cfm": "12000",
+      "chw_flow_gpm": "72",
+      "entering_chw_temp_f": "44"
+    }
+  },
+  {
+    "id": "asset-crah-02",
+    "tag": "CRAH-02",
+    "asset_type": "Computer Room Air Handler",
+    "manufacturer": "Liebert",
+    "model": "DS 300kW",
+    "serial": "SN-CRAH-002",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-crah", "sys-chilled-water"],
+    "points": [
+      {
+        "id": "crah-02-pt-supply-temp",
+        "label": "Supply Air Temp",
+        "isa_tag": "CRAH-02.TSUP",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "crah-02-pt-return-temp",
+        "label": "Return Air Temp",
+        "isa_tag": "CRAH-02.TRET",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "crah-02-pt-chw-valve",
+        "label": "Chilled Water Valve Position",
+        "isa_tag": "CRAH-02.VLV",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "capacity_kw": "300",
+      "airflow_cfm": "12000",
+      "chw_flow_gpm": "72",
+      "entering_chw_temp_f": "44"
+    }
+  },
+  {
+    "id": "asset-crah-03",
+    "tag": "CRAH-03",
+    "asset_type": "Computer Room Air Handler",
+    "manufacturer": "Stulz",
+    "model": "CyberAir 3PRO 250kW",
+    "serial": "SN-CRAH-003",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-crah", "sys-chilled-water"],
+    "points": [
+      {
+        "id": "crah-03-pt-supply-temp",
+        "label": "Supply Air Temp",
+        "isa_tag": "CRAH-03.TSUP",
+        "signal_type": "analog",
+        "units": "°F"
+      }
+    ],
+    "nameplate": {
+      "capacity_kw": "250",
+      "airflow_cfm": "10000"
+    }
+  },
+  {
+    "id": "asset-crah-04",
+    "tag": "CRAH-04",
+    "asset_type": "Computer Room Air Handler",
+    "manufacturer": "Stulz",
+    "model": "CyberAir 3PRO 250kW",
+    "serial": "SN-CRAH-004",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-crah", "sys-chilled-water"],
+    "points": [
+      {
+        "id": "crah-04-pt-supply-temp",
+        "label": "Supply Air Temp",
+        "isa_tag": "CRAH-04.TSUP",
+        "signal_type": "analog",
+        "units": "°F"
+      }
+    ],
+    "nameplate": {
+      "capacity_kw": "250",
+      "airflow_cfm": "10000"
+    }
+  },
+  {
+    "id": "asset-chwp-1",
+    "tag": "CHWP-1",
+    "asset_type": "Chilled Water Pump",
+    "manufacturer": "Grundfos",
+    "model": "NB 125-250 100HP",
+    "serial": "SN-CHWP-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "chwp-1-pt-flow",
+        "label": "Flow Rate",
+        "isa_tag": "CHWP-1.FLOW",
+        "signal_type": "analog",
+        "units": "GPM"
+      },
+      {
+        "id": "chwp-1-pt-dp",
+        "label": "Differential Pressure",
+        "isa_tag": "CHWP-1.DP",
+        "signal_type": "analog",
+        "units": "PSI"
+      },
+      {
+        "id": "chwp-1-pt-run",
+        "label": "Run Status",
+        "isa_tag": "CHWP-1.RUN",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "hp": "100",
+      "gpm_rated": "800",
+      "head_ft": "120",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-chwp-2",
+    "tag": "CHWP-2",
+    "asset_type": "Chilled Water Pump",
+    "manufacturer": "Grundfos",
+    "model": "NB 125-250 100HP",
+    "serial": "SN-CHWP-002",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "chwp-2-pt-flow",
+        "label": "Flow Rate",
+        "isa_tag": "CHWP-2.FLOW",
+        "signal_type": "analog",
+        "units": "GPM"
+      },
+      {
+        "id": "chwp-2-pt-dp",
+        "label": "Differential Pressure",
+        "isa_tag": "CHWP-2.DP",
+        "signal_type": "analog",
+        "units": "PSI"
+      },
+      {
+        "id": "chwp-2-pt-run",
+        "label": "Run Status",
+        "isa_tag": "CHWP-2.RUN",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "hp": "100",
+      "gpm_rated": "800",
+      "head_ft": "120",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-ct-1",
+    "tag": "CT-1",
+    "asset_type": "Cooling Tower",
+    "manufacturer": "Baltimore Aircoil",
+    "model": "FXV-1040 1040-ton",
+    "serial": "SN-CT-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "ct-1-pt-basin-temp",
+        "label": "Basin Water Temperature",
+        "isa_tag": "CT-1.TBASIN",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "ct-1-pt-fan-status",
+        "label": "Fan Status",
+        "isa_tag": "CT-1.FAN",
+        "signal_type": "digital",
+        "range": "0/1"
+      },
+      {
+        "id": "ct-1-pt-fan-speed",
+        "label": "Fan VFD Speed",
+        "isa_tag": "CT-1.FANSPD",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "tons": "1040",
+      "gpm_rated": "2500",
+      "approach_f": "7",
+      "range_f": "10"
+    }
+  },
+  {
+    "id": "asset-ct-2",
+    "tag": "CT-2",
+    "asset_type": "Cooling Tower",
+    "manufacturer": "Baltimore Aircoil",
+    "model": "FXV-1040 1040-ton",
+    "serial": "SN-CT-002",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "ct-2-pt-basin-temp",
+        "label": "Basin Water Temperature",
+        "isa_tag": "CT-2.TBASIN",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "ct-2-pt-fan-status",
+        "label": "Fan Status",
+        "isa_tag": "CT-2.FAN",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "tons": "1040",
+      "gpm_rated": "2500",
+      "approach_f": "7",
+      "range_f": "10"
+    }
+  },
+  {
+    "id": "asset-fm200-1",
+    "tag": "FM200-1",
+    "asset_type": "Clean Agent Suppression System",
+    "manufacturer": "Kidde",
+    "model": "FM-200 250 lb",
+    "serial": "SN-FM200-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-fire-suppression"],
+    "points": [
+      {
+        "id": "fm200-1-pt-cylinder-pressure",
+        "label": "Cylinder Pressure",
+        "isa_tag": "FM200-1.PRES",
+        "signal_type": "analog",
+        "units": "PSI"
+      },
+      {
+        "id": "fm200-1-pt-alarm",
+        "label": "Alarm Status",
+        "isa_tag": "FM200-1.ALM",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "agent_lbs": "250",
+      "coverage_sqft": "8000",
+      "design_concentration_pct": "7"
+    }
+  },
+  {
+    "id": "asset-chiller-1",
+    "tag": "CHILLER-1",
+    "asset_type": "Chiller",
+    "manufacturer": "Carrier",
+    "model": "AquaForce 30XA 500-ton",
+    "serial": "SN-CHILLER-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "chiller-1-pt-chws-temp",
+        "label": "Chilled Water Supply Temp",
+        "isa_tag": "CHILLER-1.TCHWS",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "chiller-1-pt-chwr-temp",
+        "label": "Chilled Water Return Temp",
+        "isa_tag": "CHILLER-1.TCHWR",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "chiller-1-pt-kw",
+        "label": "Power Draw",
+        "isa_tag": "CHILLER-1.KW",
+        "signal_type": "analog",
+        "units": "kW"
+      },
+      {
+        "id": "chiller-1-pt-cop",
+        "label": "Coefficient of Performance",
+        "isa_tag": "CHILLER-1.COP",
+        "signal_type": "analog"
+      }
+    ],
+    "nameplate": {
+      "tons": "500",
+      "kw_at_rated_tons": "350",
+      "iplv": "0.56",
+      "refrigerant": "R-134a",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-chiller-2",
+    "tag": "CHILLER-2",
+    "asset_type": "Chiller",
+    "manufacturer": "Carrier",
+    "model": "AquaForce 30XA 500-ton",
+    "serial": "SN-CHILLER-002",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "chiller-2-pt-chws-temp",
+        "label": "Chilled Water Supply Temp",
+        "isa_tag": "CHILLER-2.TCHWS",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "chiller-2-pt-chwr-temp",
+        "label": "Chilled Water Return Temp",
+        "isa_tag": "CHILLER-2.TCHWR",
+        "signal_type": "analog",
+        "units": "°F"
+      }
+    ],
+    "nameplate": {
+      "tons": "500",
+      "kw_at_rated_tons": "350",
+      "refrigerant": "R-134a",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-pdu-a1",
+    "tag": "PDU-A1",
+    "asset_type": "Power Distribution Unit",
+    "manufacturer": "Eaton",
+    "model": "ePDU G3 Advanced 40kVA",
+    "serial": "SN-PDU-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-row-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "pdu-a1-pt-load-kw",
+        "label": "Total Load",
+        "isa_tag": "PDU-A1.KW",
+        "signal_type": "analog",
+        "units": "kW"
+      },
+      {
+        "id": "pdu-a1-pt-load-pct",
+        "label": "Load Percentage",
+        "isa_tag": "PDU-A1.LOAD",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "kva": "40",
+      "input_voltage": "480V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "outlets": "42"
+    }
+  },
+  {
+    "id": "asset-pdu-a2",
+    "tag": "PDU-A2",
+    "asset_type": "Power Distribution Unit",
+    "manufacturer": "Eaton",
+    "model": "ePDU G3 Advanced 40kVA",
+    "serial": "SN-PDU-002",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-row-02",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "pdu-a2-pt-load-kw",
+        "label": "Total Load",
+        "isa_tag": "PDU-A2.KW",
+        "signal_type": "analog",
+        "units": "kW"
+      }
+    ],
+    "nameplate": {
+      "kva": "40",
+      "input_voltage": "480V 3Ø",
+      "output_voltage": "208V 3Ø",
+      "outlets": "42"
+    }
+  },
+  {
+    "id": "asset-pdu-b1",
+    "tag": "PDU-B1",
+    "asset_type": "Power Distribution Unit",
+    "manufacturer": "Vertiv",
+    "model": "Geist rPDU 30A",
+    "serial": "SN-PDU-003",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-row-03",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "pdu-b1-pt-load-kw",
+        "label": "Total Load",
+        "isa_tag": "PDU-B1.KW",
+        "signal_type": "analog",
+        "units": "kW"
+      }
+    ],
+    "nameplate": {
+      "amps": "30",
+      "voltage": "208V"
+    }
+  },
+  {
+    "id": "asset-pdu-b2",
+    "tag": "PDU-B2",
+    "asset_type": "Power Distribution Unit",
+    "manufacturer": "Vertiv",
+    "model": "Geist rPDU 30A",
+    "serial": "SN-PDU-004",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-row-04",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "pdu-b2-pt-load-kw",
+        "label": "Total Load",
+        "isa_tag": "PDU-B2.KW",
+        "signal_type": "analog",
+        "units": "kW"
+      }
+    ],
+    "nameplate": {
+      "amps": "30",
+      "voltage": "208V"
+    }
+  },
+  {
+    "id": "asset-ctwp-1",
+    "tag": "CTWP-1",
+    "asset_type": "Condenser Water Pump",
+    "manufacturer": "Grundfos",
+    "model": "NB 100-200 75HP",
+    "serial": "SN-CTWP-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "ctwp-1-pt-flow",
+        "label": "Flow Rate",
+        "isa_tag": "CTWP-1.FLOW",
+        "signal_type": "analog",
+        "units": "GPM"
+      },
+      {
+        "id": "ctwp-1-pt-run",
+        "label": "Run Status",
+        "isa_tag": "CTWP-1.RUN",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "hp": "75",
+      "gpm_rated": "600",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-ctwp-2",
+    "tag": "CTWP-2",
+    "asset_type": "Condenser Water Pump",
+    "manufacturer": "Grundfos",
+    "model": "NB 100-200 75HP",
+    "serial": "SN-CTWP-002",
+    "lifecycle_state": "installed",
+    "parent_asset_id": null,
+    "parent_space_id": "space-building-01",
+    "system_ids": ["sys-chilled-water"],
+    "points": [
+      {
+        "id": "ctwp-2-pt-flow",
+        "label": "Flow Rate",
+        "isa_tag": "CTWP-2.FLOW",
+        "signal_type": "analog",
+        "units": "GPM"
+      }
+    ],
+    "nameplate": {
+      "hp": "75",
+      "gpm_rated": "600",
+      "voltage": "480V 3Ø"
+    }
+  },
+  {
+    "id": "asset-xfmr-1",
+    "tag": "XFMR-1",
+    "asset_type": "Dry-Type Transformer",
+    "manufacturer": "Square D",
+    "model": "EE1 2000 kVA",
+    "serial": "SN-XFMR-001",
+    "lifecycle_state": "energized",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "xfmr-1-pt-winding-temp",
+        "label": "Winding Temperature",
+        "isa_tag": "XFMR-1.TWND",
+        "signal_type": "analog",
+        "units": "°C"
+      },
+      {
+        "id": "xfmr-1-pt-overtemp-alarm",
+        "label": "Over-Temperature Alarm",
+        "isa_tag": "XFMR-1.OTA",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "kva": "2000",
+      "primary_v": "13.8kV",
+      "secondary_v": "480V",
+      "impedance_pct": "5.75"
+    }
+  },
+  {
+    "id": "asset-sts-1",
+    "tag": "STS-1",
+    "asset_type": "Static Transfer Switch",
+    "manufacturer": "Eaton",
+    "model": "STS 800A",
+    "serial": "SN-STS-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-critical-power"],
+    "points": [
+      {
+        "id": "sts-1-pt-source",
+        "label": "Active Source",
+        "isa_tag": "STS-1.SRC",
+        "signal_type": "digital",
+        "range": "A/B"
+      },
+      {
+        "id": "sts-1-pt-transfer-time",
+        "label": "Transfer Time",
+        "isa_tag": "STS-1.TT",
+        "signal_type": "analog",
+        "units": "ms"
+      }
+    ],
+    "nameplate": {
+      "amps": "800",
+      "voltage": "208V 3Ø",
+      "transfer_time_ms": "4"
+    }
+  },
+  {
+    "id": "asset-fire-alarm-panel",
+    "tag": "FAP-1",
+    "asset_type": "Fire Alarm Panel",
+    "manufacturer": "Notifier",
+    "model": "NFS2-3030",
+    "serial": "SN-FAP-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-fire-suppression"],
+    "points": [
+      {
+        "id": "fap-1-pt-alarm",
+        "label": "General Alarm",
+        "isa_tag": "FAP-1.ALM",
+        "signal_type": "digital",
+        "range": "0/1"
+      },
+      {
+        "id": "fap-1-pt-trouble",
+        "label": "Trouble Signal",
+        "isa_tag": "FAP-1.TRB",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "zones": "128",
+      "voltage": "24VDC"
+    }
+  },
+  {
+    "id": "asset-dcim-server",
+    "tag": "DCIM-SVR-1",
+    "asset_type": "DCIM Server",
+    "manufacturer": "Nlyte",
+    "model": "Nlyte Enterprise v12",
+    "serial": "SN-DCIM-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-floor-01",
+    "system_ids": ["sys-dcim"],
+    "points": [],
+    "nameplate": {
+      "cpu_cores": "16",
+      "ram_gb": "64",
+      "os": "RHEL 8"
+    }
+  },
+  {
+    "id": "asset-network-switch-core",
+    "tag": "NSW-CORE-1",
+    "asset_type": "Network Switch",
+    "manufacturer": "Cisco",
+    "model": "Nexus 9336C-FX2",
+    "serial": "SN-NSW-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-dcim"],
+    "points": [
+      {
+        "id": "nsw-core-1-pt-uplink-status",
+        "label": "Uplink Status",
+        "isa_tag": "NSW-CORE-1.UPLINK",
+        "signal_type": "digital",
+        "range": "0/1"
+      }
+    ],
+    "nameplate": {
+      "ports": "36x100G QSFP28",
+      "throughput": "7.2 Tbps",
+      "power_w": "495"
+    }
+  },
+  {
+    "id": "asset-env-sensor-hall-a",
+    "tag": "ENV-HALL-A-1",
+    "asset_type": "Environmental Sensor",
+    "manufacturer": "Sensaphone",
+    "model": "Sentinel Pro",
+    "serial": "SN-ENV-001",
+    "lifecycle_state": "commissioned",
+    "parent_asset_id": null,
+    "parent_space_id": "space-hall-01",
+    "system_ids": ["sys-dcim"],
+    "points": [
+      {
+        "id": "env-hall-a-1-pt-temp",
+        "label": "Ambient Temperature",
+        "isa_tag": "ENV-HALL-A-1.TAMB",
+        "signal_type": "analog",
+        "units": "°F"
+      },
+      {
+        "id": "env-hall-a-1-pt-humidity",
+        "label": "Relative Humidity",
+        "isa_tag": "ENV-HALL-A-1.RH",
+        "signal_type": "analog",
+        "range": "0–100",
+        "units": "%"
+      }
+    ],
+    "nameplate": {
+      "temp_range_f": "32–122",
+      "humidity_range_pct": "0–100"
+    }
+  }
+]
