@@ -188,6 +188,24 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - The drawer expects to fill `height: 100%` from a parent container — caller must set a fixed height context
 ---
 
+## 2026-06-11 - US-013
+- Created `prototype/src/demo-state/DemoContext.tsx`: React context + `DemoProvider` wrapping the pure `demoReducer`, `useDemoState()` hook
+- Created `prototype/src/app/(shell)/layout.tsx`: three-panel shell — `<LeftRail>` (220px, nav items from NAV_ITEMS const), `<main>` center outlet, `<RightDrawer>` (320px, wraps `<AiChatDrawer>`)
+- `DemoProvider` wraps the entire shell so all child screens can call `useDemoState()`
+- Left rail shows `PROJECT_NAME = "Alpha DC — 5MW Colo"`, 8 nav links with active-route highlight via `usePathname`
+- Right drawer renders `<AiChatDrawer>` with optional `entityScope` (currently project-scoped; later screens will pass entity context)
+- Created placeholder pages `(shell)/dashboard/page.tsx` and `(shell)/inbox/page.tsx` so the shell route group is exercised
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-013 - Persona shell — layout with left rail and right drawer`
+- Files changed: prototype/src/demo-state/DemoContext.tsx (new), prototype/src/app/(shell)/layout.tsx (new), prototype/src/app/(shell)/dashboard/page.tsx (new), prototype/src/app/(shell)/inbox/page.tsx (new)
+- **Learnings for future iterations:**
+  - Shell layout lives at `prototype/src/app/(shell)/layout.tsx` — all protected routes go under `(shell)/`
+  - `DemoProvider` + `useDemoState()` are in `@/demo-state/DemoContext` — import in any shell child component
+  - `usePathname()` from `next/navigation` gives the current route for active-link styling — must be in a `"use client"` component
+  - Shell layout itself is `"use client"` because it uses hooks (usePathname) — child pages can be server components
+  - `RightDrawer` currently has no per-route entity scope; future screens (asset-detail, checklist-detail) should expose their entity via a context or URL param and pass to `AiChatDrawer`
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
