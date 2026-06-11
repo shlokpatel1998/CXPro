@@ -311,6 +311,22 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - For US-009, test all (step, action) pairs from the arc — especially that unhandled actions return `{ nextStep: currentStep, fixtureOverlay: currentOverlay }`
 ---
 
+## 2026-06-11 - US-020
+- Added Cx Engineer Dashboard variant to `/dashboard` route (persona = "cx_engineer")
+- CxKanbanPanel: 4 columns (In Progress / Awaiting Witness / Failed / Complete This Week), backed by module-level CX_KANBAN fixture constant
+- AgedDeviationsPanel: sorted by ageDays descending, age badge colored red/amber/green by threshold, clickable rows deep-link to deviation-detail
+- TodayAssignmentsPanel: 3 assignments with Pass/Fail quick-action chips; statuses managed in local useState; Pass strikes through title with green color
+- All panels backed by module-level fixture constants — no live computation
+- Typecheck passes, 139/139 tests pass
+- Commit: `feat: US-020 - Dashboard — Cx Engineer persona variant`
+- Files changed: prototype/src/app/(shell)/dashboard/page.tsx
+- **Learnings for future iterations:**
+  - Kanban columns use `flex: 1; minWidth: 0` inside a `display: flex; gap: 16` parent — equal-width columns that don't overflow
+  - `DISCIPLINE_COLOR_MAP` pattern reused from this story onwards — Power=#10b981, Cooling=#3b82f6, Fire=#f59e0b
+  - Today's assignments use local `useState` initialized from fixture constants — toggle pass/fail by clicking again
+  - Age badge coloring: >7d = red, >3d = amber, ≤3d = green — consistent threshold across the app
+---
+
 ## 2026-06-11 - US-019
 - Added CM Dashboard variant to `/dashboard` route (persona = "cm")
 - 3-Week Look-Ahead Gantt: 10 fixture tasks with date headers, color-coded by discipline, overflow-x scrollable
@@ -326,4 +342,21 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `overflowX: "auto"` on the card with a fixed `minWidth` on the inner div lets the chart scroll horizontally without breaking the card layout
   - CM Dashboard uses `maxWidth: 1100` (wider than OCA's 900) to accommodate the wider Gantt/heatmap
   - `addDays` helper avoids mutating the source Date — always `new Date(d)` first
+---
+
+## 2026-06-11 - US-021
+- Added Field Tech Dashboard variant to `/dashboard` route (persona = "field_tech")
+- One-tap safety acknowledgment button (LOTO + PPE) with toggle to confirmed state
+- AI-Suggested Walking Order panel: 3 stops with numbered circles, location, and AI reasoning (⚡ lightning-bolt accent)
+- Today's Assignments: 3 fixture assignments with large Pass/Fail tap targets (full-width buttons), status-bordered cards, location chips
+- Open Blockers I Flagged: 2 fixture-sourced items with deep-link to deviation detail for DEV-001
+- Layout: `maxWidth: 430`, `padding: 16px 12px` — portrait-optimized, compact cards suitable for iPhone-13-mini and Pixel-7 widths
+- Typecheck passes, 139/139 tests pass
+- Commit: `feat: US-021 - Dashboard — Field Tech mobile-portrait variant`
+- Files changed: prototype/src/app/(shell)/dashboard/page.tsx
+- **Learnings for future iterations:**
+  - Field Tech layout uses `maxWidth: 430` + `margin: 0 auto` to center a narrow portrait column even on desktop
+  - Prominent tap targets: `flex: 1; padding: 12px 8px; fontSize: 14; fontWeight: 700` on Pass/Fail buttons — large enough for thumb taps
+  - Safety acknowledgment uses local `useState(false)` — no demo state machine involvement (it's a UX confirmation, not a step advance)
+  - FT_BLOCKERS deep-link logic: check `blk.tag.startsWith("DEV")` before router.push to avoid navigating on non-deviation notes
 ---
