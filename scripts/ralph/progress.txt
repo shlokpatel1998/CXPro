@@ -123,3 +123,21 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - Cross-reference checks already existed in fixture-data.test.ts and fixture-extended-data.test.ts — US-007 required a single dedicated file consolidating all FK-style validations
   - Parse fixture arrays once at module scope (outside describe blocks) — avoids redundant parsing across tests and keeps test files DRY
 ---
+
+## 2026-06-11 - US-008
+- Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
+- Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
+- Demo arc: onboarding → oca-dashboard → ai-drafts-ready → checklists-active → field-execution → step-failed → deviation-proposed → handover-preview
+- `switch-persona` action returns `{ nextStep: currentStep, fixtureOverlay: currentOverlay }` (never advances step)
+- `accept-all-drafts` populates all 12 draft checklist IDs as `active` in overlay
+- `fail-step` action records the failing stepId and sets cl-ups-01-l2 to failed
+- `confirm-deviation` sets deviationState: "confirmed" in overlay
+- Typecheck passes
+- Commit: `feat: US-008 - Demo state machine — types and pure reducer`
+- Files changed: prototype/src/demo-state/types.ts (new), prototype/src/demo-state/reducer.ts (new)
+- **Learnings for future iterations:**
+  - Demo state machine lives at `prototype/src/demo-state/` — import types from `./types`, reducer from `./reducer`
+  - `demoReducer` signature: `(currentStep: DemoStep, action: DemoAction, currentOverlay?: FixtureOverlay) => ReducerResult`
+  - DRAFT_CHECKLIST_IDS constant in reducer.ts lists all 12 L2 PFC ids that get activated on `accept-all-drafts`
+  - For US-009, test all (step, action) pairs from the arc — especially that unhandled actions return `{ nextStep: currentStep, fixtureOverlay: currentOverlay }`
+---
