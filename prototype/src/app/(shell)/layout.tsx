@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DemoProvider, useDemoState } from "@/demo-state/DemoContext";
 import { AiChatDrawer } from "@/ai-surface";
+import { CommandPalette } from "@/components/CommandPalette";
 import usersData from "@/fixtures/data/users.json";
 
 const PROJECT_NAME = "Alpha DC — 5MW Colo";
@@ -34,7 +35,7 @@ const PERSONAS: PersonaOption[] = usersData.map((u) => ({
   title: u.title,
 }));
 
-function ShellHeader() {
+function ShellHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { state, dispatch } = useDemoState();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -79,6 +80,43 @@ function ShellHeader() {
       >
         {PROJECT_NAME}
       </span>
+
+      <button
+        onClick={onOpenPalette}
+        title="Search (⌘K)"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          padding: "5px 12px",
+          border: "1px solid var(--ui-line, #e5e7eb)",
+          borderRadius: 8,
+          background: "var(--ui-panel, #f9fafb)",
+          cursor: "pointer",
+          fontFamily: "inherit",
+          color: "var(--ui-dim, #9ca3af)",
+          fontSize: 13,
+          flex: 1,
+          maxWidth: 240,
+          marginLeft: 16,
+        }}
+      >
+        <span style={{ fontSize: 14 }}>⌕</span>
+        <span style={{ flex: 1, textAlign: "left" }}>Search…</span>
+        <kbd
+          style={{
+            fontSize: 10,
+            background: "var(--ui-bg, #fff)",
+            border: "1px solid var(--ui-line, #e5e7eb)",
+            borderRadius: 4,
+            padding: "1px 5px",
+            letterSpacing: "0.02em",
+            color: "var(--ui-dim, #9ca3af)",
+          }}
+        >
+          ⌘K
+        </kbd>
+      </button>
 
       <div ref={ref} style={{ position: "relative" }}>
         <button
@@ -387,8 +425,22 @@ export default function ShellLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <DemoProvider>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
       <div
         style={{
           display: "flex",
@@ -409,7 +461,7 @@ export default function ShellLayout({
             overflow: "hidden",
           }}
         >
-          <ShellHeader />
+          <ShellHeader onOpenPalette={() => setPaletteOpen(true)} />
           <div
             style={{
               flex: 1,
