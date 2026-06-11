@@ -259,6 +259,40 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `input[type=date]` default value must be in `YYYY-MM-DD` format for the browser to display correctly
 ---
 
+## 2026-06-11 - US-017
+- Created `prototype/src/app/(shell)/documents/page.tsx` — Documents screen at `/documents`
+- Lists all 3 fixture documents in a table: Type chip, Title + description excerpt, Version, Last Updated, Page count
+- Type chips colored by `doc_type` (cut_sheet, bod, sequence_of_operations with distinct colors)
+- Drag-drop zone at top: accepts drop or "Browse files" click → 2-second animated progress bar
+- Clicking any document row opens a `PageViewerModal` (fixed overlay, click-outside closes)
+- PageViewerModal shows page sidebar + page content area + prev/next pagination; opens at page 1
+- Typecheck passes, 139 tests pass
+- Commit: `feat: US-017 - Documents screen`
+- Files changed: prototype/src/app/(shell)/documents/page.tsx (new)
+- **Learnings for future iterations:**
+  - Document viewer modal uses `position: fixed; inset: 0` with `stopPropagation` on inner container — same pattern as CitationChip viewer
+  - Drag-drop state: `isDragging` for hover highlight, `uploadProgress` (0-100 | null) for animation — use `setInterval` at 40ms ticks
+  - Table rows use `onMouseEnter/Leave` for hover highlight since CSS `:hover` not available in inline-style approach
+---
+
+## 2026-06-11 - US-018
+- Created OCA Dashboard at `/dashboard` — renders when `persona === "oca"`
+- Handover Preview widget: 87% ring chart (SVG), clickable blocker chip deep-linking to `/deviations/dev-ups01-bypass-001`
+- Project Health panel: 5 disciplines with progress bars (Critical Power 92%, Cooling 78%, Fire Suppression 65%, DCIM/BMS 55%, Structural 100%)
+- Compliance Posture panel: 4 KPIs (L2 PFCs Accepted, Open Deviations, Unresolved RFIs, Overdue Witness Tests) with color-coded badges
+- AI Program Brief widget: fixture-sourced multi-paragraph brief with bold text parsing, purple left-border accent with ⚡ icon
+- Non-OCA personas show placeholder until US-019/020/021
+- Typecheck passes, 139 tests pass
+- Commit: `feat: US-018 - Dashboard — OCA persona variant with handover preview widget`
+- Files changed: prototype/src/app/(shell)/dashboard/page.tsx
+- **Learnings for future iterations:**
+  - Dashboard page is `"use client"` — reads persona from `useDemoState()` and renders the matching variant
+  - Blocker chip uses `useRouter().push()` for deep-link navigation to deviation-detail route
+  - Duplicate `background` property in inline-style object is a TS/lint warning — always resolve to one assignment (use conditional expression)
+  - SVG ring chart: `strokeDasharray` = `2πr * fraction` + rest; `strokeDashoffset` = `2πr * 0.25` to start at top
+  - Future persona variants (US-019/020/021) should follow same pattern: `if (persona === "cm") return <CmDashboard />;` etc.
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
