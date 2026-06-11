@@ -1,0 +1,43 @@
+[
+  {
+    "id": "dev-ups01-bypass-001",
+    "tag": "DEV-001",
+    "title": "UPS-01 bypass transfer time exceeds 4ms specification",
+    "description": "During L2 pre-functional checklist execution, UPS-01 bypass transfer measured at 7.2ms — exceeding the 4ms design specification in the Basis of Design. The unit was installed with a non-standard bypass module (Eaton 9PX-BP-Plus instead of the specified 9PX-BP-Std). The deviation was identified by the field technician during step cl-ups-01-s4.",
+    "status": "proposed",
+    "asset_id": "asset-ups-01",
+    "checklist_instance_id": "cl-ups-01-l2",
+    "step_id": "cl-ups-01-s4",
+    "ai_proposed": true,
+    "ai_reasoning": "The measured transfer time of 7.2ms exceeds the 4ms threshold defined in the Basis of Design (p.3). This is a specification departure, not a calibration error — the wrong bypass module was installed. A retest will not resolve the deviation; a formal Deviation with potential RFI is required to determine whether the 9PX-BP-Plus is acceptable as-built or requires replacement. Three similar past Deviations involving bypass module substitutions were found in the historical record; two were accepted as-built after vendor engineering review.",
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 3, "excerpt": "Critical Power Chain: UPS bypass transfer time shall not exceed 4ms." },
+      { "docId": "doc-ups-cutsheet", "page": 6, "excerpt": "Transfer time specification applies only to standard bypass module (9PX-BP-Std)." }
+    ],
+    "draft_rfi_title": "RFI-001: Acceptability of Eaton 9PX-BP-Plus as substitute for 9PX-BP-Std on UPS-01",
+    "draft_rfi_body": "During L2 commissioning of UPS-01, the installed bypass module was identified as Eaton 9PX-BP-Plus rather than the specified 9PX-BP-Std. The measured bypass transfer time is 7.2ms vs. the 4ms specification. Please advise: (1) Is the 9PX-BP-Plus acceptable as a substitution? (2) If yes, what is the approved transfer time tolerance for this module? (3) If no, confirm replacement is required and impact to schedule.",
+    "created_at": "2026-06-10T14:30:00Z"
+  },
+  {
+    "id": "dev-crah01-airflow-002",
+    "tag": "DEV-002",
+    "title": "CRAH-01 airflow 12% below minimum specification",
+    "description": "During L2 pre-functional checklist for CRAH-01, measured airflow at rated fan speed was 7,040 CFM — 12% below the 8,000 CFM minimum in the Basis of Design. Investigation identified that the supply plenum was installed without the specified perforated tiles, reducing static pressure differential as designed. The deviation was closed as accepted-as-built after the owner accepted revised airflow distribution analysis from the MEP engineer.",
+    "status": "accepted_as_built",
+    "asset_id": "asset-crah-01",
+    "checklist_instance_id": "cl-crah-01-l2",
+    "step_id": "cl-crah-01-s3",
+    "ai_proposed": true,
+    "ai_reasoning": "Airflow deficit of 12% at rated speed on CRAH-01. Root cause identified as missing perforated tiles in the supply plenum, not a fan or motor fault. This matches a pattern from two prior colo projects where plenum tile installation sequencing caused similar deviations during Cx — both were resolved via owner-accepted revised airflow calculations rather than rework.",
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 7, "excerpt": "CRAH design intent: minimum 8,000 CFM per unit at design conditions." },
+      { "docId": "doc-seq-ops-chill", "page": 5, "excerpt": "CRAH supply air temperature control: requires minimum airflow to maintain setpoint stability." }
+    ],
+    "draft_rfi_title": "RFI-002: CRAH-01 airflow deficit — perforated tile installation gap",
+    "draft_rfi_body": "CRAH-01 measured airflow at 7,040 CFM vs. 8,000 CFM specified minimum. Root cause: perforated tiles not installed in supply plenum at time of test. Request: (1) Confirm whether revised airflow analysis supporting 7,040 CFM is acceptable for owner sign-off, or (2) confirm tile installation is required before Substantial Completion.",
+    "created_at": "2026-05-22T10:15:00Z",
+    "resolved_at": "2026-05-30T16:00:00Z"
+  }
+]

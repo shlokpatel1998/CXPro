@@ -1,0 +1,228 @@
+[
+  {
+    "id": "cl-ups-01-l2",
+    "title": "UPS-01 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ups-01",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-ups-cutsheet", "page": 6, "excerpt": "Pre-energization: verify input bus voltage within rated range before enabling output." },
+      { "docId": "doc-bod-5mw", "page": 3, "excerpt": "Critical Power Chain: UPS must be verified in bypass before energization test." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ups-01-s1", "order": 1, "description": "Verify UPS input voltage is within rated range (200–240V AC)", "expected_result": "Voltage meter reads within spec", "citations": [{ "docId": "doc-ups-cutsheet", "page": 2 }] },
+      { "id": "cl-ups-01-s2", "order": 2, "description": "Confirm all internal connections are torqued to manufacturer spec", "expected_result": "All lugs torqued per cut sheet" },
+      { "id": "cl-ups-01-s3", "order": 3, "description": "Initialize battery — follow factory initialization sequence", "expected_result": "Battery SOC reaches 100% within 24h", "citations": [{ "docId": "doc-ups-cutsheet", "page": 7 }] },
+      { "id": "cl-ups-01-s4", "order": 4, "description": "Verify bypass switch is operational and transfer is smooth", "expected_result": "Transfer time < 4ms" }
+    ]
+  },
+  {
+    "id": "cl-ups-02-l2",
+    "title": "UPS-02 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ups-02",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-ups-cutsheet", "page": 6, "excerpt": "Pre-energization: verify input bus voltage within rated range before enabling output." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ups-02-s1", "order": 1, "description": "Verify UPS input voltage is within rated range (200–240V AC)", "expected_result": "Voltage meter reads within spec" },
+      { "id": "cl-ups-02-s2", "order": 2, "description": "Confirm all internal connections are torqued to manufacturer spec", "expected_result": "All lugs torqued per cut sheet" },
+      { "id": "cl-ups-02-s3", "order": 3, "description": "Initialize battery — follow factory initialization sequence", "expected_result": "Battery SOC reaches 100% within 24h" },
+      { "id": "cl-ups-02-s4", "order": 4, "description": "Verify bypass switch is operational and transfer is smooth", "expected_result": "Transfer time < 4ms" }
+    ]
+  },
+  {
+    "id": "cl-ups-03-l2",
+    "title": "UPS-03 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ups-03",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-ups-cutsheet", "page": 6 }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ups-03-s1", "order": 1, "description": "Verify UPS input voltage is within rated range (200–240V AC)", "expected_result": "Voltage meter reads within spec" },
+      { "id": "cl-ups-03-s2", "order": 2, "description": "Confirm all internal connections are torqued to manufacturer spec", "expected_result": "All lugs torqued per cut sheet" },
+      { "id": "cl-ups-03-s3", "order": 3, "description": "Initialize battery — follow factory initialization sequence", "expected_result": "Battery SOC reaches 100% within 24h" },
+      { "id": "cl-ups-03-s4", "order": 4, "description": "Verify bypass switch is operational", "expected_result": "Transfer time < 4ms" }
+    ]
+  },
+  {
+    "id": "cl-ups-04-l2",
+    "title": "UPS-04 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ups-04",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-ups-cutsheet", "page": 6 }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ups-04-s1", "order": 1, "description": "Verify UPS input voltage is within rated range (200–240V AC)", "expected_result": "Voltage meter reads within spec" },
+      { "id": "cl-ups-04-s2", "order": 2, "description": "Confirm all internal connections are torqued to manufacturer spec", "expected_result": "All lugs torqued per cut sheet" },
+      { "id": "cl-ups-04-s3", "order": 3, "description": "Initialize battery — follow factory initialization sequence", "expected_result": "Battery SOC reaches 100% within 24h" },
+      { "id": "cl-ups-04-s4", "order": 4, "description": "Verify bypass switch is operational", "expected_result": "Transfer time < 4ms" }
+    ]
+  },
+  {
+    "id": "cl-gen-1-l2",
+    "title": "GEN-1 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-gen-1",
+    "ai_drafted": true,
+    "confidence": "medium",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 4, "excerpt": "Generator backup system: ATS transfer time shall not exceed 10 seconds from utility loss detection." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-gen-1-s1", "order": 1, "description": "Verify fuel level is at minimum 90% of tank capacity", "expected_result": "Fuel gauge reads ≥ 90%" },
+      { "id": "cl-gen-1-s2", "order": 2, "description": "Verify coolant level and oil level are within acceptable ranges", "expected_result": "Both within manufacturer spec" },
+      { "id": "cl-gen-1-s3", "order": 3, "description": "Test manual start sequence — generator starts and reaches rated voltage/frequency", "expected_result": "480V ± 2%, 60 Hz ± 0.5 Hz" },
+      { "id": "cl-gen-1-s4", "order": 4, "description": "Test automatic start from ATS signal — confirm start-to-load time", "expected_result": "Load transferred within 10 seconds", "citations": [{ "docId": "doc-bod-5mw", "page": 4 }] }
+    ]
+  },
+  {
+    "id": "cl-ats-1-l2",
+    "title": "ATS-1 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ats-1",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 4 }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ats-1-s1", "order": 1, "description": "Verify normal source (utility) voltage sensing is calibrated correctly", "expected_result": "Sensing relay reads within 2% of measured voltage" },
+      { "id": "cl-ats-1-s2", "order": 2, "description": "Confirm transfer time delay is set to 0.5s per specification", "expected_result": "Timer reads 0.5s" },
+      { "id": "cl-ats-1-s3", "order": 3, "description": "Perform open-transition transfer test from normal to emergency source", "expected_result": "Transfer completes without overcurrent trip" }
+    ]
+  },
+  {
+    "id": "cl-ats-2-l2",
+    "title": "ATS-2 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ats-2",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 4 }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ats-2-s1", "order": 1, "description": "Verify normal source (utility) voltage sensing is calibrated correctly", "expected_result": "Sensing relay reads within 2% of measured voltage" },
+      { "id": "cl-ats-2-s2", "order": 2, "description": "Confirm transfer time delay is set to 0.5s per specification", "expected_result": "Timer reads 0.5s" },
+      { "id": "cl-ats-2-s3", "order": 3, "description": "Perform open-transition transfer test from normal to emergency source", "expected_result": "Transfer completes without overcurrent trip" }
+    ]
+  },
+  {
+    "id": "cl-crah-01-l2",
+    "title": "CRAH-01 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-crah-01",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-seq-ops-chill", "page": 5, "excerpt": "CRAH supply air temperature control: setpoint 65°F, deadband ±1°F." },
+      { "docId": "doc-bod-5mw", "page": 7, "excerpt": "CRAH design intent: minimum 8,000 CFM per unit at design conditions." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-crah-01-s1", "order": 1, "description": "Verify chilled water supply and return connections are per P&ID", "expected_result": "No cross-connections; correct orientation" },
+      { "id": "cl-crah-01-s2", "order": 2, "description": "Confirm supply air temperature setpoint is 65°F", "expected_result": "BMS setpoint reads 65°F", "citations": [{ "docId": "doc-seq-ops-chill", "page": 5 }] },
+      { "id": "cl-crah-01-s3", "order": 3, "description": "Measure airflow — confirm minimum 8,000 CFM at rated speed", "expected_result": "Airflow ≥ 8,000 CFM", "citations": [{ "docId": "doc-bod-5mw", "page": 7 }] },
+      { "id": "cl-crah-01-s4", "order": 4, "description": "Verify VFD drive runs fan through full speed range without fault", "expected_result": "No drive faults across 0–100% speed range" }
+    ]
+  },
+  {
+    "id": "cl-crah-02-l2",
+    "title": "CRAH-02 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-crah-02",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-seq-ops-chill", "page": 5 }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-crah-02-s1", "order": 1, "description": "Verify chilled water supply and return connections are per P&ID", "expected_result": "No cross-connections" },
+      { "id": "cl-crah-02-s2", "order": 2, "description": "Confirm supply air temperature setpoint is 65°F", "expected_result": "BMS setpoint reads 65°F" },
+      { "id": "cl-crah-02-s3", "order": 3, "description": "Measure airflow — confirm minimum 8,000 CFM at rated speed", "expected_result": "Airflow ≥ 8,000 CFM" },
+      { "id": "cl-crah-02-s4", "order": 4, "description": "Verify VFD drive runs fan through full speed range without fault", "expected_result": "No drive faults" }
+    ]
+  },
+  {
+    "id": "cl-chwp-1-l2",
+    "title": "CHWP-1 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-chwp-1",
+    "ai_drafted": true,
+    "confidence": "medium",
+    "citations": [
+      { "docId": "doc-seq-ops-chill", "page": 4, "excerpt": "Chilled water pump VFD control: differential pressure setpoint 30 PSI, VFD ramps from 20–60 Hz." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-chwp-1-s1", "order": 1, "description": "Confirm pump rotation direction is correct (check rotation label on motor)", "expected_result": "Rotation matches label" },
+      { "id": "cl-chwp-1-s2", "order": 2, "description": "Verify differential pressure transmitter is calibrated at 0 and 30 PSI", "expected_result": "Calibration within ±0.5 PSI" },
+      { "id": "cl-chwp-1-s3", "order": 3, "description": "Run pump at 60 Hz and confirm differential pressure at design setpoint (30 PSI)", "expected_result": "DP reads 30 ± 1 PSI", "citations": [{ "docId": "doc-seq-ops-chill", "page": 4 }] }
+    ]
+  },
+  {
+    "id": "cl-ct-1-l2",
+    "title": "CT-1 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-ct-1",
+    "ai_drafted": true,
+    "confidence": "medium",
+    "citations": [
+      { "docId": "doc-seq-ops-chill", "page": 3, "excerpt": "Cooling tower fan staging: stage fans based on approach temperature, minimum 2°F approach at design wet-bulb." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-ct-1-s1", "order": 1, "description": "Verify basin water level is at operating level (8 inches)", "expected_result": "Float switch at 8-inch mark" },
+      { "id": "cl-ct-1-s2", "order": 2, "description": "Confirm fan staging logic: fans stage on approach temperature per sequence", "expected_result": "Fan 1 enables at approach > 4°F, Fan 2 at > 6°F", "citations": [{ "docId": "doc-seq-ops-chill", "page": 3 }] },
+      { "id": "cl-ct-1-s3", "order": 3, "description": "Test blow-down valve operation — opens on conductivity signal", "expected_result": "Valve opens when conductivity > 1500 µS/cm" }
+    ]
+  },
+  {
+    "id": "cl-fm200-1-l2",
+    "title": "FM200-1 Pre-Functional Checklist",
+    "level": "L2",
+    "status": "draft",
+    "asset_id": "asset-fm200-1",
+    "ai_drafted": true,
+    "confidence": "high",
+    "citations": [
+      { "docId": "doc-bod-5mw", "page": 8, "excerpt": "FM-200 design basis: agent quantity sized for 7% concentration per NFPA 2001; discharge within 10 seconds of alarm." }
+    ],
+    "created_at": "2026-06-01T09:00:00Z",
+    "steps": [
+      { "id": "cl-fm200-1-s1", "order": 1, "description": "Verify cylinder weight is within 5% of design charge weight", "expected_result": "Cylinder weight ≥ 95% of design" },
+      { "id": "cl-fm200-1-s2", "order": 2, "description": "Test smoke detector cross-zone alarm logic — two detectors required to trigger release", "expected_result": "Single detector does not release; two detectors in zone trigger pre-discharge alarm" },
+      { "id": "cl-fm200-1-s3", "order": 3, "description": "Verify abort switch wiring and function — abort cancels discharge within 30-second pre-discharge window", "expected_result": "Abort switch disables release signal" },
+      { "id": "cl-fm200-1-s4", "order": 4, "description": "Confirm HVAC shutdown on agent release signal", "expected_result": "CRAH units and air handling stop within 2 seconds of release signal" }
+    ]
+  }
+]

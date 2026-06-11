@@ -1,0 +1,42 @@
+[
+  {
+    "id": "user-cm-01",
+    "name": "Marcus Okonkwo",
+    "email": "marcus.okonkwo@buildright-cm.com",
+    "persona": "cm",
+    "avatar_initials": "MO",
+    "avatar_color": "#2563EB",
+    "title": "Construction Manager",
+    "organization": "BuildRight Construction Management"
+  },
+  {
+    "id": "user-oca-01",
+    "name": "Priya Sharma",
+    "email": "priya.sharma@hyperscale-ops.com",
+    "persona": "oca",
+    "avatar_initials": "PS",
+    "avatar_color": "#7C3AED",
+    "title": "Owner Commissioning Authority",
+    "organization": "HyperScale Data Centers"
+  },
+  {
+    "id": "user-cx-01",
+    "name": "Derek Tran",
+    "email": "derek.tran@apex-cx.com",
+    "persona": "cx_engineer",
+    "avatar_initials": "DT",
+    "avatar_color": "#059669",
+    "title": "Commissioning Engineer",
+    "organization": "Apex Commissioning"
+  },
+  {
+    "id": "user-ft-01",
+    "name": "Rosa Nguyen",
+    "email": "rosa.nguyen@apex-cx.com",
+    "persona": "field_tech",
+    "avatar_initials": "RN",
+    "avatar_color": "#D97706",
+    "title": "Field Technician",
+    "organization": "Apex Commissioning"
+  }
+]
