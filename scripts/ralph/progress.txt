@@ -344,6 +344,24 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `addDays` helper avoids mutating the source Date — always `new Date(d)` first
 ---
 
+## 2026-06-11 - US-022
+- Created `prototype/src/app/(shell)/assets/page.tsx` — Asset Registry at `/assets`
+- Lists all 34 fixture assets in a table: Tag (monospace accent), Asset Type, System(s) chips, Space, lifecycle state chip
+- Three filter dropdowns: Space, System, AssetType — all derived from fixture data at module level; "Clear filters" button appears when any filter is active
+- Row count indicator ("X of 34 assets") updates live as filters change
+- Clicking any row navigates to `/assets/[tag]` via `router.push`
+- Lifecycle state chips color-coded: commissioned=green, energized=amber, installed=blue, beneficial_use=indigo, etc.
+- `useMemo` used for filtered list — no redundant re-computation on hover state changes
+- Typecheck passes, all 139 tests pass
+- Commit: `feat: US-022 - Asset list screen (registry)`
+- Files changed: prototype/src/app/(shell)/assets/page.tsx (new)
+- **Learnings for future iterations:**
+  - Build lookup maps (spaceMap, systemMap) from fixture arrays at module level — avoids `.find()` in every render
+  - `system_ids` on Asset is typed as `string[]` in schema but comes through as `unknown[]` from JSON import — cast with `(a.system_ids as string[])` when using array methods
+  - `useMemo` on filtered list with explicit filter state deps prevents recalculation on unrelated state changes (e.g., hoverRow)
+  - Use `useState<string | null>(null)` for hoverRow with `asset.id` as key — avoids index-based hover bugs when filters change
+---
+
 ## 2026-06-11 - US-021
 - Added Field Tech Dashboard variant to `/dashboard` route (persona = "field_tech")
 - One-tap safety acknowledgment button (LOTO + PPE) with toggle to confirmed state
