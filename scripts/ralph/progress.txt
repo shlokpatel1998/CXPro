@@ -243,6 +243,22 @@ Started: Wed Jun 10 18:58:16 CDT 2026
   - `router.push` from `next/navigation` works inside client components for palette navigation
 ---
 
+## 2026-06-11 - US-016
+- Created `/onboarding` route outside the `(shell)` group — full-screen wizard with no left rail
+- 3-step wizard: (1) Organisation name, (2) Project name + SC date, (3) Drag-drop submittal package
+- Step 3: drag-drop zone (or "Skip — use demo package" button) triggers a 2-second animated progress bar
+- On completion, dispatches `{ kind: 'advance' }` to demo state machine and navigates to `/dashboard`
+- Moved `DemoProvider` from shell layout to root layout via a new `Providers` client component so `/onboarding` can access demo state
+- All 139 tests pass, typecheck passes
+- Commit: `feat: US-016 - Onboarding wizard screen`
+- Files changed: prototype/src/app/onboarding/page.tsx (new), prototype/src/components/Providers.tsx (new), prototype/src/app/layout.tsx, prototype/src/app/(shell)/layout.tsx
+- **Learnings for future iterations:**
+  - `/onboarding` is NOT under `(shell)/` — it renders outside the three-panel shell intentionally
+  - `DemoProvider` is now at root level via `Providers.tsx` — all routes including outside `(shell)/` can call `useDemoState()`
+  - Progress animation uses `setInterval` at 40ms ticks to increment 0→100 over 2000ms, then navigates
+  - `input[type=date]` default value must be in `YYYY-MM-DD` format for the browser to display correctly
+---
+
 ## 2026-06-11 - US-008
 - Created `prototype/src/demo-state/types.ts`: DemoStep (8 steps), DemoAction (5 variants), FixtureOverlay, DemoState, ReducerResult types
 - Created `prototype/src/demo-state/reducer.ts`: pure `demoReducer(currentStep, action, currentOverlay)` function — no React, no fixture imports
