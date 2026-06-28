@@ -1,0 +1,61 @@
+[
+  {
+    "id": "doc-ups-cutsheet",
+    "title": "Eaton 9PX UPS Submittal Cut Sheet",
+    "doc_type": "cut_sheet",
+    "version": "Rev B",
+    "last_updated": "2026-03-15",
+    "description": "Manufacturer submittal cut sheet for Eaton 9PX series UPS units. Covers models UPS-01 through UPS-04.",
+    "pages": [
+      { "page": 1, "summary": "Product overview and key specifications" },
+      { "page": 2, "summary": "Electrical ratings — input/output voltage, kVA, efficiency" },
+      { "page": 3, "summary": "Battery specifications and runtime curves" },
+      { "page": 4, "summary": "Physical dimensions and weight" },
+      { "page": 5, "summary": "Installation clearance requirements" },
+      { "page": 6, "summary": "Commissioning checklist — pre-energization checks" },
+      { "page": 7, "summary": "Commissioning checklist — battery initialization sequence" },
+      { "page": 8, "summary": "Alarm points and SNMP MIB reference" }
+    ]
+  },
+  {
+    "id": "doc-bod-5mw",
+    "title": "Basis of Design — 5MW Enterprise Colo",
+    "doc_type": "bod",
+    "version": "Rev 1.2",
+    "last_updated": "2026-01-28",
+    "description": "Basis of Design document for the 5MW hyperscaler colocation facility. Covers electrical, mechanical, and controls design intent.",
+    "pages": [
+      { "page": 1, "summary": "Executive summary and design objectives" },
+      { "page": 2, "summary": "Power architecture — utility feed, switchgear topology" },
+      { "page": 3, "summary": "Critical Power Chain: utility → SWGR-2A → UPS → PDU" },
+      { "page": 4, "summary": "Generator backup system — GEN-1 specs and ATS transfer logic" },
+      { "page": 5, "summary": "Cooling architecture — chilled water primary/secondary loop" },
+      { "page": 6, "summary": "Chilled water plant: chillers, cooling towers, CHWP" },
+      { "page": 7, "summary": "CRAH design intent — airflow CFM targets per row" },
+      { "page": 8, "summary": "Fire suppression — FM-200 design basis and coverage zones" },
+      { "page": 9, "summary": "DCIM and BMS integration requirements" },
+      { "page": 10, "summary": "Commissioning level requirements (L1–L5) per discipline" },
+      { "page": 11, "summary": "Design deviation acceptance criteria" },
+      { "page": 12, "summary": "Handover and TurnoverPackage requirements" }
+    ]
+  },
+  {
+    "id": "doc-seq-ops-chill",
+    "title": "Sequence of Operations — Chilled Water System",
+    "doc_type": "sequence_of_operations",
+    "version": "Rev 3",
+    "last_updated": "2026-02-10",
+    "description": "Controls sequence of operations for the chilled water plant including chillers, cooling towers, pumps, and CRAH units.",
+    "pages": [
+      { "page": 1, "summary": "System overview and control objectives" },
+      { "page": 2, "summary": "Chiller start/stop sequence and lead/lag logic" },
+      { "page": 3, "summary": "Cooling tower fan staging and approach temperature control" },
+      { "page": 4, "summary": "Chilled water pump VFD control — differential pressure setpoint" },
+      { "page": 5, "summary": "CRAH supply air temperature control loop" },
+      { "page": 6, "summary": "Free cooling economizer enable conditions" },
+      { "page": 7, "summary": "Low ambient lockout and freeze protection" },
+      { "page": 8, "summary": "Alarm setpoints and fault response sequences" },
+      { "page": 9, "summary": "Commissioning verification — step-by-step functional test points" }
+    ]
+  }
+]

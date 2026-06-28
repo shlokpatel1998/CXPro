@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sys-critical-power",
+    "name": "Critical Power Chain",
+    "description": "Utility feed through switchgear, ATS, UPS, and PDU to IT loads",
+    "parent_system_id": null
+  },
+  {
+    "id": "sys-emergency-power",
+    "name": "Emergency Power (Generator)",
+    "description": "Standby diesel generation and automatic transfer to critical loads",
+    "parent_system_id": "sys-critical-power"
+  },
+  {
+    "id": "sys-chilled-water",
+    "name": "Chilled Water System",
+    "description": "Primary chilled water loop: chillers, pumps, and cooling towers",
+    "parent_system_id": null
+  },
+  {
+    "id": "sys-crah",
+    "name": "Computer Room Air Handling",
+    "description": "In-row CRAH units served by the chilled water loop",
+    "parent_system_id": "sys-chilled-water"
+  },
+  {
+    "id": "sys-fire-suppression",
+    "name": "Clean Agent Fire Suppression",
+    "description": "FM-200 pre-action suppression protecting Data Hall A",
+    "parent_system_id": null
+  },
+  {
+    "id": "sys-dcim",
+    "name": "DCIM / BMS Integration",
+    "description": "Data center infrastructure management and BMS point aggregation",
+    "parent_system_id": null
+  }
+]

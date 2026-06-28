@@ -1,6 +1,6 @@
 # CXPro
 
-CXPro is an AI-native commissioning platform for capital construction projects. This glossary defines the canonical domain language shared across all 12 bounded contexts. For architecture, aggregates, and events see [docs/architecture.md](docs/architecture.md).
+CXPro is an AI-native commissioning platform for **hyperscale data-center construction projects**. This glossary defines the canonical domain language shared across all 12 bounded contexts. For architecture, aggregates, and events see [docs/architecture.md](docs/architecture.md). For the pilot-scope narrowing decision see [ADR 0007](docs/adr/0007-hyperscaler-only-pilot-scope.md).
 
 ## Language
 
@@ -36,6 +36,7 @@ A reusable, typed definition of a commissioning test at a specific level (L1–L
 **TestProcedureInstance**:
 A single execution of a Template against an Asset or System. One aggregate covers both checklists and tests; the `level` field differentiates them.
 _Avoid_: Checklist (as a separate concept), Test record.
+_Note_: "Checklist" is a valid **user-facing label** for an L2 instance — L2 itself is named "Pre-Functional Checklist" in the levels list. The `_Avoid_` is about the data model (don't make it a separate entity), not the vocabulary.
 
 **TestResult**:
 The outcome of running a TestProcedureInstance. Multiple results may exist per instance to capture retest history.
@@ -91,7 +92,7 @@ A logical grouping of Assets that function together (e.g., AHU + ductwork + VAV 
 _Avoid_: A separate `Subsystem` entity.
 
 **Space**:
-A recursive location hierarchy. One `Space` table where each row has an optional parent Space; the row's `kind` (e.g., `campus`, `building`, `floor`, `data_hall`, `wing`, `room`) names its level. Project-configurable: a hyperscale data center may go `Building → Floor → Data Hall → Rack Row`, a hospital `Building → Floor → Wing → Department → Room`. "Building" is not a separate entity — it is a Space with `kind='building'`.
+A recursive location hierarchy. One `Space` table where each row has an optional parent Space; the row's `kind` (e.g., `campus`, `building`, `floor`, `data_hall`, `rack_row`, `room`) names its level. Hyperscaler-standard layout: `Campus → Building → Floor → Data Hall → Rack Row`. "Building" is not a separate entity — it is a Space with `kind='building'`. Recursion is retained even though one buyer profile is targeted: hyperscaler depth varies by operator (a single-storey colo vs. a multi-floor cloud campus), so per-project level naming stays useful.
 _Avoid_: Location, room, zone (when used as a synonym); a separate `Building` table.
 
 **AssetType**:
@@ -178,7 +179,7 @@ Evidence that Owner personnel were trained on a System, with attendees and mater
 The link between a TestStep and one or more regulatory Citations.
 
 **RegulatoryFramework**:
-A versioned, jurisdiction-tagged body of standards (ASHRAE 202, NFPA 72, OBC 2025, LEED v4.1).
+A versioned, jurisdiction-tagged body of standards (ASHRAE 202, NFPA 72, LEED v4.1 — data-center scope).
 
 **OwnerAcceptance**:
 The Owner's formal sign-off on a TurnoverPackage; triggers billing, warranty start, and project closeout.
@@ -328,6 +329,56 @@ A periodic quality measurement of an Agent against a labelled test set.
 
 **FeedbackRecord**:
 A captured user correction of an AI output, feeding DSPy optimization. The data network effect lives here.
+
+**CxAI Orchestrator**:
+The single AI surface that ships at two operating points (Instant / Thinking) on a shared foundation. Delegates state-changing actions to per-persona sub-agents; CX-IR is its only retrieval tool. See [docs/spec/cxai-orchestrator.md](docs/spec/cxai-orchestrator.md).
+_Avoid_: "the assistant", "Claude" (it's not), "the chatbot".
+
+**Instant mode** / **Thinking mode**:
+The two operating points of the AI surface. **Instant** = single CX-IR call + generator, ≤2s TTFT, sub-cent. Surfaces: Cmd-K overlay, entity-drawer chats, Field Companion "Ask". **Thinking** = multi-step orchestrator with visible plan, parallel solver trajectories, KARL-style aggregator. Surface: workspace. Escalation between them is explicit and user-driven ([ADR 0009](docs/adr/0009-two-mode-operating-point-with-explicit-escalation.md)).
+_Avoid_: "fast mode" / "slow mode" (ambiguous), "deep research" (someone else's term).
+
+**Escalation**:
+The user-driven transition from Instant mode to Thinking mode. Triggered by an overlay prompt ("open in workspace?") when CX-IR returns low confidence, multi-entity ambiguity, or a query pattern flagged as multi-step. Never silent.
+
+**OrchestratorRun**:
+The aggregate that owns a single end-to-end orchestrator invocation. Carries plan, transcript, mode, status, parent run link (for forks). Child `AgentRun`s are linked via `parent_orchestrator_run_id`. The audit trail above sub-agent runs.
+
+**OrchestratorRunArtifact**:
+A draft produced inside an OrchestratorRun (draft Deviation, draft schedule change, draft notification). Lives attached to the run until accepted, at which point it is promoted to a real domain entity. Rejected artifacts remain in the run for audit but do not write to the domain.
+_Avoid_: "draft" (too generic — say "artifact" or "draft Deviation" etc.).
+
+**Plan** (orchestrator):
+The ordered list of steps the orchestrator intends to execute in a Thinking run. Visible to the user; editable mid-run. Each step has a status, a sub-agent, the CX-IR pivot set in use, and any artifacts produced.
+
+**Trajectory**:
+A single solver attempt within a parallel-thinking round. Multiple trajectories execute against the same query, then an Aggregator composes the final answer.
+
+**Aggregator**:
+The orchestrator's composition phase. Takes N solver trajectories and produces the final answer. May pick/vote among trajectories *or* re-call CX-IR to synthesize a new answer ([ADR 0008](docs/adr/0008-cx-ir-single-retrieval-primitive.md), [Databricks Slide 24]).
+
+**CX-IR** (Instructed Retriever):
+The single specialized retrieval model used by every AI surface in CXPro. Takes a spec object + query, generates parallel query formulations with filters, retrieves candidates from the four indexes (domain DB, pgvector DocumentChunks, run history, UserProjectMemory), and reranks with a multi-pivot groupwise reranker. See [ADR 0008](docs/adr/0008-cx-ir-single-retrieval-primitive.md).
+_Avoid_: "the retriever" (ambiguous — be specific), "RAG" (this is not RAG; RAG is single-step with no instruction propagation).
+
+**Spec object**:
+The typed object propagated through every CX-IR call and every sub-agent invocation. Contents: glossary, caller's role, AgentPolicy, index schema, UserProjectMemory, persona few-shots, scope. The unification mechanism between Instant and Thinking modes.
+
+**Pivot**:
+A reference candidate in CX-IR's groupwise reranker. Multiple pivots per group yield richer, better-calibrated scores ([Databricks Slide 20]).
+
+**UserProjectMemory**:
+Per-user, per-project learned context — preferences, recent focus, recurring queries, named entities. Included in the spec object. Written from FeedbackRecords, explicit "remember this" affordance, and (debounced) implicit pattern detection.
+
+**Sub-agent**:
+One of the per-persona DSPy modules (`CxExecutionAgent`, `CMPlannerAgent`, `ProgramAgent`, `FieldAssistAgent`, `DesignIntentAgent`, `OwnerInsightAgent`) invoked by the orchestrator. Sub-agents are **action proposers**, not retrievers — they consume CX-IR outputs.
+_Avoid_: "agent" (ambiguous; use "sub-agent" when distinguishing from the orchestrator).
+
+**CXProBench**:
+The unified evaluation suite that scores both Instant and Thinking modes. Nugget-based scoring across seven task categories (constraint-driven entity search, cross-document synthesis, long-document numerical reasoning, exhaustive entity search, procedural reasoning, internal exhaustive fact search, refusal-under-pressure). Gates every CX-IR retraining and every orchestrator deploy.
+
+**Compression event**:
+A point in a long Thinking run where the model condenses its own transcript history because the token threshold was crossed. Same model that solves the task does the compression. Visible in the plan pane ([Databricks Slide 25]).
 
 ### Identity & Access
 

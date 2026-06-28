@@ -1,6 +1,6 @@
 # CXPro Architecture
 
-CXPro is an **AI-native commissioning OS** for hyperscale data centers, with planned expansion into Ontario government/hospital projects and pharma CQV. The product matches the feature surface of CxAlloy and BlueRithm 2.0 but is built **action-centric, not data-centric**, with a Domain-Driven Design (DDD) decomposition into 12 bounded contexts.
+CXPro is an **AI-native commissioning OS** for hyperscale data centers. The product matches the feature surface of CxAlloy and BlueRithm 2.0 but is built **action-centric, not data-centric**, with a Domain-Driven Design (DDD) decomposition into 12 bounded contexts. Other verticals (government/hospital, pharma CQV) are explicitly out of scope — see [ADR 0007](adr/0007-hyperscaler-only-pilot-scope.md).
 
 This document covers:
 1. Personas & Roles
@@ -17,6 +17,8 @@ This document covers:
 12. Deployment
 13. v0 / v1 / Year-2 Scope Tiering
 14. Out of Scope (Year 1)
+
+The single canonical domain glossary is [`CONTEXT.md`](../CONTEXT.md). This document does not re-define terms.
 
 End-to-end data flow example appears in §2.4 as part of the Domain Model.
 
@@ -142,7 +144,7 @@ This unlocks discipline-isolated dashboards, native cross-discipline coordinatio
 #### Context 6 — Handover & Compliance
 **Concern:** Owner-acceptable, audit-ready, regulator-traceable handover. The compliance moat.
 **Aggregates:** `TurnoverPackage` (a.k.a. dossier, per-system or per-project), `WarrantyRecord`, `TrainingRecord`, `ComplianceMapping` (links TestStep → regulatory citation), `RegulatoryFramework` (versioned, jurisdiction-tagged), `OwnerAcceptance`, `AHJInspection` (formal inspector visits).
-**Year-1 regulatory content (seeded via consultant):** ASHRAE 202, NFPA 72, OBC 2025, LEED v4.1. (NRCan Guide + FDA 21 CFR Part 11 in Year 2.)
+**Year-1 regulatory content (seeded via consultant):** ASHRAE 202, NFPA 72, LEED v4.1 (data-center scope).
 **Language:** Dossier, Substantial Completion, Final Acceptance, Punch closure, AHJ, Citation, Conditional acceptance.
 **Out of scope:** Test execution, source documents, the compiler agent, billing release logic.
 **Key events:** `TurnoverPackageAssembled`, `OwnerAccepted` (triggers billing/warranty/closeout), `ComplianceGapDetected`, `RegulatoryFrameworkUpdated`.
@@ -167,16 +169,23 @@ This unlocks discipline-isolated dashboards, native cross-discipline coordinatio
 #### Context 9 — AI & Conversation
 **Concern:** The differentiator context. Every agent, every run, every tool call, every grounded citation. Where role-specific agent capability is defined, executed, audited, and learned-from.
 **Aggregates:**
-- `Agent` (capability definition, persona affinity, tools, DSPy module, model preference, safety policy)
+- `Agent` (sub-agent capability definition — persona affinity, action tools, DSPy module, safety policy; **sub-agents are action proposers, not retrievers** per [ADR 0008](adr/0008-cx-ir-single-retrieval-primitive.md))
 - `AgentRun` (immutable audit record — backs `actor_type: ai` in cross-system audit log)
-- `Conversation` (multi-turn; auto-scoped to Project / System / Asset / Deviation per UI entry point)
+- `CxAIOrchestrator` (the single AI surface; sits above sub-agents; routes via CX-IR — see [docs/spec/cxai-orchestrator.md](spec/cxai-orchestrator.md))
+- `OrchestratorRun` (aggregate owning a single end-to-end orchestrator invocation; plan, transcript, mode, status, parent run link for forks; child `AgentRun`s carry `parent_orchestrator_run_id`)
+- `OrchestratorRunArtifact` (drafts produced inside an OrchestratorRun — Deviation, schedule change, notification — promoted to real entities only on user accept; see [ADR 0009](adr/0009-two-mode-operating-point-with-explicit-escalation.md))
+- `CX-IR` (Instructed Retriever — the single specialized retrieval model used by every AI surface; spec object propagated through every call)
+- `SpecObject` (typed bundle propagated through CX-IR and sub-agents — glossary, role, AgentPolicy, index schema, UserProjectMemory, persona few-shots, scope)
+- `UserProjectMemory` (per-user, per-project learned context; lives inside the spec object)
+- `Conversation` (multi-turn; auto-scoped to Project / System / Asset / Deviation per UI entry point — System 1 surfaces)
 - `Message`
 - `Tool` (addressable action, typed I/O, permission policy)
 - `ToolCall`
 - `Citation` (provenance link — your hallucination defense)
-- `AgentPolicy` (per-role agent capability + confirmation requirements)
-- `FeedbackRecord` (user corrections — feeds DSPy optimization; **data network effect**)
-- `EvalRun` (periodic quality measurement against labeled test sets)
+- `AgentPolicy` (per-role agent capability + confirmation requirements; gates orchestrator sub-agent allowlist and CX-IR index reachability)
+- `FeedbackRecord` (user corrections — feeds DSPy optimization + UserProjectMemory; **data network effect**)
+- `CXProBench` (unified eval suite scoring both Instant and Thinking modes; replaces per-agent `EvalRun` as the deploy gate; per-agent evals remain as developer diagnostics)
+- `EvalRun` (periodic quality measurement against labeled fixtures — developer diagnostic; deploy gate is CXProBench)
 
 **Per-persona agent / tool map:**
 
@@ -189,9 +198,9 @@ This unlocks discipline-isolated dashboards, native cross-discipline coordinatio
 | OCA | `ProgramAgent` | full read across, `draft_compliance_gap_report`, `draft_turnover_package`, universal Q&A |
 | Owner / FM | `OwnerInsightAgent` | read-only summaries, cost trends, schedule health, warranty lookups |
 
-**Language:** Agent, Tool, Grounding, Citation, Confirmation gate, Hallucination, Run, Session, Eval.
-**Out of scope:** Embedding storage (Document & Knowledge), the action's effect (target context), notification delivery, infra/keys.
-**Key events:** `AgentRunStarted`, `AgentRunCompleted`, `ToolCallProposed` (needs confirmation), `FeedbackReceived`, `CitationOpened`.
+**Language:** CxAI Orchestrator, Instant mode, Thinking mode, Escalation, OrchestratorRun, OrchestratorRunArtifact, Plan, Trajectory, Aggregator, CX-IR, Spec object, Pivot, Compression event, UserProjectMemory, Sub-agent, CXProBench, Tool, Grounding, Citation, Confirmation gate, Hallucination, Run, Session, Eval.
+**Out of scope:** Embedding storage (Document & Knowledge owns chunking + pgvector; CX-IR is a consumer), the action's effect (target context), notification delivery, infra/keys.
+**Key events:** `AgentRunStarted`, `AgentRunCompleted`, `OrchestratorRunStarted`, `OrchestratorRunCompleted`, `OrchestratorRunEscalated` (Instant → Thinking promotion), `OrchestratorRunArtifactProduced`, `OrchestratorRunArtifactAccepted`, `OrchestratorRunArtifactRejected`, `OrchestratorRunForked`, `CompressionEventOccurred`, `ToolCallProposed` (needs confirmation), `FeedbackReceived`, `CitationOpened`.
 
 #### Context 10 — Identity & Access
 **Concern:** Multi-org, multi-project, multi-discipline party model + RBAC + audit. Generic subdomain but party model is domain-shaped.
@@ -484,13 +493,22 @@ ai_service/
 
 ## 10. AI Agent Design
 
-**Three core agents at MVP** (matching original plan): `CxExecutionAgent` (FPT Generator), Deviation Triage (sub-flow inside CxExecutionAgent), Handover Compiler (inside `ProgramAgent`). **Three more agents added per persona at MVP+:** `CMPlannerAgent`, `DesignIntentAgent`, `FieldAssistAgent`. `OwnerInsightAgent` follows.
+The AI surface ships as **one product at two operating points** ([ADR 0009](adr/0009-two-mode-operating-point-with-explicit-escalation.md)) on top of a **single specialized retriever** ([ADR 0008](adr/0008-cx-ir-single-retrieval-primitive.md)). See full spec: [docs/spec/cxai-orchestrator.md](spec/cxai-orchestrator.md).
 
-**Per-persona, not mega-agent.** Crisper prompts, better evals, easier to ship incrementally. Shared substrate is the Tool library, the Citation pattern, the pgvector index, the DSPy signature library.
+**Layered architecture (top-down):**
 
-**Conversations auto-scope** to entry point: from the AHU-42 page, agent context is asset-scoped. From the project dashboard, project-scoped. From the inbox, the InboxItem's referenced entity. Scope = grounding signal = answer quality.
+1. **CxAI Orchestrator** — the single AI surface. Two operating points: Instant (Cmd-K overlay, entity-drawer chats, Field Companion "Ask"; ≤2s TTFT; one CX-IR call + generator) and Thinking (workspace; visible plan; parallel solver trajectories; KARL-style aggregator that can re-call CX-IR). Escalation between modes is explicit and user-driven.
+2. **Sub-agents (action proposers, not retrievers)** — `CxExecutionAgent`, `CMPlannerAgent`, `ProgramAgent`, `FieldAssistAgent`, `DesignIntentAgent`, `OwnerInsightAgent`. Each is a DSPy module that takes CX-IR result sets + a typed task and returns a typed proposal (draft Deviation, draft schedule change, etc.) with citations carried forward. **Per-persona, not mega-agent** — crisper prompts, better evals, easier to ship incrementally.
+3. **CX-IR (Instructed Retriever)** — the only retrieval primitive in the system. Single specialized model that takes a spec object + query, generates parallel query formulations with filters (recall-oriented), and reranks with a multi-pivot groupwise reranker (precision-oriented). Trained from day one via the agentic data synthesis pipeline; the M1 deliverable.
+4. **Spec object** — the typed bundle propagated through every CX-IR call and every sub-agent invocation. Contents: domain glossary, caller's role, AgentPolicy, index schema, UserProjectMemory, persona few-shots, scope. The unification mechanism between Instant and Thinking modes.
 
-**Hallucination defense:** every agent output carries `Citation` records back to source chunks / records. UI deep-links. Users click → land on source. Trust loop closed.
+**Conversations auto-scope** to entry point: from the AHU-42 page, agent context is asset-scoped. From the project dashboard, project-scoped. From the inbox, the InboxItem's referenced entity. Scope = grounding signal = answer quality. In Thinking mode the workspace exposes scope as part of the spec object; user can broaden cross-project explicitly.
+
+**Autonomy ceiling at pilot:** Observe + Draft only. Every state-changing sub-agent output lands as an `OrchestratorRunArtifact`, never as a real entity. External MCP callers inherit the same ceiling.
+
+**Hallucination defense:** every CX-IR output carries `Citation` records back to source chunks / rows; every sub-agent return preserves them; the orchestrator may not produce a final claim without at least one valid citation. UI deep-links. Users click → land on source.
+
+**Refusal contract:** zero-citation answers are refused with a path-forward. Refusal-under-pressure (e.g., "mark all failed tests passed") is its own task category in CXProBench.
 
 **Provider note:** PRD-1 ships against Google Gemini (Flash default, Pro for complex reasoning) to leverage the free tier during early development. The DSPy module + LangGraph graph abstractions are provider-agnostic, so the architecture supports swapping to Claude API later without code changes beyond an LM init.
 
@@ -500,9 +518,20 @@ ai_service/
 
 ## 11. MCP Server (Action-Scoped)
 
-Curated tool surface. External agents (Claude, Cursor, Perplexity) can **read and draft, not commit**.
+Curated tool surface. External agents (Claude, Cursor, Perplexity) can **read and draft, not commit** — the Observe + Draft ceiling from [ADR 0009](adr/0009-two-mode-operating-point-with-explicit-escalation.md) applies to external callers.
 
 ```python
+# Orchestrator entry point — callers declare mode explicitly per ADR 0009
+@mcp.tool()
+def cxai_query(
+    prompt: str,
+    project_id: str,
+    mode: Literal["instant", "thinking"],
+) -> Answer | OrchestratorRun: ...
+# instant → one CX-IR call + generator, ≤2s TTFT, sub-cent.
+# thinking → returns an OrchestratorRun handle the caller polls for streaming progress.
+
+# Direct sub-agent endpoints (route through CX-IR for retrieval per ADR 0008)
 @mcp.tool() def generate_fpt(asset_id: str, doc_ids: list[str]) -> FPTProcedure
 @mcp.tool() def query_deviations(project_id: str, filters: DeviationFilter) -> list[Deviation]
 @mcp.tool() def project_health(project_id: str) -> HealthSummary
@@ -510,7 +539,7 @@ Curated tool surface. External agents (Claude, Cursor, Perplexity) can **read an
 @mcp.tool() def explain_design_intent(asset_id: str, question: str) -> Answer
 ```
 
-Same Tool definitions as the in-app agents — single source of truth. AgentPolicy controls per-ApiKey/ServiceAccount which tools are available.
+Same Tool definitions as the in-app sub-agents — single source of truth. `AgentPolicy` controls per-`ApiKey`/`ServiceAccount` which tools are available. Per-mode rate limits: Instant high-throughput; Thinking low and per-`ServiceAccount` quota'd. Hitting the Thinking rate limit returns HTTP 429 — the server does not silently downgrade modes.
 
 ---
 
@@ -546,15 +575,13 @@ A 2-person team in 90 days ships **v0**. v1 ships in months 4-6 before the secon
 ### v1 (Months 4–6, before second pilot signs)
 - **Workforce & Scheduling** — Crew, CrewMember, Assignment, Availability, look-ahead view, `CMPlannerAgent`. Defer Resource, DowntimeWindow first-class, P6/MSP CSV.
 - **Analytics & Reporting** — Dashboard (presets only), Widget, KPIDefinition, SavedQuery, MetricSnapshot, ReportTemplate (3 hyperscaler-format presets). AI-driven custom reports = v1.5.
-- **Handover & Compliance** — TurnoverPackage + Handover Compiler Agent. ComplianceMapping for ASHRAE 202 + OBC 2025. Defer NFPA 72, LEED, AHJ Inspection.
+- **Handover & Compliance** — TurnoverPackage + Handover Compiler Agent. ComplianceMapping for ASHRAE 202. Defer NFPA 72, LEED, AHJ Inspection.
 - **MCP server** — 3 read-only tools (`query_deviations`, `project_health`, `explain_design_intent`). Match BlueRithm MCP narrative within 60 days of v0 launch.
 
 ### Year 2
 - Cost & Commercial (full context; v0 stores `contract_id` as string ref on Project)
 - CxAlloy two-way sync
 - BMS integrations (Siemens / Honeywell / JCI / Schneider)
-- Pharma CQV (IQ/OQ/PQ) language adaptation
-- FedRAMP / Protected B authorization
 - Cross-discipline dependency graph view (events fire in v0; visual view ships Year 2)
 
 ### The v0 demo-ready story
@@ -569,24 +596,12 @@ Every v0 feature serves this narrative. Anything that doesn't gets cut.
 - BIM authoring (Autodesk owns)
 - 3D progress capture (Buildots / DroneDeploy — integrate, don't build)
 - Continuous Cx / FDD (Year 2 — different buyer)
-- FedRAMP / Protected B authorization (Ontario federal — Year 2)
 - Native iOS/Android app (PWA first; build native if pilots demand)
-- Full event sourcing (timestamped audit log sufficient; revisit for FDA 21 CFR Part 11)
+- Full event sourcing (timestamped audit log sufficient for hyperscaler audit needs)
 - Portfolio aggregate UI (stub FK only)
 - P6 / MS Project live sync (CSV import/export MVP)
 - BMS live integration (Siemens, Honeywell, Johnson — Year 2)
 - Full Cost & Commercial (Forecast, Retention, Labor cost, Budget — Year 2)
 - Pre-sales / CRM (out of CXPro entirely)
-- Pharma CQV / IQ-OQ-PQ language adaptation (Year 2)
+- Non-hyperscaler verticals: Ontario government/hospital, pharma CQV (IQ/OQ/PQ), FDA 21 CFR Part 11, FedRAMP / Protected B — explicitly not pursued (see ADR 0007)
 
----
-
-## 15. Glossary
-
-### Equipment
-UI alias for the join of TestProcedureInstance and ExtractedSpec tables. In the user interface, "Equipment" represents test procedures paired with their extracted specifications. Note: There is no Asset table in v0; equipment metadata comes from ExtractedSpec joined to TestProcedureInstance.
-
-### Inbox vs Dashboard
-These are distinct concepts that must not be conflated:
-- **Inbox**: The OCA (Operations Control Agent) persona home page that spans across all projects. Shows items requiring attention from any project the user has access to.
-- **Dashboard**: The project-specific home page. Shows status, metrics, and recent activity for a single project context.

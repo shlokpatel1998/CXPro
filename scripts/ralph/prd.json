@@ -1,162 +1,481 @@
 {
   "project": "CXPro",
-  "branchName": "ralph/assets-rebuild",
-  "description": "Rebuild the Assets list page and Asset detail page from the frontend-design/ V1 wireframes, scoped to what the current backend supports. Seed a realistic DC-12 Hudson Valley demo project so all pages have data to render. See scripts/ralph/prd.md for full rationale, decisions, and out-of-scope items.",
+  "branchName": "ralph/static-demo-prototype",
+  "description": "Static hyperscaler demo prototype — 5-minute click-through walkthrough of CXPro running a 5MW enterprise colo demo project. Pure Next.js + JSON fixtures, no backend, no DB, no auth. Built against the wk-* wireframe kit. Job is to be a sales tool that finds the first hyperscaler pilot, not to be production-ready. See PRD #49 and ADR 0007.",
   "userStories": [
     {
       "id": "US-001",
-      "title": "Backend — add assets.vendor_name TEXT column",
-      "description": "As a frontend developer, I want assets to have a vendor_name TEXT column so I can display vendor info on the asset list and detail pages without standing up an Organizations CRUD UI first. CONTEXT.md says vendor is properly an Organization; this column is an explicit temporary denormalized snapshot.",
+      "title": "Commit clean-slate deletes",
+      "description": "As a developer, I need the 135 staged file deletes (backend, migrations, app routes, v0 PRDs) committed in a single chore commit so that the working tree is clean before the prototype build starts.",
       "acceptanceCriteria": [
-        "Create migrations/020_asset_vendor_name.sql containing `ALTER TABLE assets ADD COLUMN IF NOT EXISTS vendor_name TEXT;`",
-        "Create backend/apply_vendor_name_migration.py mirroring the existing apply_*_migration.py pattern (psycopg2 + dotenv)",
-        "Update backend/contexts/asset_registry/assets.py: add `vendor_name` to the Asset response model, accept it in create/update payloads, include in INSERT and UPDATE SQL",
-        "Update backend/contexts/asset_registry/api.py: serialize vendor_name in _serialize",
-        "Update backend/contexts/asset_registry/test_assets.py: at least one test creates an asset with vendor_name and asserts it round-trips through GET",
-        "Run apply script — column appears in assets table",
-        "Existing backend tests pass"
+        "Commit titled 'chore: clean-slate delete v0 backend / migrations / app routes'",
+        "All 135 staged deletes from `pre-prototype-snapshot` tag are in the commit",
+        "Working tree is clean after commit (`git status` shows nothing)",
+        "Typecheck passes"
       ],
       "priority": 1,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-002",
-      "title": "Backend — idempotent seed script for DC-12 Hudson Valley demo project",
-      "description": "As a developer testing the frontend locally, I want a single command that seeds a realistic demo project bound to my logged-in user so every page renders meaningful data instead of 'Failed to load templates'.",
+      "title": "Scaffold prototype/ Next.js application",
+      "description": "As a developer, I need a fresh Next.js app at `prototype/` (sibling to `frontend/`) with Vitest, TypeScript, Zod, and ESLint configured so that all subsequent stories have a working build target.",
       "acceptanceCriteria": [
-        "Create scripts/seed_demo_data.py — standalone Python, psycopg2 + dotenv (loads ../.env.local)",
-        "Accept --email flag (default: SEED_USER_EMAIL env or 'shlokp98@gmail.com'); resolve to auth.users.id; error loudly if not found",
-        "Idempotent: DELETE prior project named 'DC-12 Hudson Valley (demo)' (cascades) before inserting",
-        "Insert: 1 Org ('Hudson DC LLC (demo)'), 1 Project, 4 DisciplineScopes (Mechanical/Electrical/Controls/General Construction), 1 participation row for the user",
-        "Spaces tree: Building → 3 Halls (A/B/C) → 3 Rows under Hall B",
-        "5 AssetTypes: AHU, PDU, UPS, CRAH, Switchgear",
-        "≥15 Assets across the halls with realistic tags/mfr/model/serial/vendor_name/nameplate_data, ≥2 parent/child relationships (e.g., Switchgear → PDU → UPS)",
-        "2 Systems with asset memberships ('Cooling — Chilled Water', 'Power — Hall B')",
-        "5 TestProcedureTemplates (mix of L2/L3/L5) linked to relevant AssetTypes via asset_type_template_links",
-        "≥12 TestProcedureInstances across assets with varied statuses (pending/in_progress/complete) so phase derivation has signal",
-        "Script prints the resulting project_id + a clickable localhost URL",
-        "Running the script twice succeeds (idempotent)"
+        "`prototype/package.json`, `prototype/next.config.*`, `prototype/tsconfig.json` exist",
+        "Vitest configured and a placeholder test runs green",
+        "Zod installed as a runtime dependency",
+        "`pnpm dev` (or npm equivalent) launches the app on a working port",
+        "Zero imports from `frontend/src/` or `backend/`",
+        "Zero required environment variables to boot",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 2,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-003",
-      "title": "Frontend — port wireframe primitives into frontend/src/lib/frontend-kit/",
-      "description": "As a developer building screens from the frontend-design/ wireframes, I want the W* primitives (WBox, WPill, WT, etc.) available as proper TypeScript components so I can compose screens with the same density and language as the wireframes.",
+      "title": "Port wk-* wireframe-kit primitives into prototype",
+      "description": "As a developer, I need the wireframe-kit primitives from `frontend-design/wireframe-kit.jsx` ported into `prototype/src/wireframe-kit/` as typed TSX components so that all screens can compose against them.",
       "acceptanceCriteria": [
-        "Create frontend/src/lib/frontend-kit/ with TypeScript ports of: WBox, WPill, WT, WH, WAvatar, WBar, WStamp, WIcon, WLiveDot, WSectionLabel, WBtn, WHeader, WSideNav, WFrame",
-        "Source of truth: frontend-design/wireframe-kit.jsx (read carefully — port semantics, not just markup)",
-        "All CSS classes namespaced fk-* so they don't collide with existing bp-* styles",
-        "CSS lives in frontend/src/lib/frontend-kit/styles.css, imported once from layout.tsx",
-        "Each component has prop types; no `any`",
-        "No `Object.assign(window, ...)` — proper ES module exports",
-        "Add a Storybook-style scratch route /frontend-kit-preview that renders one of each primitive for visual QA (can be deleted after sign-off; mark with a // SCRATCH comment)",
-        "Existing pages unaffected — bundle check: no regression in /assets page render"
+        "All primitives from `frontend-design/wireframe-kit.jsx` exist as named exports in `prototype/src/wireframe-kit/index.ts`",
+        "CSS-variable theming (light/dark + accent tokens) preserved",
+        "A wireframe-kit-preview route renders one of each primitive for visual smoke check",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
       ],
       "priority": 3,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-004",
-      "title": "Frontend — Assets list page V1 dense-table rebuild",
-      "description": "As a user landing on /project/[id]/assets, I want a dense, scannable table of assets with filter chips so I can find the asset I'm looking for quickly. Matches V1 of frontend-design/screens/equipment.jsx.",
+      "title": "Fixture schemas for Spaces, Systems, Assets",
+      "description": "As a developer, I need Zod schemas + TypeScript types for the Space, System, and Asset domain entities so that fixture data is validated at boot.",
       "acceptanceCriteria": [
-        "Rewrite frontend/src/app/(app)/project/[id]/assets/page.tsx using frontend-kit primitives",
-        "Layout: header crumbs, decorative AI command bar (WWell + ✦ glyph; input is non-functional, shows 'coming soon' on submit), action pills (+ new opens create modal from US-007; import BIM + export are decorative stubs), filter chip row, table",
-        "Table columns: ☐ (decorative — no bulk select), Tag · description, AssetType, Space path (e.g. 'Hall B / Row 3'), Status (lifecycle pill), Phase (derived per US-006), Children count, Vendor",
-        "Phase rendering: 'Pre-install' when no instances; 'L2 / Pre-functional', 'L3 / Functional', 'L4 / Functional Performance', 'L5 / IST' otherwise (highest in_progress or complete)",
-        "Filter chips wired to existing useUrlFilters hook: space, asset_type, lifecycle status. Chip click toggles filter; X clears it",
-        "Live row count chip ('X of Y · live') with WLiveDot",
-        "Row click → navigate to /project/[id]/assets/[assetId]",
-        "Empty state: friendly empty box, no 'Failed to load' string ever shown",
-        "Loading state: skeleton rows, not a centered spinner",
-        "Delete frontend/src/contexts/asset_registry/ui.tsx (the old AssetList component) and any references",
-        "Delete frontend/src/contexts/asset_registry/ui.test.tsx",
-        "Write new tests: filter chip toggle updates URL, row click navigates, derived phase renders correctly for an asset with N instances"
+        "`prototype/src/fixtures/schema/{space,system,asset}.ts` define Zod schemas matching CONTEXT.md and ADR 0003 (recursive parent links, `kind` discriminator on Space)",
+        "TypeScript types are inferred from the Zod schemas (single source of truth)",
+        "Schemas exported from `prototype/src/fixtures/schema/index.ts`",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 4,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-005",
-      "title": "Frontend — Asset detail page rebuild with 5 tabs",
-      "description": "As a user clicking into an asset, I want a rich detail page showing everything we know about the asset (hero + KPIs + tabbed sections). Matches frontend-design/screens/asset-detail.jsx, trimmed to what the backend supports.",
+      "title": "Seed 5MW colo fixture data for Spaces / Systems / Assets",
+      "description": "As a developer, I need hyperscaler-flavored fixture JSON for the demo facility (1 Building → 1 Floor → 1 Data Hall → 4 Rack Rows; ~35 assets across UPS, switchgear, ATS, generator, CRAH, chillers, cooling towers, FM-200) so that screens have realistic content.",
       "acceptanceCriteria": [
-        "Rewrite frontend/src/app/(app)/project/[id]/assets/[assetId]/page.tsx using frontend-kit primitives",
-        "Hero: WStamps row (tag, type, disc derived from space hierarchy if any, loc=space path, asset id), big WH tag + name, lifecycle status pill (active/retired/decommissioned), vendor pill, scheduled date pill IF nameplate_data has one (else omit)",
-        "KPI strip (5 boxes): Cx progress % (per US-006), sub-asset count, instances done/total, manufacturer, model. (Drops 'submittals' and 'turnover' from design — no backend.)",
-        "Tab strip: Overview, Devices, Checklists, Tests, Linked — exactly these 5; Issues, Files, RFIs, History are NOT rendered",
-        "Active tab persisted in URL query (?tab=devices)",
-        "Overview panel: KV grid of all asset fields including all nameplate_data keys; activity timeline = empty state ('No activity log yet')",
-        "Devices panel: list of child assets (assets with parent_asset_id = this asset); click → navigate to that asset's detail",
-        "Checklists panel: list of TestProcedureInstances where level=L2 for this asset; show template name, status, created_at",
-        "Tests panel: list of TestProcedureInstances where level in (L3,L4,L5) for this asset; same columns",
-        "Linked panel: parent asset (1 row, if any) + system memberships (N rows) + space path breadcrumb",
-        "Loading + empty states for each panel; no 'Failed to load' strings",
-        "Tests for: hero renders all available fields, tab switching updates URL, each panel makes the right API call"
+        "`prototype/src/fixtures/data/spaces.json` contains the 5MW colo hierarchy with `kind` set per node",
+        "`prototype/src/fixtures/data/systems.json` contains ~6 systems including Critical Power Chain and Chilled Water",
+        "`prototype/src/fixtures/data/assets.json` contains UPS-01..04, SWGR-2A (with breaker children), ATS-1, ATS-2, GEN-1, CRAH-01..04, CHWP-1, CHWP-2, CT-1, CT-2, FM200-1 (~35 assets total)",
+        "All assets use hyperscaler vocabulary (no AHU-42 / VAV / fire damper as primary examples)",
+        "All fixtures parse against their Zod schemas at boot",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 5,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-006",
-      "title": "Frontend — phase derivation helper + lifecycle phase tracker visual",
-      "description": "As both the list and detail pages need to show 'phase', I want a single shared derivation function and a PhaseTracker component matching the design.",
+      "title": "Fixture schemas + seeds for Documents, Checklists, Deviations, Users, Personas",
+      "description": "As a developer, I need Zod schemas + seeded JSON for the remaining demo entities so that AI-drafted checklist cards, deviation triage, and persona switching have content.",
       "acceptanceCriteria": [
-        "Add frontend/src/contexts/asset_registry/derivePhase.ts: function takes TestProcedureInstance[] and returns one of: 'pre-install' | 'L2' | 'L3' | 'L4' | 'L5'",
-        "Rule (per PRD decision #4): highest level among instances where status in ('in_progress','complete'); 'pre-install' if no instances",
-        "Unit tests: empty array → pre-install; one L2 pending → pre-install; one L2 in_progress → L2; L2 complete + L3 pending → L2; L2 complete + L3 in_progress → L3; L4 complete + L2 in_progress → L4",
-        "Add PhaseTracker component in frontend-kit: 8 phase circles (Design, Submittals, Install, Pre-functional, Functional, IST, Turnover, Operations) with done/current/upcoming states",
-        "Map derived phase → tracker state: pre-install=current at Install; L2=current at Pre-functional; L3/L4=current at Functional; L5=current at IST",
-        "Used by the detail page hero area"
+        "Zod schemas exist for Document, Checklist (TestProcedureInstance L2), Deviation, User, PersonaKey",
+        "`documents.json` contains ~3 documents (submittal cut sheet, BOD, sequence of operations) with page metadata",
+        "`checklists.json` contains 12 L2 PFCs targeting the power and cooling assets",
+        "`deviations.json` contains 2 historical Deviations referenced by the AI's 'similar past Deviations' panel",
+        "`users.json` contains one user per persona (CM, OCA, Cx Engineer, Field Tech)",
+        "All fixtures parse against schemas at boot",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 6,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-007",
-      "title": "Frontend — Create-asset modal",
-      "description": "As a user, I want a 'New asset' button on the list page that opens a modal form so I can create assets without leaving the page.",
+      "title": "Fixture cross-reference validation tests",
+      "description": "As a developer, I need tests that verify every foreign-key-style reference in the fixtures resolves so that a malformed fixture breaks the build immediately.",
       "acceptanceCriteria": [
-        "Modal triggered by the '+ new' pill on the list page",
-        "Form fields: tag (required, unique-per-project hint), name, asset_type (select, populated from /asset-types endpoint), space (cascading select: Building → Hall → child), parent_asset (optional search/select), manufacturer, model, serial, vendor_name, nameplate_data (key-value JSON editor with add/remove rows)",
-        "Submit → POST /projects/{id}/assets; on success: close modal, optimistic-insert into list, toast success",
-        "Server validation errors surfaced inline next to the offending field (especially 409 tag-conflict)",
-        "Cancel button + Esc + click-outside all close the modal without saving",
-        "Tests: form submits with valid data, displays 409 error, cascading space select narrows correctly"
+        "Test asserts every `parent_asset_id` resolves to a real Asset",
+        "Test asserts every `parent_space_id` and `parent_system_id` resolves",
+        "Test asserts every Checklist's `asset_id` resolves",
+        "Test asserts every Deviation's `checklist_instance_id` resolves",
+        "Test asserts every Citation's `docId` resolves to a real Document",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 7,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-008",
-      "title": "Frontend — Asset edit + delete affordances",
-      "description": "As a user on the asset detail page, I want to edit any editable field inline and delete the asset (with confirmation).",
+      "title": "Demo state machine — types and pure reducer",
+      "description": "As a developer, I need a pure `(currentStep, action) → { nextStep, fixtureOverlay }` reducer that drives the 5-min demo arc so that the demo's stateful logic is testable in isolation.",
       "acceptanceCriteria": [
-        "Detail hero: each editable field (name, manufacturer, model, serial, vendor_name) becomes an inline-edit input on click; Enter saves, Esc cancels",
-        "Nameplate_data: edit via 'Edit nameplate' button that opens the same JSON KV editor from US-007",
-        "Save → PATCH /projects/{id}/assets/{assetId}; optimistic update, rollback on error",
-        "Delete button in hero overflow menu → confirmation dialog naming the asset → DELETE /projects/{id}/assets/{assetId} → navigate back to list",
-        "Retire + Decommission actions also exposed in the overflow menu (POST .../retire and .../decommission)",
-        "Tests: inline edit round-trips, delete confirmation cancels safely, retire updates the status pill"
+        "`prototype/src/demo-state/types.ts` defines `DemoStep`, `DemoAction`, `FixtureOverlay` per the PRD interface block",
+        "`prototype/src/demo-state/reducer.ts` exports a pure reducer with no React or fixture-file imports",
+        "Reducer covers every (step, action) pair in the documented 5-min arc",
+        "Switch-persona action never advances `currentStep`",
+        "Typecheck passes"
       ],
       "priority": 8,
-      "passes": true
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-009",
-      "title": "Cleanup — purge old asset UI, complete test coverage, smoke verify",
-      "description": "Final pass to ensure no remnants of the old setup remain and the whole flow works end-to-end.",
+      "title": "Demo state machine — transition and replay tests",
+      "description": "As a developer, I need tests that lock in the demo arc so that re-ordering or trimming the arc is a config change that triggers test failures rather than a silent demo regression.",
       "acceptanceCriteria": [
-        "Grep confirms no remaining import of frontend/src/contexts/asset_registry/ui (the deleted module)",
-        "Grep confirms no occurrence of the string 'Failed to load templates' anywhere in the assets page render path",
-        "Run frontend test suite: all pass",
-        "Run backend test suite: all pass",
-        "Manual smoke: fresh DB, run migration + seed, log in, navigate to /project/<id>/assets, click an asset, switch tabs, edit a field, create a new asset, delete it — every step works without console errors"
+        "Test asserts each documented `(currentStep, action)` returns the expected `nextStep`",
+        "Test asserts replaying the full arc (onboarding → handover-preview) ends in `handover-preview` with all overlay arrays populated",
+        "Property test asserts `{ kind: 'switch-persona' }` from any step preserves `currentStep`",
+        "Typecheck passes",
+        "Tests pass"
       ],
       "priority": 9,
-      "passes": true
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "AI-surface primitives — ConfidenceChip and CitationChip",
+      "description": "As a developer, I need typed `<ConfidenceChip>` and `<CitationChip>` components so that every AI-output surface across the prototype displays the AI Quality Contract visibly.",
+      "acceptanceCriteria": [
+        "`<ConfidenceChip>` renders high/medium/low with distinct visual treatment",
+        "`<CitationChip>` renders 'p.<page> · <docName>' and opens a fake document viewer on click",
+        "Components live in `prototype/src/ai-surface/`",
+        "Props-only, no fixture access from inside the components",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "AI-surface primitives — AiProposedActionButton and FeedbackThumbs",
+      "description": "As a developer, I need `<AiProposedActionButton>` (lightning-bolt visual, confirmation-gate) and `<FeedbackThumbs>` (👍 / 👎 / correct this) so that the confirmation-gate and FeedbackRecord UX patterns are reusable.",
+      "acceptanceCriteria": [
+        "`<AiProposedActionButton>` requires `citations: Citation[]` prop and renders nothing if the array is empty",
+        "`<AiProposedActionButton>` renders a lightning-bolt icon and 'AI proposed' label in distinct accent color",
+        "`<FeedbackThumbs>` exposes thumb up / thumb down / 'correct this' interactions (no persistence)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "AI-surface primitives — AiChatDrawer",
+      "description": "As a developer, I need a tabbed `<AiChatDrawer>` with AI Chat / Activity / Comments tabs (AI Chat default) so that every entity-detail screen exposes the canonical right-rail UX from architecture.md §4.2.",
+      "acceptanceCriteria": [
+        "Drawer renders three tabs with AI Chat selected by default",
+        "AI Chat tab accepts an entity-scope prop and renders entity-scoped chat history from fixtures",
+        "Activity tab renders a placeholder timeline",
+        "Comments tab renders a placeholder thread",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Persona shell — layout with left rail and right drawer",
+      "description": "As a developer, I need the canonical three-panel shell (left rail / center column / right drawer) wired into Next.js app router so that every screen renders inside it consistently.",
+      "acceptanceCriteria": [
+        "`prototype/src/app/(shell)/layout.tsx` renders left rail + outlet + right drawer",
+        "Left rail shows project navigation derived from fixtures",
+        "Right drawer is the `<AiChatDrawer>` from US-012 with entity context inferred from the current route",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "Persona switcher chip in shell header",
+      "description": "As a viewer of the demo, I need a persona switcher in the shell header so that I can re-view the same project as CM / OCA / Cx Engineer / Field Tech without auth.",
+      "acceptanceCriteria": [
+        "Header renders a persona chip with current persona label and an avatar swatch",
+        "Clicking the chip opens a menu listing all 4 personas; selecting one dispatches `{ kind: 'switch-persona' }` to the demo state machine",
+        "Selected persona persists across screen navigation within the session",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 14,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Cmd-K command palette",
+      "description": "As a viewer of the demo, I want a Cmd-K palette that fuzzy-searches assets, documents, and checklists across the demo project so that the 'first-class from Day 1' search claim is provable.",
+      "acceptanceCriteria": [
+        "⌘K (or Ctrl+K) opens the palette anywhere in the shell",
+        "Palette fuzzy-searches across the union of fixture assets, documents, and checklists",
+        "Selecting a result navigates to the relevant entity-detail route",
+        "Esc closes the palette",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 15,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-016",
+      "title": "Onboarding wizard screen (gap screen, demo step 1)",
+      "description": "As a viewer of the demo, I want a sub-60-second onboarding flow (org → demo project → drag-drop submittal package) so that the demo opens with a concrete time-to-value moment.",
+      "acceptanceCriteria": [
+        "Route `/onboarding` renders three sequential steps with progress indicator",
+        "Step 1: organization name (defaults pre-filled, user can click Next)",
+        "Step 2: project name + Substantial Completion date (defaults pre-filled with 5MW colo)",
+        "Step 3: drag-drop affordance for submittal package; on drop, a 2-second progress animation runs and dispatches `{ kind: 'advance' }` to the demo state machine",
+        "Final step navigates to the OCA dashboard",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 16,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-017",
+      "title": "Documents screen",
+      "description": "As an OCA viewer of the demo, I want a Documents screen that lists the seeded documents and allows a drag-drop affordance so that the document-and-knowledge surface is visible outside onboarding.",
+      "acceptanceCriteria": [
+        "Route `/documents` renders the list of documents from fixtures",
+        "Each row shows type chip (submittal_pdf, opr, bod, sequence_of_operations, cut_sheet), title, version, last-updated",
+        "Drag-drop zone at top accepts a (fake) drop and animates a 2s progress bar",
+        "Clicking a document opens a fake viewer at page 1",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 17,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-018",
+      "title": "Dashboard — OCA persona variant with handover preview widget",
+      "description": "As an OCA viewer of the demo, I want a dashboard that summarizes project health, compliance posture, and a 'System 1 is 87% ready for handover' widget with a clickable blocker chip so that the handover-readiness story lands without building the full TurnoverPackage UI.",
+      "acceptanceCriteria": [
+        "Route `/dashboard` (when persona = OCA) renders project health summary (% complete by discipline), compliance posture, and a Handover Preview widget",
+        "Handover Preview widget shows '87% ready' with a clickable blocker chip that deep-links into the deviation-detail screen",
+        "AI Program Brief widget renders a fixture-sourced daily summary",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 18,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-019",
+      "title": "Dashboard — CM persona variant",
+      "description": "As a CM viewer of the demo, I want a dashboard with a 3-week look-ahead, crew utilization heatmap, critical-path risk panel, and open-RFI count so that the CM's home feels native.",
+      "acceptanceCriteria": [
+        "Route `/dashboard` (when persona = CM) renders 3-week look-ahead Gantt, crew utilization heatmap, critical-path risk panel, and open-RFI count panel",
+        "All panels backed by fixture data — no live computation",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 19,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-020",
+      "title": "Dashboard — Cx Engineer persona variant",
+      "description": "As a Cx Engineer viewer of the demo, I want a dashboard with a Kanban of my active tests (In Progress / Awaiting Witness / Failed / Complete-this-week), aged deviations I own, and today's assignments so that the discipline-scoped home feels native.",
+      "acceptanceCriteria": [
+        "Route `/dashboard` (when persona = Cx Engineer) renders a Kanban with the four columns + cards from fixtures",
+        "Aged deviations list sorted by aging",
+        "Today's assignments list with mark-pass/fail quick action chips",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 20,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-021",
+      "title": "Dashboard — Field Tech mobile-portrait variant",
+      "description": "As a Field Tech viewer of the demo, I want a mobile-portrait dashboard with today's assignments, AI-suggested walking order, open blockers I flagged, and a one-tap safety acknowledgment so that the field-first UX claim is credible.",
+      "acceptanceCriteria": [
+        "Route `/dashboard` (when persona = Field Tech) renders a vertical list of today's assignments with prominent pass/fail tap targets",
+        "AI-suggested walking-order section with a lightning-bolt accent",
+        "Open blockers panel with fixture-sourced items",
+        "One-tap 'I'm safe to start work' (LOTO + PPE) button",
+        "Layout is optimized for portrait orientation (tested at iPhone-13-mini and Pixel-7 viewport widths)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 21,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-022",
+      "title": "Asset list screen (registry)",
+      "description": "As a viewer of the demo, I want an asset list at `/assets` that shows the full 5MW colo registry so that the breadth of the demo facility is visible at a glance.",
+      "acceptanceCriteria": [
+        "Route `/assets` lists all ~35 fixture assets",
+        "Filterable by Space, System, AssetType",
+        "Each row shows Tag, AssetType, parent System(s), parent Space, lifecycle state",
+        "Clicking a row navigates to `/assets/[tag]` asset-detail",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 22,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-023",
+      "title": "Asset detail screen with Panel A and Panel B",
+      "description": "As a viewer of the demo, I want an asset-detail screen at `/assets/[tag]` that follows the canonical three-panel shape (header with state-machine actions, panels A and B for nameplate / points / tests / deviations) so that the entity-detail UX pattern is established.",
+      "acceptanceCriteria": [
+        "Header shows Tag, AssetType, lifecycle state, parent System chips, parent Space chip",
+        "State-machine action buttons render the role-filtered allowed transitions (Energize, Retire, etc.) — fixture-driven, no real transitions",
+        "Panel A: nameplate data, Points list",
+        "Panel B: tests (Checklists / TestProcedureInstances) and Deviations cross-references",
+        "Right drawer (AiChatDrawer) shows asset-scoped chat",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 23,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-024",
+      "title": "Templates list + template-config screen",
+      "description": "As a Cx Engineer viewer of the demo, I want a TestProcedureTemplate library at `/templates` and a template-config detail at `/templates/[id]` so that the L1-L5 templating concept is visible.",
+      "acceptanceCriteria": [
+        "Route `/templates` lists fixture templates with level chips (L1-L5) and AssetType association",
+        "Route `/templates/[id]` shows template steps, parameters, and a 'Apply to assets' affordance (visual only)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 24,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-025",
+      "title": "Checklists list with AI-drafted cards and Accept-all flow",
+      "description": "As an OCA viewer of the demo at step 'ai-drafts-ready', I want to see the 12 AI-drafted L2 PFCs as cards with confidence + citation chips and an Accept-all button so that the mass-draft AI moment lands.",
+      "acceptanceCriteria": [
+        "Route `/checklists` lists checklists from fixtures plus the 12 draft overlays when the demo state machine is at `ai-drafts-ready`",
+        "Draft cards visually distinct: lightning-bolt accent, confidence chip, citation chip linking to a fixture document page",
+        "'Accept all 12 drafts' button at top dispatches `{ kind: 'accept-all-drafts' }` and morphs the cards from draft → active",
+        "Individual cards have accept / reject / edit affordances",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 25,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-026",
+      "title": "Field companion screen (mobile) with PFC walk-through and fail-step action",
+      "description": "As a Field Tech viewer of the demo, I want a mobile field-companion screen at `/field-companion` that walks one L2 PFC on UPS-01 with prominent pass/fail buttons so that the field-execution phase of the demo is interactive.",
+      "acceptanceCriteria": [
+        "Route `/field-companion` opens UPS-01 L2 PFC by default when persona = Field Tech",
+        "Each step shows description, prominent Pass and Fail buttons",
+        "Marking one step Fail dispatches `{ kind: 'fail-step', stepId }` to the demo state machine and advances to step `step-failed`",
+        "Layout is mobile-portrait-optimized; voice-to-step affordance shown (visual only)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 26,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-027",
+      "title": "Inbox screen (gap screen, split InboxItems / Notifications)",
+      "description": "As a viewer of the demo on CM or OCA persona, I want the Inbox to be the default landing with a visual split between actionable InboxItems and passive Notifications so that the inbox-primary paradigm is visible.",
+      "acceptanceCriteria": [
+        "Route `/inbox` is the default landing for CM and OCA personas",
+        "Two-column or two-section layout: Action Required (InboxItems) left, Notifications (awareness) right",
+        "Each InboxItem shows source entity chip, age, and deep-link click target",
+        "Clicking the InboxItem related to the deviation navigates to `/deviations/[id]`",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 27,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-028",
+      "title": "Deviation detail screen (gap screen, hero AI moment)",
+      "description": "As an OCA viewer of the demo at step 'deviation-proposed', I want a deviation-detail screen at `/deviations/[id]` that shows the AI's 'this is a Deviation, not a retest' proposal with reasoning, three similar past Deviations, and a draft RFI so that the hero AI moment lands and the confirmation-gate UX is established.",
+      "acceptanceCriteria": [
+        "Route `/deviations/[id]` renders header (Deviation Tag, state, parent Asset, parent Checklist), AI proposal card, similar-deviations panel, and draft RFI card",
+        "AI proposal card uses `<ConfidenceChip>` and `<CitationChip>` and an `<AiProposedActionButton>` labelled 'File deviation + RFI'",
+        "Similar-deviations panel shows 3 fixture items with deep-link affordances",
+        "Confirming the AI-proposed button dispatches `{ kind: 'confirm-deviation' }` and morphs the screen from proposed → confirmed state",
+        "FeedbackThumbs render under every AI-output card",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 28,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-029",
+      "title": "Mobile responsive — drawer collapses to FAB + bottom sheet",
+      "description": "As a viewer of the demo on mobile-portrait, I want the right drawer (AiChatDrawer) to collapse to a floating button that opens a bottom sheet so that the responsive claim is demonstrated.",
+      "acceptanceCriteria": [
+        "On viewport widths below 768px the right drawer is replaced by a floating action button at bottom-right",
+        "Tapping the FAB opens a bottom sheet containing the same AI Chat / Activity / Comments tabs",
+        "Bottom sheet supports swipe-down dismiss",
+        "Verified at iPhone-13-mini and Pixel-7 viewport widths",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 29,
+      "passes": true,
+      "notes": ""
+    },
+    {
+      "id": "US-030",
+      "title": "Single-URL deployable build",
+      "description": "As a sales lead, I want the prototype to deploy as a single shareable URL with zero environment variables so that I can drop it into a hyperscaler cold email and have them click through unsupervised.",
+      "acceptanceCriteria": [
+        "Production build succeeds with no env vars set",
+        "Build output is a static export (or Vercel-compatible) deployable to any static host",
+        "`prototype/README.md` documents the demo arc, the persona switcher, and how to deploy",
+        "Lighthouse score for performance and accessibility runs and is recorded in the README",
+        "Typecheck passes"
+      ],
+      "priority": 30,
+      "passes": true,
+      "notes": ""
     }
   ]
 }

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "space-building-01",
+    "name": "Alpha Data Center",
+    "kind": "building",
+    "parent_space_id": null
+  },
+  {
+    "id": "space-floor-01",
+    "name": "Floor 1 — Critical Power & Cooling",
+    "kind": "floor",
+    "parent_space_id": "space-building-01"
+  },
+  {
+    "id": "space-hall-01",
+    "name": "Data Hall A",
+    "kind": "data_hall",
+    "parent_space_id": "space-floor-01"
+  },
+  {
+    "id": "space-row-01",
+    "name": "Rack Row AA",
+    "kind": "rack_row",
+    "parent_space_id": "space-hall-01"
+  },
+  {
+    "id": "space-row-02",
+    "name": "Rack Row AB",
+    "kind": "rack_row",
+    "parent_space_id": "space-hall-01"
+  },
+  {
+    "id": "space-row-03",
+    "name": "Rack Row BA",
+    "kind": "rack_row",
+    "parent_space_id": "space-hall-01"
+  },
+  {
+    "id": "space-row-04",
+    "name": "Rack Row BB",
+    "kind": "rack_row",
+    "parent_space_id": "space-hall-01"
+  }
+]

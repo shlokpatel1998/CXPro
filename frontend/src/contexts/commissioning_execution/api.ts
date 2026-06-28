@@ -57,12 +57,13 @@ export async function createTemplate(
 
 export async function listTemplates(
   projectId: string,
-  filters?: { level?: TemplateLevel; asset_type_id?: string }
+  filters?: { level?: TemplateLevel; asset_type_id?: string; discipline?: string }
 ): Promise<Template[]> {
   const auth = await getAuthHeader()
   const url = new URL(`${API_BASE}/projects/${projectId}/test-procedure-templates`)
   if (filters?.level) url.searchParams.set('level', filters.level)
   if (filters?.asset_type_id) url.searchParams.set('asset_type_id', filters.asset_type_id)
+  if (filters?.discipline) url.searchParams.set('discipline', filters.discipline)
   const res = await fetch(url.toString(), {
     headers: { Authorization: auth },
   })
@@ -153,6 +154,18 @@ export async function unlinkTemplateFromAssetType(
     const body = await res.json().catch(() => ({}))
     throw Object.assign(new Error(body.detail ?? 'Failed to unlink asset type'), { status: res.status, body })
   }
+}
+
+export async function getInstance(projectId: string, instanceId: string): Promise<Instance> {
+  const auth = await getAuthHeader()
+  const res = await fetch(`${API_BASE}/projects/${projectId}/test-procedure-instances/${instanceId}`, {
+    headers: { Authorization: auth },
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw Object.assign(new Error(body.detail ?? 'Failed to get instance'), { status: res.status, body })
+  }
+  return res.json()
 }
 
 export async function listInstances(
