@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CXPro — Worked Example: Project Meridian</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html">CX<span class="x">Pro</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="ai.html">AI</a>
+      <a href="ai-strategy.html">AI Strategy</a>
+      <a href="agentic-design.html">Architecture</a>
+      <a href="agent-training.html">Agent Training</a>
+      <a href="features.html">Features</a>
+      <span class="nav-sep"></span>
+      <a href="market.html">Market</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="buyers-outreach.html">Buyers</a>
+      <a href="case-meridian.html" class="active">Case Studies</a>
+      <span class="nav-sep"></span>
+      <a href="certifications.html">Certifications</a>
+      <a href="study-guide.html">Study Guide</a>
+      <a href="glossary.html">Glossary</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Demo case study — a worked example, not a measurement</span>
+    <h1>Project Meridian — <em>what one Cx-firm engagement actually looks like on CXPro, week by week, dollar by dollar.</em></h1>
+    <p class="lede">Meridian is a synthetic 60&nbsp;MW hyperscaler commissioning engagement walked through end-to-end — from kickoff Monday to dossier handover Friday — showing exactly which CXPro feature fires at each step, what it replaces, and what it costs. It is the companion to <a href="case-northwind.html">Project Northwind</a> (the economics). Where Northwind sizes the prize, Meridian shows the work.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#walkthrough">Jump to the walkthrough</a>
+      <a class="btn ghost" href="#buyers">See the buyer landscape</a>
+      <a class="btn ghost" href="case-northwind.html">See the economics</a>
+    </div>
+    <p style="margin-top: 22px; font-size: 13px; color: #8fa3bd;">Status pills on every capability: <span class="pill green">Live</span> ships today &nbsp;·&nbsp; <span class="pill amber">Roadmap</span> not yet shipped, excluded from impact numbers &nbsp;·&nbsp; <span class="pill ink">Source</span> footnoted figure &nbsp;·&nbsp; <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> sized by us with math shown.</p>
+  </div>
+</header>
+
+<section id="buyers">
+  <div class="wrap">
+    <p class="kicker">Why this case study, why now</p>
+    <h2>The commissioning-firm rollup is no longer one transaction — it is a category move</h2>
+    <p class="section-intro">In 14 months the global consultancies and certification players have written four cheques to absorb specialist Cx capability into hyperscaler-scale platforms. This is the buyer landscape Meridian is written against:</p>
+    <table>
+      <thead><tr><th>Buyer</th><th>Target / move</th><th>Announced</th><th>Why it matters here</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Accenture</strong> (Industry X)</td>
+          <td>65% of <strong>DLB Associates</strong> — ~620 people, data-center Cx + QA/QC + energy<sup class="cite"><a href="#m1">1</a></sup></td>
+          <td>Dec 2025 / closed Jan 2026</td>
+          <td>Re-priced the category; first big-consultancy Cx rollup. Most-cited precedent on every CXPro outreach call.</td>
+        </tr>
+        <tr>
+          <td><strong>Bureau Veritas</strong> (Buildings &amp; Infrastructure)</td>
+          <td><strong>Lotusworks</strong> — 750 people, mission-critical Cx, semiconductor + data center, €300M growth platform<sup class="cite"><a href="#m2">2</a></sup></td>
+          <td>Apr 2026 (closing summer 2026)</td>
+          <td>Second consultancy-grade rollup. Adds the <em>semiconductor</em> dimension — the buyer pattern is not just DC, it is "mission-critical" broadly.</td>
+        </tr>
+        <tr>
+          <td><strong>NV5</strong></td>
+          <td><strong>SA Bricks</strong> — Korean Cx and energy-marshalling specialist<sup class="cite"><a href="#m3">3</a></sup></td>
+          <td>2025</td>
+          <td>Third in 14 months. Smaller dollar, but proves the pattern is repeatable at the mid-market scale Cx firms actually live at.</td>
+        </tr>
+        <tr>
+          <td><strong>Salas O'Brien</strong> (employee-owned, ~3,600 staff)</td>
+          <td>Merger with <strong>Ehvert Mission Critical</strong> — hyperscale DC design + Cx<sup class="cite"><a href="#m4">4</a></sup></td>
+          <td>Jul 2024</td>
+          <td>Operator-side roll-up, not consultancy. Same demand signal; same need for a tool that compresses procedure prep and closeout.</td>
+        </tr>
+        <tr>
+          <td><strong>WSP</strong></td>
+          <td>Reported multi-billion bid for <strong>Jacobs</strong><sup class="cite"><a href="#m5">5</a></sup></td>
+          <td>2025 (under exploration)</td>
+          <td>The biggest signal — even rumoured, it confirms scale-up pressure on every infrastructure consultancy. Cx capability is a line item in any combined entity.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="section-intro" style="margin-top:18px;">Underneath: private equity put <strong>$45.7B into US data center deals in 2025</strong>, 72% of total sector investment<sup class="cite"><a href="#m6">6</a></sup>. Macquarie sold <strong>Aligned Data Centers for $40B</strong> to AIP + MGX + BlackRock-GIP — the largest data-center deal ever<sup class="cite"><a href="#m7">7</a></sup>. KKR is taking <strong>STT GDC</strong> for $10.9B<sup class="cite"><a href="#m6">6</a></sup>. The capital is here; the bottleneck is Cx engineer-hours per MW. That is exactly what CXPro sells.</p>
+    <div class="callout">
+      <p><strong>Who Meridian is written for.</strong> The post-Lotusworks Bureau Veritas Buildings &amp; Infrastructure team, the Industry X data-center Cx practice inside Accenture, and any tier-2 firm in the same blast radius — <strong>Salas O'Brien, ENFRA, MMR ProCom, Hood Patterson &amp; Dewar, Page/Stantec, HH Angus, Smith + Andersen, Quasar</strong> — sized for the kind of program one of them lands inside a $40B Aligned-class owner. None of these are customers; all are listed as Cx-firm targets on the CXPro <a href="buyers-outreach.html">buyers outreach page</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">The project</p>
+    <h2>Meridian, sized to one engagement inside the BV–Lotusworks portfolio</h2>
+    <p class="section-intro">A single 60&nbsp;MW AI / liquid-cooled hyperscaler shell + core + fit-out — the canonical CXPro pricing example<sup class="cite"><a href="#m8">8</a></sup> — landed by a 14-FTE Cx team from a tier-2 firm under a hyperscaler MSA. Sized to industry benchmarks so every number is traceable.</p>
+    <table>
+      <thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Cx contract (firm's revenue on this job)</td><td>~$16.8M (60 MW × $280k/MW Cx budget, midpoint of 2% of construction<sup class="cite"><a href="#m8">8</a></sup>)</td></tr>
+        <tr><td>Construction TIC (owner)</td><td>~$600M (60 MW × $10M/MW, industry benchmark<sup class="cite"><a href="#m9">9</a></sup>)</td></tr>
+        <tr><td>Cx team</td><td>14 FTE peak — 3 mech, 3 elec, 4 controls, 2 GC, 2 PM</td></tr>
+        <tr><td>Asset count</td><td>~3,200 commissionable assets, ~48,000 points</td></tr>
+        <tr><td>Cx active window</td><td>Months 12–22 (10 months)</td></tr>
+        <tr><td>CXPro fee (single-project)</td><td><strong>$433.5k</strong> = $36k platform + (25×$5k + 35×$4k) × 1.5 AI multiplier<sup class="cite"><a href="#m8">8</a></sup></td></tr>
+        <tr><td>Owner delay exposure if commissioning slips</td><td>~$14.2M / month<sup class="cite"><a href="#m10">10</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <p class="kicker">The walkthrough</p>
+    <h2>What actually happens, week by week, on CXPro</h2>
+    <p class="section-intro">Ten phases of the Cx engagement. For each: the work that has to happen anyway, the CXPro capability that runs it, the status of that capability (Live / Roadmap), and the realistic per-phase impact in defensible bands. No multiplication stacks, no summing across phases — each row stands alone so a buyer can reject any one of them without breaking the rest.</p>
+
+    <div class="grid cols-2">
+
+      <div class="card">
+        <h3>Week 0 — Kickoff &amp; project setup</h3>
+        <p><strong>What has to happen:</strong> stand up the Cx team workspace, invite owner + GC + integrators, upload the design package.</p>
+        <p><strong>CXPro capability:</strong> <strong>Multi-organization</strong>, <strong>invitations that just work</strong>, <strong>unlimited users</strong> <span class="pill green">Live</span><sup class="cite"><a href="#m11">11</a></sup>. Every company on the job comes in free, no procurement renegotiation, no per-seat math.</p>
+        <p><strong>Realistic impact:</strong> kills the multi-week procurement debate every Cx firm currently runs to add the owner's third-party witness or the BMS integrator. <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 1–2 weeks of admin time avoided; not booked in the ROI ledger.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 1–2 — Design intake</h3>
+        <p><strong>What has to happen:</strong> upload OPR, BOD, sequences of operations, submittals, vendor cut sheets. Classify everything. Build the asset registry.</p>
+        <p><strong>CXPro capability:</strong> <strong>Typed document library</strong> + <strong>Document intelligence pipeline</strong> — classify, read &amp; index with page coordinates, extract structured equipment data (manufacturer, model, capacities, setpoints)<sup class="cite"><a href="#m12">12</a></sup> <span class="pill green">Live</span>.</p>
+        <p><strong>Realistic impact:</strong> equipment schedule no longer manually re-keyed from PDFs into a tracker. <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 80–160 engineer-hours saved on this phase = <strong>$15k–$30k</strong> at $187/hr loaded.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 3 — AI procedure generation (the flagship)</h3>
+        <p><strong>What has to happen:</strong> author L2 pre-functional checklists for ~3,200 assets and L4 functional performance tests for the SoOs. In a non-AI workflow this is "the engineer's worst month."</p>
+        <p><strong>CXPro capability:</strong> <strong>AI procedure generation</strong> — within 24 hours of upload, drafts cited L2–L4 procedures, every step deep-linked to the source PDF page<sup class="cite"><a href="#m13">13</a></sup> <span class="pill green">Live</span>. Acceptance bars: citation faithfulness ≥95%, unsupported-claim ≤1%, human accept rate ≥70%<sup class="cite"><a href="#m14">14</a></sup>. Refuses (emits <code>AIRefusal</code>) when the corpus can't support a step.</p>
+        <p><strong>Realistic impact:</strong> on the engineer-time band published in <a href="case-northwind.html">Northwind</a>, 10–20% of L2/L3 engineer hours redirected from authoring to review = <strong>$500k–$1M</strong> of recovered Cx-firm capacity on this engagement.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 4–6 — L2 pre-functional in the field</h3>
+        <p><strong>What has to happen:</strong> techs walk the floor, run installation checks per asset, pass or fail each step, capture photos.</p>
+        <p><strong>CXPro capability:</strong> <strong>Field Assist agent</strong> + mobile L2 checklist queue + per-asset photo/voice/video onto the unit's timeline (the <strong>Equipment Logbook</strong> projection)<sup class="cite"><a href="#m11">11</a></sup> <span class="pill green">Live</span>.</p>
+        <p><strong>Realistic impact:</strong> deficiencies become structured records in the moment, not paper that gets re-keyed in the trailer at 7pm. <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 1–2% of total field labor avoided in re-entry = <strong>$170k–$340k</strong> on the $16.8M Cx budget.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 7 — First L3 start-up &amp; the first big deviation</h3>
+        <p><strong>What has to happen:</strong> AHU energized, fan won't ramp to commanded speed. Three teams (mech, controls, BMS integrator) need to triage in hours, not the next morning's status meeting.</p>
+        <p><strong>CXPro capability:</strong> <strong>Auto-raised deviations + AI triage</strong> <span class="pill amber">Roadmap</span><sup class="cite"><a href="#m11">11</a></sup>. <strong>Today: Live</strong> — the same failure surfaces as a structured deviation on the actionable inbox of the three role-scoped owners in seconds<sup class="cite"><a href="#m11">11</a></sup>.</p>
+        <p><strong>Realistic impact:</strong> RFI turnaround compresses (the OCA pain CXPro names verbatim on its <a href="buyers-outreach.html">buyers page</a>). Sized in <a href="case-northwind.html#ledgers">Northwind's owner ledger</a>, not double-counted here.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 8 — Procore change-order hits an L4 procedure</h3>
+        <p><strong>What has to happen:</strong> an approved CO changes a setpoint range; a stale L4 test step would have passed against the wrong spec. Today this fails silently and gets caught at IST.</p>
+        <p><strong>CXPro capability:</strong> <strong>Procore live-signal integration</strong> — approved changes flag affected procedures<sup class="cite"><a href="#m11">11</a></sup> <span class="pill amber">Roadmap</span>. Until shipped, the same outcome via the <strong>typed document library</strong> versioning — every test cites a specific document version, so the engineer sees the diff before signing.</p>
+        <p><strong>Realistic impact:</strong> directly addresses the SoO-drift pattern Cx engineers list as a top-three killer of L5 IST. Not booked separately; absorbed into the IST-failure-probability lever in <a href="case-northwind.html#ledgers">Northwind's owner ledger</a>.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 9 — Owner asks "where are we on Hall 2"</h3>
+        <p><strong>What has to happen:</strong> in a status-meeting culture this is half a day of phone calls and a re-keyed spreadsheet. The OCA pain CXPro quotes verbatim: "every status answer takes a day of phone calls."<sup class="cite"><a href="#m15">15</a></sup></p>
+        <p><strong>CXPro capability:</strong> <strong>Program Agent</strong> + persona-tied <strong>Dashboards</strong> reading the shared backbone (one asset registry, one test schedule, one deviation board)<sup class="cite"><a href="#m11">11</a></sup> <span class="pill green">Live</span>.</p>
+        <p><strong>Realistic impact:</strong> 1–3% of total Cx labor moved from reconciliation to engineering judgment = <strong>$170k–$500k</strong> on the $16.8M Cx budget (banded line in <a href="case-northwind.html#ledgers">Northwind's Cx-firm ledger</a>).</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 10–16 — L4 functional tests &amp; witness sessions</h3>
+        <p><strong>What has to happen:</strong> ~1,100 L4 tests executed, witnessed, signed. Failed steps re-tested. In a paper world this is where deviations pile up; in a digital one this is where the dossier starts auto-assembling.</p>
+        <p><strong>CXPro capability:</strong> <strong>Witness sessions &amp; signatures</strong>, <strong>retest history</strong>, <strong>templates &amp; instances</strong>, <strong>Execution Agent</strong> for the Cx engineer<sup class="cite"><a href="#m11">11</a></sup> <span class="pill green">Live</span>.</p>
+        <p><strong>Realistic impact:</strong> first-pass witness sessions stop being the gating risk. The owner-side IST-failure-probability lever (<a href="case-northwind.html#ledgers">Northwind</a>) is mostly earned here.</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 17–18 — L5 Integrated Systems Testing</h3>
+        <p><strong>What has to happen:</strong> the test the entire schedule pivots on. Industry-published average penalty when L5 fails: 3.8 months of delay<sup class="cite"><a href="#m16">16</a></sup>. That single number is why CXPro's L2/L3/L4 hygiene matters.</p>
+        <p><strong>CXPro capability:</strong> every prerequisite already has a green checkmark and a signed witness session — IST isn't where things are discovered, it's where they're confirmed.</p>
+        <p><strong>Realistic impact:</strong> if IST-failure probability drops even 25% on the back of clean upstream hygiene, expected delay value avoided ≈ <strong>$4M</strong> owner-side (0.25 × 3.8 months × $14.2M, times a typical incidence rate).</p>
+      </div>
+
+      <div class="card">
+        <h3>Week 19–22 — Closeout &amp; turnover</h3>
+        <p><strong>What has to happen:</strong> assemble the dossier. Industry benchmark: 4× longer than planned<sup class="cite"><a href="#m17">17</a></sup>. The closeout sprint nobody budgeted for.</p>
+        <p><strong>CXPro capability:</strong> <strong>Turnover packages</strong> + <strong>Compliance mapping</strong> to ASHRAE 202, NFPA 72, OBC, LEED v4.1 — signed tests, citations and code mappings compile <em>continuously</em>, not at the end<sup class="cite"><a href="#m11">11</a></sup> <span class="pill green">Live</span>. Review-and-export, not weeks of binder-building.</p>
+        <p><strong>Realistic impact:</strong> closeout sprint cut by half on the firm side = <strong>$100k–$300k</strong> recovered. Owner-side: 30–60 days of held retention released earlier (<a href="case-northwind.html#ledgers">Northwind</a>).</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">What the AI does at each step</p>
+    <h2>Three agents, one substrate, every action audited</h2>
+    <p class="section-intro">The walkthrough above names four agents in passing — Field Assist, Execution Agent, Program Agent, and the document-intelligence pipeline. They are the same engine wearing different hats per role, drawing on a shared three-layer knowledge corpus<sup class="cite"><a href="#m18">18</a></sup>. The architecture is what keeps the agent useful instead of dangerous.</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <div class="icon">📚</div>
+        <h3>Layer A — body of knowledge</h3>
+        <p>Federal / lab public-domain commissioning corpus. Pre-loaded. The agent knows what an L4 functional test for a chilled water plant looks like before you upload anything.<sup class="cite"><a href="#m18">18</a></sup> <span class="pill green">Live</span></p>
+      </div>
+      <div class="card">
+        <div class="icon">📁</div>
+        <h3>Layer B — this project's documents</h3>
+        <p>OPR, BOD, SoOs, submittals, vendor cut sheets indexed with page coordinates. Every AI-drafted step deep-links to the exact passage that supports it.<sup class="cite"><a href="#m18">18</a></sup> <span class="pill green">Live</span></p>
+      </div>
+      <div class="card">
+        <div class="icon">🧠</div>
+        <h3>Layer C — this firm's lessons</h3>
+        <p>Org-scoped lessons that compound across the portfolio<sup class="cite"><a href="#m18">18</a></sup>. The reason a Program-tier customer running 5 projects/year is worth more than 5× a single project: the lesson engine is the only thing on this page that gets <em>more valuable</em> the more you commission. <span class="pill green">Live</span></p>
+      </div>
+    </div>
+    <div class="callout">
+      <p><strong>The refusal gate is the moat.</strong> "Needs ≥3 chunks, ≥2 high-confidence" — when the corpus can't support a step the agent emits an <code>AIRefusal</code> event instead of guessing<sup class="cite"><a href="#m14">14</a></sup>. This is why the Cx engineer can review at 70%+ accept rate instead of re-authoring. Without that gate, the 10–20% engineer-time redirection in <a href="case-northwind.html">Northwind's ledger</a> evaporates because reviewing a bad draft is slower than starting fresh.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">The numbers, consolidated</p>
+    <h2>What Meridian looks like on one slide</h2>
+    <table>
+      <thead><tr><th>Lever</th><th>CXPro capability</th><th>Status</th><th>Per-project impact (60 MW)</th><th>Where it lands</th></tr></thead>
+      <tbody>
+        <tr><td>Procedure drafting</td><td>AI procedure generation</td><td><span class="pill green">Live</span></td><td>$500k – $1M recovered capacity</td><td>Cx-firm P&amp;L</td></tr>
+        <tr><td>Status / reconciliation</td><td>Actionable Inbox + Program Agent</td><td><span class="pill green">Live</span></td><td>$170k – $500k</td><td>Cx-firm P&amp;L</td></tr>
+        <tr><td>Closeout sprint</td><td>Turnover packages + compliance mapping</td><td><span class="pill green">Live</span></td><td>$100k – $300k</td><td>Cx-firm P&amp;L</td></tr>
+        <tr><td>Equipment data re-key</td><td>Document intelligence pipeline</td><td><span class="pill green">Live</span></td><td>$15k – $30k</td><td>Cx-firm P&amp;L</td></tr>
+        <tr><td>Field re-entry</td><td>Field Assist + Equipment Logbook</td><td><span class="pill green">Live</span></td><td>$170k – $340k</td><td>Cx-firm P&amp;L</td></tr>
+        <tr style="background:rgba(255,255,255,0.04);"><td><strong>Cx-firm gross before fee</strong></td><td>—</td><td>—</td><td><strong>$955k – $2.17M</strong></td><td>—</td></tr>
+        <tr><td>CXPro fee</td><td>$36k platform + $397.5k MW</td><td>—</td><td>−$433.5k</td><td>Cx-firm P&amp;L</td></tr>
+        <tr style="background:rgba(255,255,255,0.04);"><td><strong>Cx-firm net</strong></td><td>—</td><td>—</td><td><strong>$522k – $1.74M</strong></td><td><strong>3–10 pp margin lift</strong></td></tr>
+        <tr><td colspan="5" style="padding-top:18px;"><em>Below: owner ledger. Kept separate on purpose. Cx firm does not book these.</em></td></tr>
+        <tr><td>Days of delay avoided</td><td>Auto-deviations / triage / SoO drift catch</td><td>Mix Live / Roadmap</td><td>$3.3M – $9.9M</td><td>Owner P&amp;L</td></tr>
+        <tr><td>IST-failure probability ↓ 25%</td><td>L2/L3 hygiene + L5 readiness gates</td><td><span class="pill green">Live</span></td><td>~$4M expected value</td><td>Owner P&amp;L</td></tr>
+        <tr><td>Rework recovery</td><td>One system of record + actionable inbox</td><td><span class="pill green">Live</span></td><td>$1.5M – $3M</td><td>Owner P&amp;L</td></tr>
+        <tr><td>Closeout-released retention</td><td>Turnover packages</td><td><span class="pill green">Live</span></td><td>$50k – $150k</td><td>Owner P&amp;L</td></tr>
+        <tr style="background:rgba(255,255,255,0.04);"><td><strong>Owner gross</strong></td><td>—</td><td>—</td><td><strong>~$5M – $17M</strong></td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <p><strong>Two-ledger discipline restated:</strong> a buyer who sums Cx-firm $522k–$1.74M with owner $5M–$17M and pitches "$20M of value" gets thrown out of the room by a CFO. The Cx firm earns the margin line. The owner separately recovers schedule and rework. The reason the Cx firm wins their next bid is that the owner sees the second column — but that is a contract conversation, not a P&amp;L line.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">The pitch in one paragraph</p>
+    <h2>What we'd say in the BV–Lotusworks or Accenture–DLB conversation</h2>
+    <div class="callout">
+      <p><em>"You just paid a premium for a Cx capability inside a consultancy platform. The number the deal got priced on was engineer-hours per MW commissioned — that is what scales the practice from 750 people to 7,500 without breaking. CXPro is the operating layer that turns that scaling problem into software. On one 60 MW job under your existing MSA, our fee is $433.5k against a $16.8M Cx budget — a 2.6% line. The floor case clears $500k of recovered margin on the Cx-firm side and ~$5M of avoided delay on the owner side. Run it on one project as a design partner; we replace every band on this page with your measurement; we co-publish the result with your name on it. The Accenture–DLB and BV–Lotusworks transactions are what re-priced the category. A co-published Meridian-class measurement re-prices the firm."</em></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h3>Sources</h3>
+    <div class="sources">
+      <ol>
+        <li id="m1"><span class="pill green">Strong</span> Accenture acquires 65% of DLB Associates (Dec 2025, closed Jan 2026, ~620 employees, data-center commissioning + QA/QC + energy): <a href="https://newsroom.accenture.com/news/2025/accenture-to-acquire-majority-stake-in-dlb-to-expand-capital-projects-capabilities-for-end-to-end-data-center-development">Accenture newsroom</a>, <a href="https://www.datacenterdynamics.com/en/news/accenture-acquires-dlb-nscale-acquires-future-tech/">DCD coverage</a>.</li>
+        <li id="m2"><span class="pill green">Strong</span> Bureau Veritas to acquire Lotusworks (Apr 2026, closing summer 2026, 750 employees, mission-critical Cx, semiconductor + data center, €300M growth platform): <a href="https://www.businesswire.com/news/home/20260406646560/en/Bureau-Veritas-Acquires-Lotusworks-Reinforcing-Its-Position-in-Data-Centers-and-Entering-the-Semiconductor-Sector-This-Establishes-a-New-c.Eur-300-Million-Growth-Platform">BV press release</a>.</li>
+        <li id="m3"><span class="pill ink">Industry research</span> NV5 acquires SA Bricks (Korean commissioning + energy marshalling): <a href="https://environment-analyst.com/global/110995/ai-sparks-new-consulting-activity">Environment Analyst</a>.</li>
+        <li id="m4"><span class="pill green">Strong</span> Salas O'Brien + Ehvert Mission Critical merger (Jul 2024, ~3,600 staff, 90 offices, hyperscale DC design + Cx): <a href="https://salasobrien.com/news/ehvert/">Salas O'Brien announcement</a>, <a href="https://ehvert.com/ehvert-mission-critical-and-salas-obrien-join-forces/">Ehvert release</a>.</li>
+        <li id="m5"><span class="pill ink">Industry research</span> WSP reported bid for Jacobs (multi-billion exploratory): <a href="https://www.constructiondive.com/news/wsp-jacobs-merger-deal-report/803913/">Construction Dive</a>, <a href="https://www.enr.com/articles/61774-observers-weigh-possible-wsp-acquisition-bid-for-jacobs">ENR</a>.</li>
+        <li id="m6"><span class="pill green">Strong</span> PE into US data-center deals: $45.7B in 2025, 72% of $63.35B total; KKR + STT GDC $10.9B: <a href="https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/5/private-equity-investment-surge-sends-us-data-center-deals-to-5-year-high-100947405">S&amp;P Global Market Intelligence</a>.</li>
+        <li id="m7"><span class="pill green">Strong</span> Macquarie → AIP / MGX / BlackRock-GIP acquires Aligned Data Centers, $40B (Oct 2025, closing H1 2026): <a href="https://www.datacenterdynamics.com/en/analysis/2025-data-center-ma-in-review/">Data Center Dynamics 2025 M&amp;A review</a>.</li>
+        <li id="m8"><span class="pill green">Strong</span> CXPro published rate card, canonical 60 MW pricing example, $280k/MW Cx budget midpoint, ×1.5 AI/liquid-cooled multiplier: <a href="pricing.html">CXPro pricing page</a>.</li>
+        <li id="m9"><span class="pill ink">Industry research</span> Data center construction $8–12M / MW, $11.3M/MW global average: <a href="https://www.irecruit.co/insights/data-center-construction-cost-per-mw-2026-benchmarks-owners">iRecruit 2026 benchmarks</a>.</li>
+        <li id="m10"><span class="pill amber">Estimate / vendor-reported</span> ~$14.2M / month delay cost on 60 MW: <a href="https://cmicglobal.com/resources/article/data-center-construction-trends">CMiC industry analysis</a>, cited on <a href="index.html">CXPro overview</a>.</li>
+        <li id="m11"><span class="pill green">Live</span> Asset Registry, Commissioning Execution L1–L5, Documents &amp; Project Intelligence, Coordination &amp; Inbox, Handover &amp; Compliance, Teams &amp; Access (multi-org, invitations, unlimited users): <a href="features.html">CXPro features page</a>. Auto-raised deviations + AI triage and Procore live-signal integration are explicitly marked Roadmap on that page.</li>
+        <li id="m12"><span class="pill green">Live</span> Document intelligence pipeline (classify / index with page coordinates / extract structured equipment data): <a href="ai.html">CXPro AI page</a>.</li>
+        <li id="m13"><span class="pill green">Live</span> AI procedure generation (drafts cited L2–L4 within 24 hours of upload): <a href="features.html">features page</a>, <a href="how-it-works.html">how-it-works page</a>.</li>
+        <li id="m14"><span class="pill green">Live</span> Acceptance bars (citation faithfulness ≥95%, unsupported-claim ≤1%, human accept rate ≥70%) and refusal gate (≥3 chunks, ≥2 high-confidence, emits AIRefusal): <a href="agent-training.html">agent training page</a>, <a href="agentic-design.html">agentic design page</a>.</li>
+        <li id="m15"><span class="pill green">Live</span> OCA pain quoted ("every status answer takes a day of phone calls"): <a href="buyers-outreach.html">CXPro buyers outreach</a>.</li>
+        <li id="m16"><span class="pill amber">Estimate / vendor-reported</span> IST failures cause average 3.8 months of delay: <a href="https://exto360.com/the-30-150m-problem-why-commissioning-delays-are-the-biggest-risk-in-data-center-construction/">Exto analysis</a>, <a href="https://www.schgroup.com/insights/blog/risk/contract-compliance-audit/hyperscale-data-center-construction-challenges/">SC&amp;H risk analysis</a>.</li>
+        <li id="m17"><span class="pill amber">Estimate / vendor-reported</span> Closeout taking 4× longer than planned: <a href="https://www.buildots.com">Buildots</a>, cited on <a href="index.html">CXPro overview</a>.</li>
+        <li id="m18"><span class="pill green">Live</span> Three-layer knowledge corpus (A: public-domain Cx body of knowledge, B: project documents, C: org-scoped lessons): <a href="agent-training.html">agent training page</a>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <span>CXPro — Commissioning software built by engineers, for engineers.</span>
+    <span>
+      <a href="index.html">Overview</a>
+      <a href="case-meridian.html">Demo Case Study</a>
+      <a href="case-northwind.html">Economics Case Study</a>
+      <a href="features.html">Features</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

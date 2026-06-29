@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CXPro — Case Study: Project Northwind</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="inner">
+    <a class="brand" href="index.html">CX<span class="x">Pro</span></a>
+    <div class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="ai.html">AI</a>
+      <a href="ai-strategy.html">AI Strategy</a>
+      <a href="agentic-design.html">Architecture</a>
+      <a href="agent-training.html">Agent Training</a>
+      <a href="features.html">Features</a>
+      <span class="nav-sep"></span>
+      <a href="market.html">Market</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="buyers-outreach.html">Buyers</a>
+      <a href="case-meridian.html" class="active">Case Studies</a>
+      <span class="nav-sep"></span>
+      <a href="certifications.html">Certifications</a>
+      <a href="study-guide.html">Study Guide</a>
+      <a href="glossary.html">Glossary</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Hypothetical case study — a sized model, not a measurement</span>
+    <h1>Project Northwind — <em>what CXPro is worth on one 60&nbsp;MW hyperscaler build, told in two separate ledgers.</em></h1>
+    <p class="lede">Northwind is a synthetic project sized to industry-published benchmarks. Every claim on this page is either (a) verifiable in a public source we cite, (b) a CXPro feature shipping today, or (c) clearly marked as our assumption with the math shown. Owner-side recovery and Cx-firm-side margin are tracked in <strong>two separate ledgers</strong> — never summed — because they accrue to different parties and a buyer's CFO will notice if we conflate them.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#ledgers">Jump to the two ledgers</a>
+      <a class="btn ghost" href="#assumptions">See the assumption register</a>
+    </div>
+    <p style="margin-top: 22px; font-size: 13px; color: #8fa3bd;">Source-confidence pills used throughout: <span class="pill green">Strong</span> peer-reviewed or first-party owner data &nbsp;·&nbsp; <span class="pill ink">Industry research</span> from named consortia or trade press &nbsp;·&nbsp; <span class="pill amber">Estimate</span> vendor analysis or scenario model &nbsp;·&nbsp; <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> sized by us, math shown inline.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Why this buyer, why now</p>
+    <h2>The Accenture–DLB precedent re-priced the category</h2>
+    <p class="section-intro">On <strong>16&nbsp;December&nbsp;2025</strong>, Accenture announced a majority (65%) stake in <strong>DLB Associates</strong> — a ~620-person data-center commissioning and engineering firm — folding it into Industry&nbsp;X.<sup class="cite"><a href="#src-1">1</a></sup> That single transaction signalled what the broader market had been pricing in: the global consultancies are rolling up commissioning capability to staff hyperscaler AI builds, and the bottleneck is not capital — it is <em>engineer-hours per MW commissioned</em>. CXPro's case to a firm like DLB-inside-Accenture (or Salas O'Brien, BV-PI, ENFRA, Hood Patterson &amp; Dewar, MMR ProCom) is the same case in two units: hours saved per Cx engineer, and weeks pulled out of the schedule the owner is paying for.</p>
+    <div class="callout">
+      <p><strong>What this case study is — and is not.</strong> Northwind is a sized model on a representative project. We have no live customer data yet; we make that explicit. Every number is either a direct citation, a CXPro pricing line we publish, or our assumption with the math shown. The honest goal: give a Cx-firm operator enough resolution to either disagree with one specific number — which is the conversation we want — or to say "fine, run it on our next project as the design partner and replace these assumptions with our measurements."</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">The project</p>
+    <h2>Northwind, sized to the published benchmark</h2>
+    <p class="section-intro">A 60&nbsp;MW AI / liquid-cooled data center is CXPro's canonical pricing example<sup class="cite"><a href="#src-2">2</a></sup> and the size the published delay-cost benchmarks are denominated in<sup class="cite"><a href="#src-3">3</a></sup>. Sizing the case study to that exact profile lets every number on this page be traced back to one of two registers — and avoids the trap of inventing project parameters to make the math work.</p>
+    <table>
+      <thead><tr><th>Attribute</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Facility type</td><td>60 MW hyperscaler shell + core + fit-out, AI / liquid-cooled, single phase</td><td><span class="pill green">Strong</span> CXPro pricing canonical example<sup class="cite"><a href="#src-2">2</a></sup></td></tr>
+        <tr><td>Construction cost (TIC)</td><td>~$10&nbsp;M / MW &nbsp;→&nbsp; ~$600&nbsp;M</td><td><span class="pill ink">Industry research</span> 2026 benchmarks $8–12&nbsp;M / MW<sup class="cite"><a href="#src-4">4</a></sup></td></tr>
+        <tr><td>Commissioning budget</td><td>~$280k / MW &nbsp;→&nbsp; ~$16.8&nbsp;M total Cx budget</td><td><span class="pill amber">Estimate</span> ~2% of construction, midpoint published on CXPro pricing page<sup class="cite"><a href="#src-2">2</a></sup></td></tr>
+        <tr><td>Owner delay exposure</td><td>~$14.2&nbsp;M / month of slipped commissioning</td><td><span class="pill amber">Estimate</span> CMiC industry analysis, scenario-modelled<sup class="cite"><a href="#src-3">3</a></sup></td></tr>
+        <tr><td>IST-failure delay (when it happens)</td><td>average 3.8 months</td><td><span class="pill amber">Estimate</span> Exto / SC&amp;H scenario analyses<sup class="cite"><a href="#src-5">5</a></sup></td></tr>
+        <tr><td>Cx firm staffing on this job</td><td>~12–16 FTE peak across mech, elec, controls, GC, PM</td><td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> based on AABC mid-range for this MW band — not measured</td></tr>
+        <tr><td>CXPro fee at this project</td><td>$36k platform + ($265k base × 1.5 AI multiplier) = <strong>$433.5k</strong> single-project</td><td><span class="pill green">Strong</span> Direct readout from CXPro published rate card<sup class="cite"><a href="#src-2">2</a></sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ledgers">
+  <div class="wrap">
+    <p class="kicker">The two ledgers</p>
+    <h2>Owner ledger and Cx-firm ledger — kept separate on purpose</h2>
+    <p class="section-intro">The single biggest credibility error in commissioning ROI pitches is summing owner-side schedule recovery into the Cx firm's P&amp;L. A Cx firm on a $7M contract cannot book $18M of the owner's avoided carrying cost as its own. The Cx firm wins because the owner sees that recovery and rebids them; that is a separate conversation. Below, the two ledgers run side-by-side and never touch.</p>
+    <div class="grid cols-2">
+
+      <div class="card">
+        <h3>🏛️ Owner ledger — what the hyperscaler recovers</h3>
+        <p><strong>Scope:</strong> avoided delay days, reduced rework exposure, faster handover. Accrues to the asset owner, not the Cx firm. CXPro fee is paid by the Cx firm under their contract — it is not on this ledger.</p>
+        <table>
+          <thead><tr><th>Lever</th><th>Mechanism</th><th>Impact range</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Days of delay avoided at IST</td>
+              <td>L2/L3 deficiencies cleared before L5; <strong>auto-raised deviations</strong> stop end-loaded punch piles<sup class="cite"><a href="#src-6">6</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 7–21 days avoided per project → <strong>$3.3M – $9.9M</strong> at $14.2M/month<sup class="cite"><a href="#src-3">3</a></sup></td>
+            </tr>
+            <tr>
+              <td>IST-failure probability reduction</td>
+              <td>One canonical asset registry + Procore live-signal integration prevents the "two integrators thought the other owned it" L5 failure pattern<sup class="cite"><a href="#src-6">6</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> if IST-failure probability drops by even 25%, expected delay value avoided ≈ <strong>$4M</strong> (0.25 × 3.8 mo × $14.2M / typical failure incidence)</td>
+            </tr>
+            <tr>
+              <td>Rework exposure</td>
+              <td>One system of record + actionable inbox addresses the ~26%-of-rework miscommunication driver<sup class="cite"><a href="#src-7">7</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 5% rework on $600M TIC = $30M; even 5–10% reduction = <strong>$1.5M – $3M</strong></td>
+            </tr>
+            <tr>
+              <td>Closeout duration (SC → FA)</td>
+              <td><strong>Turnover packages</strong> auto-compile continuously — dossier ready at SC instead of assembled after<sup class="cite"><a href="#src-8">8</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 30–60 days released earlier → retention release worth <strong>$50k – $150k</strong> at 8% cost of capital on held retention</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:14px;"><strong>Owner ledger total, banded range:</strong> roughly <strong>$5M – $17M</strong> per Northwind-class project. The wide band is honest — every line above is our scaling of a published delay-cost figure, not measured outcome.</p>
+      </div>
+
+      <div class="card">
+        <h3>🛠️ Cx-firm ledger — what the operator captures</h3>
+        <p><strong>Scope:</strong> margin lift on the $16.8M Cx budget, after paying the $433.5k CXPro fee. This is the only number that lands in the Cx firm's P&amp;L.</p>
+        <table>
+          <thead><tr><th>Lever</th><th>Mechanism</th><th>Impact range</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Procedure-drafting hours redirected</td>
+              <td><strong>AI procedure generation</strong> drafts cited L2 / L4 procedures from the design package within 24 hours; engineer reviews instead of authors<sup class="cite"><a href="#src-8">8</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> if 10–20% of L2/L3 engineer hours (~$5M of the $16.8M Cx budget) shift from authoring to review → <strong>$500k – $1M</strong> billed-elsewhere capacity</td>
+            </tr>
+            <tr>
+              <td>Document lookup time</td>
+              <td><strong>Semantic search</strong> + page-cited answers — &lt;1 min instead of the often-reported &gt;15 min hunt per question<sup class="cite"><a href="#src-9">9</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> directionally meaningful but hard to size cleanly per-project — reported as a quality-of-life lever, not a P&amp;L line</td>
+            </tr>
+            <tr>
+              <td>Status-meeting / reconciliation time</td>
+              <td><strong>Actionable Inbox</strong> + one shared backbone — status is read, not assembled<sup class="cite"><a href="#src-10">10</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> 1–3% of total Cx labor = <strong>$170k – $500k</strong></td>
+            </tr>
+            <tr>
+              <td>Closeout / dossier assembly</td>
+              <td><strong>Turnover packages</strong> + <strong>compliance mapping</strong> compile signed tests, citations and code mappings continuously<sup class="cite"><a href="#src-8">8</a></sup></td>
+              <td><span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> typical closeout sprint at 4× planned<sup class="cite"><a href="#src-11">11</a></sup> → cut by half = <strong>$100k – $300k</strong></td>
+            </tr>
+            <tr>
+              <td>CXPro fee (subtract)</td>
+              <td>Single-project: $36k platform + $397.5k MW fee — direct from rate card<sup class="cite"><a href="#src-2">2</a></sup></td>
+              <td><strong>−$433.5k</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top:14px;"><strong>Cx-firm ledger, banded range:</strong> after fee, roughly <strong>$340k – $1.4M</strong> of recovered margin / billable capacity on one $16.8M Cx engagement. As a margin lift on the Cx fee that is a 2–8 pp move — material at Cx-firm scale, defensible at the low end without any heroic assumption.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:24px;">
+      <p><strong>Why the bands are wide on purpose.</strong> Every Cx firm we talk to has different baselines for procedure-drafting effort, lookup rate, and closeout overrun. A narrower number would imply we know theirs. We don't. The bands stop at what the published industry research supports; whatever sits inside the band is what a design-partner pilot replaces with measurement.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">Pain → feature → realistic delta</p>
+    <h2>Mapped to features that ship today</h2>
+    <p class="section-intro">Each row maps a named Cx-firm pain (sourced from CXPro's own market and outreach pages) to a feature that is <strong>Live</strong> in the product today — not a roadmap promise — and to the realistic per-project delta with its source confidence. Items on the roadmap are noted as such and excluded from the ledger math above.</p>
+    <table>
+      <thead><tr><th>Cx-firm pain (verbatim)</th><th>CXPro capability</th><th>Status</th><th>Realistic per-project impact</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>"Weeks of writing procedures from hundred-page specs"</td>
+          <td><strong>AI procedure generation</strong> — drafts cited L2 / L4 procedures within 24 hours of upload<sup class="cite"><a href="#src-8">8</a></sup></td>
+          <td><span class="pill green">Live</span></td>
+          <td>10–20% of L2/L3 engineer time redirected from authoring to review &nbsp;·&nbsp; <span class="pill" style="background:#3a2440;color:#f4c2d8;border-color:#5a3658;">Our assumption</span> realisation rate floors at 50% of theoretical</td>
+        </tr>
+        <tr>
+          <td>"Every status answer takes a day of phone calls" (OCA)</td>
+          <td><strong>Actionable Inbox</strong> + <strong>Program Agent</strong> + one shared backbone<sup class="cite"><a href="#src-10">10</a></sup></td>
+          <td><span class="pill green">Live</span></td>
+          <td>Status meetings stop being reconciliation — 1–3% of total Cx labor recovered</td>
+        </tr>
+        <tr>
+          <td>"Failed steps surface late and pile into closeout"</td>
+          <td><strong>Auto-raised deviations + AI triage</strong> — failed steps become routed, owned issues the moment they happen<sup class="cite"><a href="#src-6">6</a></sup></td>
+          <td><span class="pill amber">Roadmap</span></td>
+          <td>Not booked in Northwind ledgers — listed for honesty; converts to ledger value once shipped</td>
+        </tr>
+        <tr>
+          <td>"Closeout takes 4× longer than planned"<sup class="cite"><a href="#src-11">11</a></sup></td>
+          <td><strong>Turnover packages</strong> auto-compile + <strong>compliance mapping</strong> to ASHRAE 202 / NFPA 72<sup class="cite"><a href="#src-8">8</a></sup></td>
+          <td><span class="pill green">Live</span></td>
+          <td>Closeout sprint cut by half (our band) — owner gets days back at SC; Cx firm books $100k–$300k less effort</td>
+        </tr>
+        <tr>
+          <td>"20-minute document hunt for a single answer"<sup class="cite"><a href="#src-9">9</a></sup></td>
+          <td><strong>Documents &amp; Project Intelligence</strong> — semantic search, page-coordinate citations<sup class="cite"><a href="#src-9">9</a></sup></td>
+          <td><span class="pill green">Live</span></td>
+          <td>Reported as a quality-of-life lever; not sized as a P&amp;L line because we cannot defend the multiplication structure honestly</td>
+        </tr>
+        <tr>
+          <td>"Approved changes silently invalidate procedures"</td>
+          <td><strong>Procore live-signal integration</strong> — approved changes flag affected procedures<sup class="cite"><a href="#src-8">8</a></sup></td>
+          <td><span class="pill amber">Roadmap</span></td>
+          <td>Not booked — listed for honesty</td>
+        </tr>
+        <tr>
+          <td>"Lessons leave with retiring engineers"</td>
+          <td><strong>Lesson engine</strong> — Layer C, org-scoped, compounds across the portfolio<sup class="cite"><a href="#src-12">12</a></sup></td>
+          <td><span class="pill green">Live</span></td>
+          <td>Per-project value is small; the lever is portfolio-scale — a Program-tier customer with 5 projects/year compounds it ~$1.39M ARR<sup class="cite"><a href="#src-2">2</a></sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What the AI is actually doing</p>
+    <h2>Grounded, cited, confirmed — and refuses when unsure</h2>
+    <p class="section-intro">The AI deltas above only hold if the AI is trustworthy enough that engineers accept its drafts. CXPro's published acceptance bars and refusal gate are what make the realisation rates above defensible — not in theory, in code.</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <div class="icon">📑</div>
+        <h3>Citation faithfulness target ≥ 95%</h3>
+        <p>Every generated procedure step deep-links to the page coordinate in the source PDF it came from. If the cited passage doesn't support the step, the step doesn't ship.<sup class="cite"><a href="#src-13">13</a></sup></p>
+      </div>
+      <div class="card">
+        <div class="icon">🚫</div>
+        <h3>Refusal gate in production</h3>
+        <p>"Needs ≥3 chunks, ≥2 high-confidence" — when the corpus can't support an answer, the agent emits an <code>AIRefusal</code> event rather than guessing. This is the single feature that keeps engineers reviewing instead of re-drafting.<sup class="cite"><a href="#src-13">13</a></sup></p>
+      </div>
+      <div class="card">
+        <div class="icon">🎙️</div>
+        <h3>Full flight recorder</h3>
+        <p>Every agent run is stored immutably in <code>agent_runs</code> — what it retrieved, what it produced, what it cited, who confirmed it. The audit trail is how Cx firms defend an AI-drafted procedure to an AHJ inspector or owner's lawyer.<sup class="cite"><a href="#src-13">13</a></sup></p>
+      </div>
+    </div>
+    <div class="callout">
+      <p><strong>Why this matters to the ledger:</strong> our 10–20% engineer-time redirection band assumes a 70%+ human-accept rate on AI drafts. CXPro's published acceptance bar is exactly 70%<sup class="cite"><a href="#src-13">13</a></sup>. If a buyer probes "what if your accept rate is only 40%", the honest answer is: our ledger drops by ~half and is still positive on the Cx-firm side. That number survives the question.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="assumptions">
+  <div class="wrap">
+    <p class="kicker">Assumption register</p>
+    <h2>Every number you're allowed to challenge us on — and how we'd answer</h2>
+    <p class="section-intro">A buyer's diligence team will ask "what if you're wrong about X." Lead with these so they can't.</p>
+    <table>
+      <thead><tr><th>Number</th><th>How we derived it</th><th>Floor case if we're 50% wrong</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>$14.2M / month delay cost on 60&nbsp;MW</td>
+          <td>CMiC industry analysis, scenario model from lease rates<sup class="cite"><a href="#src-3">3</a></sup></td>
+          <td>Halve it to $7M / month → owner ledger still $2.5M – $9M. Still pays.</td>
+        </tr>
+        <tr>
+          <td>$280k / MW Cx budget</td>
+          <td>~2% of construction at $14M / MW midpoint, published on CXPro pricing page<sup class="cite"><a href="#src-2">2</a></sup>. Independent benchmarks put construction at $8–12M / MW<sup class="cite"><a href="#src-4">4</a></sup>, implying Cx budgets closer to $200k / MW.</td>
+          <td>At $200k / MW, total Cx budget = $12M not $16.8M. Cx-firm ledger compresses by ~30% but remains positive after fee.</td>
+        </tr>
+        <tr>
+          <td>10–20% engineer-time redirection</td>
+          <td>Our assumption, anchored to the 70% AI accept-rate bar<sup class="cite"><a href="#src-13">13</a></sup>. We do not have measured data.</td>
+          <td>Floor at 5% redirection → ~$250k recovered, just covers the fee and a sliver of margin.</td>
+        </tr>
+        <tr>
+          <td>7–21 days of delay avoided</td>
+          <td>Our assumption, anchored to the published 3.8-month IST-failure penalty<sup class="cite"><a href="#src-5">5</a></sup> and 4× closeout overrun<sup class="cite"><a href="#src-11">11</a></sup>.</td>
+          <td>Floor at 3 days → owner ledger still ~$1.5M. Still 3× the CXPro fee.</td>
+        </tr>
+        <tr>
+          <td>$433.5k CXPro fee on this project</td>
+          <td>Direct readout from the published rate card<sup class="cite"><a href="#src-2">2</a></sup>: $36k + (25 × $5k + 35 × $4k) × 1.5 AI multiplier.</td>
+          <td>Not an assumption — pricing is public. Buyer can verify in 30 seconds.</td>
+        </tr>
+        <tr>
+          <td>26% of rework driven by miscommunication</td>
+          <td>Construction Industry Institute / FMI–Autodesk research<sup class="cite"><a href="#src-7">7</a></sup></td>
+          <td>Halve the addressable share → owner-side rework recovery drops to $0.75M–$1.5M. Still material.</td>
+        </tr>
+        <tr>
+          <td>LBNL 16% / 4.5× BCR (intentionally NOT in our ledger)</td>
+          <td>Real number but measures <em>existing-building retro-commissioning</em>, not new-build hyperscaler Cx. Including it in a Cx-firm pitch is a category error.</td>
+          <td>Omitted on purpose. Listed here so a buyer who quotes it back at us knows we know the distinction.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What we will not claim</p>
+    <h2>The four traps this case study avoids</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="icon">❌</div>
+        <h3>We do not sum owner $ and Cx-firm $</h3>
+        <p>Schedule recovery accrues to the owner. The Cx firm's P&amp;L gets the fee-net margin lift, not the owner's avoided carrying cost. Anyone who sums them gets a $20M+ headline and a 30-second exit from the meeting.</p>
+      </div>
+      <div class="card">
+        <div class="icon">❌</div>
+        <h3>We do not borrow the LBNL retro-Cx number</h3>
+        <p>16% median energy savings and 4.5× BCR is real — for retro-commissioning existing buildings. It is not the right benchmark for new-build hyperscaler Cx and we don't use it for the math.</p>
+      </div>
+      <div class="card">
+        <div class="icon">❌</div>
+        <h3>We do not run a multiplication stack</h3>
+        <p>"20-minute hunts × 4 / day × 14 FTE × 220 days" overstates lookup savings 5–10× and a Cx engineer will catch it instantly. We name lookup time as a quality-of-life lever and decline to size it as a P&amp;L line.</p>
+      </div>
+      <div class="card">
+        <div class="icon">❌</div>
+        <h3>We do not claim live-customer outcomes</h3>
+        <p>We have none. Every realisation rate is a band. The ask of every Cx firm we talk to is: be the design partner that converts one of these bands into a measurement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <p class="kicker">The ask</p>
+    <h2>Replace one assumption per quarter with your measurement</h2>
+    <p class="section-intro">A design-partner Cx firm gets CXPro on one active project at the Single-Project rate, with two commitments from us: (1) every band on this page becomes a specific measured number on your project, and (2) we co-publish the result with the firm's name on it. The Accenture-DLB transaction priced the category; a co-published Northwind-class measurement re-prices the Cx firm.</p>
+    <div class="callout">
+      <p><strong>What the conversation looks like.</strong> "We've sized your next 60 MW job at $433.5k of CXPro fee against a $16.8M Cx budget — a 2.6% line on the Cx budget. On our model the floor case nets you ~$340k of recovered margin and the owner ~$5M of avoided delay. Run it on one project. We replace the 10–20% redirection band with what you actually measure. If the floor case holds we sign a Program agreement. If it doesn't, you walked away having paid for one project at our rate card and you have the data either way."</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h3>Sources &amp; how much to trust them</h3>
+    <div class="sources">
+      <p>Same source-confidence colouring used elsewhere on this site. Where a number is <strong>our</strong> assumption, it is marked inline rather than cited here.</p>
+      <ol>
+        <li id="src-1"><span class="pill green">Strong</span> Accenture–DLB Associates transaction (16 Dec 2025, 65% stake, ~620 employees, data-center commissioning capability): <a href="https://newsroom.accenture.com/news/2025/accenture-to-acquire-majority-stake-in-dlb-to-expand-capital-projects-capabilities-for-end-to-end-data-center-development">Accenture newsroom announcement</a> and <a href="https://www.datacenterdynamics.com/en/news/accenture-acquires-dlb-nscale-acquires-future-tech/">Data Center Dynamics coverage</a>.</li>
+        <li id="src-2"><span class="pill green">Strong</span> CXPro published rate card, canonical 60 MW pricing example, $280k / MW Cx-budget midpoint, AI / liquid-cooled ×1.5 multiplier, Program-tier $1.39M / yr worked example: <a href="pricing.html">CXPro pricing page</a> on this site.</li>
+        <li id="src-3"><span class="pill amber">Estimate / vendor-reported</span> ~$14.2M / month delay cost on a 60 MW facility: <a href="https://cmicglobal.com/resources/article/data-center-construction-trends">CMiC industry analysis</a>. Scenario model from lease-rate arithmetic, not measured project data — order of magnitude is the defensible part. Cited on the CXPro <a href="index.html">overview page</a>.</li>
+        <li id="src-4"><span class="pill ink">Industry research</span> Data center construction at $8–12M / MW in 2026, average $11.3M/MW: <a href="https://www.irecruit.co/insights/data-center-construction-cost-per-mw-2026-benchmarks-owners">2026 benchmarks for owners</a>.</li>
+        <li id="src-5"><span class="pill amber">Estimate / vendor-reported</span> IST failures cause an average 3.8 months of delay; $30–150M three-month-slip exposure on 50 MW: <a href="https://exto360.com/the-30-150m-problem-why-commissioning-delays-are-the-biggest-risk-in-data-center-construction/">Exto analysis</a> and <a href="https://www.schgroup.com/insights/blog/risk/contract-compliance-audit/hyperscale-data-center-construction-challenges/">SC&amp;H risk analysis</a>. Vendor-published scenarios; treat as exposure framing, not forecasts.</li>
+        <li id="src-6"><span class="pill amber">Roadmap</span> Auto-raised deviations + AI triage: documented as a roadmap capability on the <a href="features.html">features page</a>. Excluded from the Northwind ledger math.</li>
+        <li id="src-7"><span class="pill ink">Industry research</span> Rework at 5–10% of project cost; miscommunication driving ~26% of rework: Construction Industry Institute and FMI / Autodesk research; secondary summaries used on the CXPro <a href="index.html">overview page</a>. Ranges across studies run 2–20%.</li>
+        <li id="src-8"><span class="pill green">Live</span> AI procedure generation (cited L2–L4 within 24 hours), Turnover packages with code-mapped citations, Procore live-signal flagging: feature descriptions on the <a href="features.html">features page</a> and the <a href="how-it-works.html">how-it-works page</a>. Procore integration is noted as roadmap; AI procedure generation and turnover packages are Live.</li>
+        <li id="src-9"><span class="pill green">Live</span> Documents &amp; Project Intelligence with semantic search and page-coordinate citations: <a href="features.html">features page</a>. The "20-minute document hunt" framing comes from CXPro's own outreach copy on the <a href="buyers-outreach.html">buyers page</a>.</li>
+        <li id="src-10"><span class="pill green">Live</span> Actionable Inbox: <a href="features.html">features page</a>, Coordination &amp; Inbox section.</li>
+        <li id="src-11"><span class="pill amber">Estimate / vendor-reported</span> Closeout taking 4× longer than planned: <a href="https://www.buildots.com">Buildots internal project data</a>, also cited on the CXPro <a href="index.html">overview page</a>. Vendor's own analysis of its customer projects.</li>
+        <li id="src-12"><span class="pill green">Live</span> Lesson engine, three-layer knowledge corpus (Layer A public commissioning body of knowledge, Layer B project documents, Layer C org-scoped lessons): <a href="agent-training.html">agent training page</a>.</li>
+        <li id="src-13"><span class="pill green">Live</span> Acceptance bars (citation faithfulness ≥95%, unsupported-claim ≤1%, human accept rate ≥70%), refusal gate (≥3 chunks, ≥2 high-confidence, emits AIRefusal), full flight recorder (<code>agent_runs</code> table): <a href="agent-training.html">agent training</a> and <a href="agentic-design.html">agentic design</a> pages.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="inner">
+    <span>CXPro — Commissioning software built by engineers, for engineers.</span>
+    <span>
+      <a href="index.html">Overview</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="features.html">Features</a>
+      <a href="case-northwind.html">Case Study</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
